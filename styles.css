@@ -10,3 +10,5 @@
 @media(max-width:600px){.formbox .request-submit{position:sticky;bottom:8px;box-shadow:0 6px 20px #064a2a35}}
 
 .request-save-status{margin-top:14px;padding:12px 14px;border-radius:10px;background:#effaf3;color:#075c35;font-weight:600;line-height:1.5}.request-save-status.error{background:#fff1f0;color:#a12622}.request-save-status:empty{display:none}#requestForm button[type=submit]:disabled{opacity:.65;cursor:wait}
+
+.request-save-status{display:none;margin:14px 0;padding:13px 15px;border-radius:10px;font-size:14px;line-height:1.5}.request-save-status.show{display:block}.request-save-status.info{background:#eef5ff;color:#244b7a}.request-save-status.success{background:#edf8f0;color:#075c35;border:1px solid #cbe7d3}.request-save-status.error{background:#fff0f0;color:#a61b1b;border:1px solid #f3caca}.request-submit:disabled{opacity:.65;cursor:wait}
