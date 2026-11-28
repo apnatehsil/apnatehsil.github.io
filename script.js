@@ -1,267 +1,80 @@
-const m = document.querySelector('.menu');
-const n = document.querySelector('nav');
-
-if (m) {
-    m.onclick = () => n.classList.toggle('open');
-}
-
-const p = document.getElementById('purpose');
-const b = document.getElementById('bank');
-
-function showBank() {
-    if (b && p) {
-        b.style.display = p.value === 'Bank Loan' ? 'grid' : 'none';
-    }
-}
-
-if (p) {
-    p.onchange = showBank;
-    showBank();
-}
-
-
-/* =========================================
-   APNATEHSIL ORDER SYSTEM
-   ========================================= */
-
-function submitRequest() {
-
-    const formBox = document.querySelector('.formbox');
-
-    if (!formBox) {
-        alert('Request form not found.');
-        return;
-    }
-
-    const fields = formBox.querySelectorAll(
-        'input, select, textarea'
-    );
-
-    let missing = [];
-    let order = {};
-
-    fields.forEach(field => {
-
-        // Ignore hidden bank fields when purpose is not Bank Loan
-        if (
-            field.closest('#bank') &&
-            p &&
-            p.value !== 'Bank Loan'
-        ) {
-            return;
-        }
-
-        let label = '';
-
-        if (field.parentElement) {
-            label = field.parentElement.childNodes[0]?.textContent
-                ?.trim()
-                .replace('*', '')
-                .trim();
-        }
-
-        if (!label) {
-            label = field.name || 'Field';
-        }
-
-        let value = field.value.trim();
-
-        const requiredFields = [
-            'District',
-            'Tehsil',
-            'Village / Location',
-            'Owner Name',
-            'Customer Name',
-            'Mobile Number',
-            'Bank Branch'
-        ];
-
-        if (
-            requiredFields.includes(label) &&
-            !value
-        ) {
-            missing.push(label);
-        }
-
-        if (
-            label === 'Bank Name' &&
-            p &&
-            p.value === 'Bank Loan' &&
-            (value === '' || value === 'Select Bank')
-        ) {
-            missing.push('Bank Name');
-        }
-
-        order[label] = value || 'Not provided';
+(function(){
+  const phone='919540234567';
+  const menuBtn=document.querySelector('.menu-btn');
+  const nav=document.querySelector('header nav.nav');
+  if(menuBtn&&nav){
+    menuBtn.addEventListener('click',function(){
+      const open=nav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded',String(open));
+      menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');
     });
-
-
-    /* =========================================
-       VALIDATION
-       ========================================= */
-
-    if (missing.length > 0) {
-
-        alert(
-            'Please complete the form to send your request.\n\n' +
-            'Please fill:\n' +
-            missing.join('\n')
-        );
-
-        return;
-    }
-
-
-    /* =========================================
-       GENERATE UNIQUE ORDER ID
-       ========================================= */
-
-    const now = new Date();
-
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const seconds = String(now.getSeconds()).padStart(2, '0');
-
-    const random = Math.floor(100 + Math.random() * 900);
-
-    const orderId =
-        `AT-${year}${month}${day}-${hours}${minutes}${seconds}-${random}`;
-
-    const date =
-        `${day}-${month}-${year}`;
-
-    const time =
-        now.toLocaleTimeString('en-IN', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-        });
-
-
-    /* =========================================
-       CREATE WHATSAPP MESSAGE
-       ========================================= */
-
-    let message =
-`🌐 *APNATEHSIL - NEW CUSTOMER REQUEST*
-
-━━━━━━━━━━━━━━━━━━━━
-*ORDER ID:* ${orderId}
-*DATE:* ${date}
-*TIME:* ${time}
-━━━━━━━━━━━━━━━━━━━━
-
-*REQUEST DETAILS*
-━━━━━━━━━━━━━━━━━━━━
-`;
-
-    Object.entries(order).forEach(([key, value]) => {
-        message += `*${key}:* ${value}\n`;
-    });
-
-    message +=
-`
-━━━━━━━━━━━━━━━━━━━━
-*PAYMENT*
-━━━━━━━━━━━━━━━━━━━━
-
-Payment: Cash on visit
-
-Our representative will contact the customer to confirm charges and processing.
-
-*ApnaTehsil.com*
-`;
-
-
-    /* =========================================
-       SEND TO GOOGLE SHEETS
-       ========================================= */
-
-    const googleScriptURL =
-        'https://script.google.com/macros/s/AKfycbyGSaUI59n53nlCTnC5wFSeCoBMGjW8oqE5gVWY4PSPhMoC9Tex1WRy66GltPKKX4Qw/exec';
-
-
-    const sheetData = {
-
-        orderId: orderId,
-        date: date,
-        time: time,
-
-        service: order['Service Required'] || '',
-        processing: order['Processing Option'] || '',
-        district: order['District'] || '',
-        tehsil: order['Tehsil'] || '',
-        village: order['Village / Location'] || '',
-        owner: order['Owner Name'] || '',
-        khasra: order['Khewat / Khatoni / Khasra'] || '',
-        customer: order['Customer Name'] || '',
-        mobile: order['Mobile Number'] || '',
-        purpose: order['Purpose'] || '',
-        bank: order['Bank Name'] || '',
-        branch: order['Bank Branch'] || '',
-        additional: order['Additional Information'] || ''
-    };
-
-
-    /* =========================================
-       SEND DATA TO GOOGLE APPS SCRIPT
-       ========================================= */
-
-    fetch(googleScriptURL, {
-
-        method: 'POST',
-
-        headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-        },
-
-        body: JSON.stringify(sheetData)
-
-    }).catch(error => {
-
-        console.log(
-            'Google Sheet submission error:',
-            error
-        );
-
-    });
-
-
-    /* =========================================
-       OPEN WHATSAPP
-       ========================================= */
-
-    const whatsappNumber =
-        '919540234567';
-
-    const whatsappURL =
-        'https://wa.me/' +
-        whatsappNumber +
-        '?text=' +
-        encodeURIComponent(message);
-
-    window.open(
-        whatsappURL,
-        '_blank'
-    );
-
-
-    /* =========================================
-       SHOW ORDER ID
-       ========================================= */
-
-    setTimeout(() => {
-
-        alert(
-            'Request created successfully!\n\n' +
-            'Order ID: ' + orderId +
-            '\n\n' +
-            'Please press SEND in WhatsApp to submit the request.'
-        );
-
-    }, 700);
-}
+    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',function(){nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.setAttribute('aria-label','Open menu');}));
+  }
+  const prices={
+    jamabandi:{name:'Jamabandi / Fard',base:249,handling:50,addon:150},
+    mutation:{name:'Mutation / Intkal',base:399,handling:75,addon:200},
+    deed_copy:{name:'Certified Deed Copy',base:449,handling:80,addon:220},
+    girdawari:{name:'Girdawari Record',base:279,handling:50,addon:150},
+    property_search:{name:'13-Year Property Search',base:3200,handling:0,addon:350},
+    other_revenue:{name:'Other Revenue Services',base:349,handling:60,addon:180}
+  };
+  const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+  const form=document.getElementById('requestForm');
+  const service=document.getElementById('serviceSelect');
+  const processing=document.getElementById('processingSelect');
+  const estimate=document.getElementById('feeEstimate');
+  const purpose=document.getElementById('purpose');
+  const bankBlock=document.getElementById('bank');
+  function toggleBank(){if(bankBlock&&purpose)bankBlock.style.display=purpose.value==='Bank Loan'?'grid':'none';}
+  if(purpose){purpose.addEventListener('change',toggleBank);toggleBank();}
+  function updateFee(){
+    if(!service||!processing||!estimate)return;
+    const p=prices[service.value]||prices.jamabandi;
+    const regular=p.base+p.handling;
+    const total=regular+(processing.value==='fast_track'?p.addon:0);
+    estimate.innerHTML='<strong>Estimated ApnaTehsil service charge: '+money(total)+'</strong><small>Regular: '+money(regular)+' (service '+money(p.base)+' + handling '+money(p.handling)+')'+(processing.value==='fast_track'?' • Fast Track add-on: '+money(p.addon):'')+'. Government / SRO / advocate / courier charges, if any, are extra at actuals.</small>';
+  }
+  if(service&&processing){service.addEventListener('change',updateFee);processing.addEventListener('change',updateFee);updateFee();}
+  // Selecting a service from a service card fills the request form.
+  document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',function(){if(service){service.value=a.dataset.service;updateFee();}}));
+  // Form opens WhatsApp with a structured message. It does not silently submit or store data.
+  if(form){form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(!form.reportValidity())return;
+    const get=id=>document.getElementById(id)?.value?.trim()||'Not provided';
+    const p=prices[service.value]||prices.jamabandi;
+    const regular=p.base+p.handling;
+    const isFast=processing.value==='fast_track';
+    const total=regular+(isFast?p.addon:0);
+    const msg=[
+      'Hello ApnaTehsil, I would like to submit a document assistance request.',
+      'Service: '+p.name,
+      'Processing: '+(isFast?'Fast Track':'Regular Assistance'),
+      'Estimated ApnaTehsil service fee: '+money(total)+(isFast?' (includes '+money(p.addon)+' Fast Track add-on)':''),
+      'District: '+get('districtSelect'),
+      'Tehsil: '+get('tehsilInput'),
+      'Sub-Tehsil / SRO: '+get('subTehsilInput'),
+      'Village / Location: '+get('villageInput'),
+      'Owner Name: '+get('ownerInput'),
+      'Khewat / Khatauni / Khasra: '+get('recordInput'),
+      'Applicant: '+get('customerInput'),
+      'Mobile: '+get('mobileInput'),
+      'Purpose: '+get('purpose'),
+      'Bank: '+get('bankName'),
+      'Branch: '+get('bankBranch'),
+      'Additional information: '+get('additionalInfo'),
+      'Please confirm record availability and any government / official charges before starting.'
+    ].join('\n');
+    window.location.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+  });}
+  // Transfer unchecked 13-year checklist items into the request form.
+  const transfer=document.getElementById('chainTransferBtn');
+  if(transfer){transfer.addEventListener('click',function(){
+    if(service){service.value='property_search';updateFee();}
+    const checks=Array.from(document.querySelectorAll('#chainChecklist input[type="checkbox"]'));
+    const missing=checks.filter(c=>!c.checked).map(c=>c.nextElementSibling.textContent.trim());
+    const info=document.getElementById('additionalInfo');
+    if(info){const line='13-Year checklist items not marked available: '+(missing.length?missing.join('; '):'None (all checklist items marked available).');info.value=(info.value?info.value+'\n\n':'')+line;}
+    document.getElementById('request')?.scrollIntoView({behavior:'smooth',block:'start'});
+  });}
+})();
