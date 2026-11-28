@@ -8,3 +8,5 @@
 .request-submit-fallback[hidden]{display:none}
 .request-submit-fallback a{color:#087443;font-weight:800;text-decoration:underline}
 @media(max-width:600px){.formbox .request-submit{position:sticky;bottom:8px;box-shadow:0 6px 20px #064a2a35}}
+
+.request-save-status{margin-top:14px;padding:12px 14px;border-radius:10px;background:#effaf3;color:#075c35;font-weight:600;line-height:1.5}.request-save-status.error{background:#fff1f0;color:#a12622}.request-save-status:empty{display:none}#requestForm button[type=submit]:disabled{opacity:.65;cursor:wait}

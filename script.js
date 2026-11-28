@@ -27,32 +27,81 @@
   if(service&&processing){service.addEventListener('change',updateFee);processing.addEventListener('change',updateFee);updateFee();}
   document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',function(){if(service){service.value=a.dataset.service;updateFee();}}));
 
-  // Haryana's 22 districts, alphabetically sorted for the district dropdown.
-  // Tehsil is entered manually to avoid relying on an incomplete/possibly outdated tehsil list.
-  const haryanaDistricts=[
-    'Ambala','Bhiwani','Charkhi Dadri','Faridabad','Fatehabad','Gurugram',
-    'Hisar','Jhajjar','Jind','Kaithal','Karnal','Kurukshetra',
-    'Mahendragarh','Nuh','Palwal','Panchkula','Panipat','Rewari',
-    'Rohtak','Sirsa','Sonipat','Yamunanagar'
-  ].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+  // District -> Tehsil dropdowns. District list is sorted alphabetically.
+  const districtTehsils={
+    'Palwal':['Hathin','Palwal','Hodal'],
+    'Gurugram':['Farrukhnagar','Manesar','Pataudi','Gurugram','Sohna'],
+    'Panchkula':['Kalka','Panchkula'],
+    'Ambala':['Naraingarh','Ambala','Barara'],
+    'Yamunanagar':['Jagadhri','Chhachhrauli'],
+    'Kurukshetra':['Shahbad','Pehowa','Thanesar'],
+    'Kaithal':['Guhla','Kaithal'],
+    'Karnal':['Nilokheri','Indri','Karnal','Assandh','Gharaunda'],
+    'Sonipat':['Gohana','Ganaur','Sonipat','Kharkhoda'],
+    'Jind':['Narwana','Jind','Julana','Safidon'],
+    'Panipat':['Panipat','Israna','Samalkha'],
+    'Fatehabad':['Ratia','Tohana','Fatehabad'],
+    'Sirsa':['Dabwali','Sirsa','Rania','Ellenabad'],
+    'Hisar':['Adampur','Hisar','Narnaund','Hansi'],
+    'Bhiwani':['Bawani Khera','Bhiwani','Tosham','Siwani','Loharu'],
+    'Rohtak':['Maham','Rohtak'],
+    'Jhajjar':['Beri','Bahadurgarh','Jhajjar'],
+    'Mahendragarh':['Mahendragarh','Narnaul'],
+    'Rewari':['Kosli','Rewari','Bawal'],
+    'Faridabad':['Faridabad','Ballabgarh'],
+    'Charkhi Dadri':['Charkhi Dadri'],
+    'Nuh':['Nuh','Taoru','Ferozepur Jhirka','Punahana']
+  };
   const districtSelect=document.getElementById('districtSelect');
+  const tehsilSelect=document.getElementById('tehsilInput');
   function fillSelect(select,items,placeholder){if(!select)return;select.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=placeholder;select.appendChild(first);items.forEach(item=>{const option=document.createElement('option');option.value=item;option.textContent=item;select.appendChild(option);});}
-  if(districtSelect){fillSelect(districtSelect,haryanaDistricts,'Select District');}
+  if(districtSelect&&tehsilSelect){
+    const districts=Object.keys(districtTehsils).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+    fillSelect(districtSelect,districts,'Select District');
+    fillSelect(tehsilSelect,[],'Select district first');tehsilSelect.disabled=true;
+    districtSelect.addEventListener('change',function(){const list=(districtTehsils[districtSelect.value]||[]).slice().sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));fillSelect(tehsilSelect,list,list.length?'Select Tehsil':'No tehsils listed');tehsilSelect.disabled=!list.length;});
+  }
 
-  // Form opens WhatsApp in a separate tab; ApnaTehsil remains open.
-  if(form){form.addEventListener('submit',function(ev){
-    ev.preventDefault();if(!form.reportValidity())return;
-    const get=id=>document.getElementById(id)?.value?.trim()||'Not provided';
-    const p=prices[service.value]||prices.jamabandi;const regular=p.base+p.handling;const isFast=processing.value==='fast_track';const total=regular+(isFast?p.addon:0);
-    const msg=['Hello ApnaTehsil, I would like to submit a document assistance request.','Service: '+p.name,'Processing: '+(isFast?'Fast Track':'Regular Assistance'),'Estimated ApnaTehsil service fee: '+money(total)+(isFast?' (includes '+money(p.addon)+' Fast Track add-on)':''),'District: '+get('districtSelect'),'Tehsil: '+get('tehsilInput'),'Sub-Tehsil / SRO: '+get('subTehsilInput'),'Village / Location: '+get('villageInput'),'Property Owner Name: '+get('ownerInput'),'Khewat / Khatauni / Khasra: '+get('recordInput'),'Applicant: '+get('customerInput'),'Mobile: '+get('mobileInput'),'Purpose: '+get('purpose'),'Bank: '+get('bankName'),'Branch: '+get('bankBranch'),'Additional information: '+get('additionalInfo'),'Please confirm record availability and any government / official charges before starting.'].join('\n');
-    const url='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
-    const fallback=document.getElementById('requestSubmitFallback');
-    const help=document.getElementById('requestSubmitHelp');
-    if(fallback){fallback.hidden=false;fallback.innerHTML='WhatsApp did not open? <a href="'+url+'" target="_blank" rel="noopener noreferrer">Click here to continue and send your request</a>.';}
-    if(help)help.textContent='Your request details are ready. WhatsApp will open; please tap Send there. This website does not save the request in a database.';
-    const popup=window.open(url,'_blank','noopener,noreferrer');
-    if(!popup){window.location.href=url;}
+  // Submit to Firestore only. No WhatsApp redirect or customer message is required.
+  if(form){form.addEventListener('submit',async function(ev){
+    ev.preventDefault();
+    if(!form.reportValidity())return;
+    const statusNode=document.getElementById('requestSaveStatus');
+    const submitButton=form.querySelector('button[type="submit"]');
+    const setStatus=(message,error=false)=>{if(statusNode){statusNode.textContent=message;statusNode.classList.toggle('error',error);}};
+    const get=id=>document.getElementById(id)?.value?.trim()||'';
+    if(!window.firebase||!window.APNA_FIREBASE_CONFIG||!window.APNA_FIREBASE_CONFIG.projectId){setStatus('Request could not be submitted: Firebase configuration is missing. Please try again later.',true);return;}
+    const p=prices[service.value]||prices.jamabandi;
+    const regular=p.base+p.handling;
+    const isFast=processing.value==='fast_track';
+    const total=regular+(isFast?p.addon:0);
+    const requestId='AT-'+new Date().getFullYear()+'-'+Date.now().toString().slice(-8)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    const payload={
+      requestId,service:service.value,serviceName:p.name,processing:processing.value,fee:total,
+      district:get('districtSelect'),tehsil:get('tehsilInput'),subTehsil:get('subTehsilInput'),village:get('villageInput'),
+      propertyOwnerName:get('ownerInput'),recordNumber:get('recordInput'),customerName:get('customerInput'),mobile:get('mobileInput'),
+      purpose:get('purpose'),bankName:get('bankName'),bankBranch:get('bankBranch'),additionalInfo:get('additionalInfo'),
+      status:'Submitted',priority:'Normal',assignedTo:null,assignedName:'',progressNote:'',internalNotes:'',paidAmount:0,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if(submitButton){submitButton.disabled=true;submitButton.textContent='Submitting…';}
+    setStatus('Submitting your request securely…');
+    try{
+      if(!firebase.apps.length)firebase.initializeApp(window.APNA_FIREBASE_CONFIG);
+      await firebase.firestore().collection('requests').doc(requestId).set(payload);
+      setStatus('Request submitted successfully! Your Request ID is '+requestId+'. ApnaTehsil will review it and contact you on the mobile number provided.');
+      form.reset();
+      if(purpose){purpose.value='Bank Loan';toggleBank();}
+      if(districtSelect&&tehsilSelect){fillSelect(tehsilSelect,[],'Select district first');tehsilSelect.disabled=true;}
+      updateFee();
+    }catch(err){
+      console.error('ApnaTehsil Firestore request submission failed:',err);
+      setStatus('Submission failed ('+(err.code||'error')+'). Your details have not been submitted. Please try again or contact ApnaTehsil.',true);
+    }finally{
+      if(submitButton){submitButton.disabled=false;submitButton.textContent='Submit Request';}
+    }
   });}
+
   const transfer=document.getElementById('chainTransferBtn');
   if(transfer){transfer.addEventListener('click',function(){if(service){service.value='property_search';updateFee();}const checks=Array.from(document.querySelectorAll('#chainChecklist input[type="checkbox"]'));const missing=checks.filter(c=>!c.checked).map(c=>c.nextElementSibling.textContent.trim());const info=document.getElementById('additionalInfo');if(info){const line='13-Year checklist items not marked available: '+(missing.length?missing.join('; '):'None (all checklist items marked available).');info.value=(info.value?info.value+'\n\n':'')+line;}document.getElementById('request')?.scrollIntoView({behavior:'smooth',block:'start'});});}
 
@@ -62,7 +111,7 @@
     ['header nav.nav a:nth-child(1)','Home','होम'],['header nav.nav a:nth-child(2)','Documents','दस्तावेज़'],['header nav.nav a:nth-child(3)','Fast Track','फास्ट ट्रैक'],['header nav.nav a:nth-child(4)','Pricing','शुल्क'],['header nav.nav a:nth-child(5)','How It Works','कैसे काम करता है'],['header nav.nav a:nth-child(6)','13-Year Checklist','13 साल की चेकलिस्ट'],['header nav.nav a:nth-child(7)','Contact','संपर्क'],['header nav.nav a:nth-child(8)','Start Request','अनुरोध शुरू करें'],['header nav.nav .download-app','Download App ↓','ऐप डाउनलोड करें ↓'],
     ['.hero .eyebrow','PROPERTY DOCUMENT ASSISTANCE','प्रॉपर्टी दस्तावेज़ सहायता'],['.hero h1','Need Property Documents <em>for Your Loan?</em>','लोन के लिए प्रॉपर्टी के <em>दस्तावेज़ चाहिए?</em>'],['.hero h2','जमीन और प्रॉपर्टी के दस्तावेज़ चाहिए? हम आपकी मदद करेंगे।','Need land or property documents? We can help.'],['.hero .actions .primary','Start Document Request →','दस्तावेज़ अनुरोध शुरू करें →'],['.hero .actions .secondary','◉ WhatsApp Us','◉ WhatsApp पर संपर्क करें'],['.hero .actions a[download]','Download App ↓','ऐप डाउनलोड करें ↓'],['.trust','✓ Document Guidance &nbsp;&nbsp; ✓ Advance Pricing &nbsp;&nbsp; ✓ Regular & Fast Track','✓ दस्तावेज़ मार्गदर्शन &nbsp;&nbsp; ✓ पहले से शुल्क जानकारी &nbsp;&nbsp; ✓ सामान्य और फास्ट ट्रैक'],
     ['#services .eyebrow','OUR DOCUMENT SERVICES','हमारी दस्तावेज़ सेवाएँ'],['#services h2','Get the Property Documents You Need','ज़रूरी प्रॉपर्टी दस्तावेज़ प्राप्त करें'],['#fast h2','Need Your Documents Urgently?','क्या दस्तावेज़ तुरंत चाहिए?'],['#request h2','Tell Us What You Need','बताएँ आपको क्या चाहिए'],['#request .intro','Select a service and assistance type. The estimated service fee updates automatically; official charges, if any, are additional.','सेवा और सहायता का प्रकार चुनें। अनुमानित सेवा शुल्क अपने आप अपडेट होगा; सरकारी शुल्क अलग होंगे।'],
-    ['#requestForm button[type="submit"]','Continue on WhatsApp →','WhatsApp पर आगे बढ़ें →'],['#requestForm .paynote','<b>Payment:</b> This is an estimated ApnaTehsil service charge based on the app\'s price list. Government / SRO copying fees, e-stamp duty, advocate / TSR fees and courier charges are extra at actuals where applicable. We confirm availability and final charges before starting.','<b>भुगतान:</b> यह ऐप की मूल्य सूची के अनुसार अनुमानित ApnaTehsil सेवा शुल्क है। सरकारी/SRO कॉपी शुल्क, ई-स्टाम्प, वकील/TSR और कुरियर शुल्क लागू होने पर अलग से वास्तविक लागत पर होंगे। काम शुरू करने से पहले उपलब्धता और अंतिम शुल्क की पुष्टि की जाएगी।'],
+    ['#requestForm button[type="submit"]','Submit Request','अनुरोध जमा करें'],['#requestForm .paynote','<b>Payment:</b> This is an estimated ApnaTehsil service charge based on the app\'s price list. Government / SRO copying fees, e-stamp duty, advocate / TSR fees and courier charges are extra at actuals where applicable. We confirm availability and final charges before starting.','<b>भुगतान:</b> यह ऐप की मूल्य सूची के अनुसार अनुमानित ApnaTehsil सेवा शुल्क है। सरकारी/SRO कॉपी शुल्क, ई-स्टाम्प, वकील/TSR और कुरियर शुल्क लागू होने पर अलग से वास्तविक लागत पर होंगे। काम शुरू करने से पहले उपलब्धता और अंतिम शुल्क की पुष्टि की जाएगी।'],
     ['.problem strong','Don\'t have all the documents required by your bank?','क्या बैंक के लिए सभी ज़रूरी दस्तावेज़ नहीं हैं?'],['.problem p','Tell us what you need and we\'ll help with the document-retrieval process.','बताएँ कि आपको क्या चाहिए; हम दस्तावेज़ प्राप्त करने की प्रक्रिया में मदद करेंगे।'],['.problem>a','Check Your Requirement →','अपनी आवश्यकता देखें →'],
     ['.partner-section h2','For Bankers, DSAs & Advocates','बैंकर, DSA और वकीलों के लिए'],['.faq-section h2','Frequently Asked Questions','अक्सर पूछे जाने वाले प्रश्न'],['#contact h2','Talk to ApnaTehsil','ApnaTehsil से बात करें'],['#contact .actions .white','◉ WhatsApp','◉ WhatsApp'],['#contact .actions .outline','☎ Call','☎ कॉल करें']
   ];
