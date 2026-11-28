@@ -58,7 +58,7 @@
 <label>Service Required *<select id="serviceSelect" name="service" required><option value="jamabandi">Jamabandi / Fard</option><option value="mutation">Mutation / Intkal</option><option value="deed_copy">Certified Deed Copy</option><option value="girdawari">Girdawari Record</option><option value="property_search">13-Year Property Search</option><option value="other_revenue">Other Revenue Services</option></select></label>
 <label>Processing Option *<select id="processingSelect" name="processing" required><option value="regular">Regular Assistance</option><option value="fast_track">Fast Track</option></select></label>
 <label>District *<select id="districtSelect" name="district" required><option value="">Select District</option></select></label>
-<label>Tehsil *<select id="tehsilInput" name="tehsil" required disabled><option value="">Select district first</option></select></label>
+<label>Tehsil *<input id="tehsilInput" name="tehsil" placeholder="Enter Tehsil name" required></label>
 <label>Sub-Tehsil / SRO (if applicable)<input id="subTehsilInput" name="subTehsil" placeholder="Enter if known"></label>
 <label>Village / Location *<input id="villageInput" name="village" placeholder="Village / property location" required></label>
 <label>Property Owner Name *<input id="ownerInput" name="owner" placeholder="Name on property record" required></label>
@@ -71,8 +71,8 @@
 </div>
 <div id="feeEstimate" class="fee-estimate" aria-live="polite"></div>
 <div class="paynote"><b>Payment:</b> This is an estimated ApnaTehsil service charge based on the app's price list. Government / SRO copying fees, e-stamp duty, advocate / TSR fees and courier charges are extra at actuals where applicable. We confirm availability and final charges before starting.</div>
-<button class="btn primary" type="submit">Continue on WhatsApp →</button>
-<small>Submitting opens WhatsApp with your request pre-filled. You must tap Send in WhatsApp; this website does not save the request to a database.</small></form></section>
+<button class="btn primary request-submit" id="requestSubmitBtn" type="submit">Submit Request on WhatsApp →</button>
+<p id="requestSubmitHelp" class="request-submit-help" aria-live="polite">When you click Submit Request, WhatsApp opens with your details filled in. You must tap Send in WhatsApp. This website does not store the request in a database.</p><div id="requestSubmitFallback" class="request-submit-fallback" hidden></div></form></section>
 <section class="section partner-section"><div class="eyebrow center">FOR PROFESSIONAL PARTNERS</div><h2>For Bankers, DSAs &amp; Advocates</h2><p class="intro">ApnaTehsil can coordinate recurring property-document requests and 13-year search assistance for professional users. Share your requirements to discuss volumes, tracking and a practical turnaround. No fixed SLA is promised until confirmed for your location and record type.</p><div class="partner-actions"><a class="btn primary" href="https://wa.me/919540234567?text=Hello%20ApnaTehsil%2C%20I%20am%20a%20banker%2FDSA%2Fadvocate%20and%20would%20like%20to%20discuss%20recurring%20document%20requests." target="_blank" rel="noopener noreferrer">Discuss Partner Requests →</a></div></section>
 <section class="section light faq-section"><div class="eyebrow center">COMMON QUESTIONS</div><h2>Frequently Asked Questions</h2><div class="faq-list">
 <details><summary>How long does a certified deed or 13-year property search take?</summary><p>The app displays estimated assistance windows of 5–7 working days for Regular and 24–48 hours for Fast Track. These are targets, not guarantees; record availability and the concerned office's process can delay completion.</p></details>

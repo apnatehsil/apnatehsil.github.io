@@ -27,37 +27,17 @@
   if(service&&processing){service.addEventListener('change',updateFee);processing.addEventListener('change',updateFee);updateFee();}
   document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',function(){if(service){service.value=a.dataset.service;updateFee();}}));
 
-  // District -> Tehsil options, transcribed from the user's supplied 72-row list.
-  const districtTehsils={
-    'Palwal':['Hathin','Palwal','Hodal'],
-    'Gurgaon':['Farrukhnagar','Manesar','Pataudi','Gurgaon','Sohna','Taoru','Nuh','Ferozepur Jhirka','Punahana'],
-    'Panchkula *':['Kalka','Panchkula'],
-    'Ambala':['Naraingarh','Ambala','Barara'],
-    'Yamunanagar':['Jagadhri','Chhachhrauli'],
-    'Kurukshetra':['Shahbad','Pehowa','Thanesar'],
-    'Kaithal':['Guhla','Kaithal'],
-    'Karnal':['Nilokheri','Indri','Karnal','Assandh','Gharaunda'],
-    'Sonipat':['Gohana','Ganaur','Sonipat','Kharkhoda'],
-    'Jind':['Narwana','Jind','Julana','Safidon'],
-    'Panipat':['Panipat','Israna','Samalkha'],
-    'Fatehabad *':['Ratia','Tohana','Fatehabad'],
-    'Sirsa':['Dabwali','Sirsa','Rania','Ellenabad'],
-    'Hisar':['Adampur','Hisar','Narnaund','Hansi'],
-    'Bhiwani':['Bawani Khera','Bhiwani','Tosham','Siwani','Loharu','Dadri'],
-    'Rohtak':['Maham','Rohtak'],
-    'Jhajjar *':['Beri','Bahadurgarh','Jhajjar'],
-    'Mahendragarh':['Mahendragarh','Narnaul'],
-    'Rewari':['Kosli','Rewari','Bawal'],
-    'Faridabad':['Faridabad','Ballabgarh','Palwal','Hathin','Hodal']
-  };
+  // Haryana's 22 districts, alphabetically sorted for the district dropdown.
+  // Tehsil is entered manually to avoid relying on an incomplete/possibly outdated tehsil list.
+  const haryanaDistricts=[
+    'Ambala','Bhiwani','Charkhi Dadri','Faridabad','Fatehabad','Gurugram',
+    'Hisar','Jhajjar','Jind','Kaithal','Karnal','Kurukshetra',
+    'Mahendragarh','Nuh','Palwal','Panchkula','Panipat','Rewari',
+    'Rohtak','Sirsa','Sonipat','Yamunanagar'
+  ].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
   const districtSelect=document.getElementById('districtSelect');
-  const tehsilSelect=document.getElementById('tehsilInput');
   function fillSelect(select,items,placeholder){if(!select)return;select.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=placeholder;select.appendChild(first);items.forEach(item=>{const option=document.createElement('option');option.value=item;option.textContent=item;select.appendChild(option);});}
-  if(districtSelect&&tehsilSelect){
-    fillSelect(districtSelect,Object.keys(districtTehsils),'Select District');
-    fillSelect(tehsilSelect,[],'Select district first');tehsilSelect.disabled=true;
-    districtSelect.addEventListener('change',function(){const list=districtTehsils[districtSelect.value]||[];fillSelect(tehsilSelect,list,list.length?'Select Tehsil':'No tehsils listed');tehsilSelect.disabled=!list.length;});
-  }
+  if(districtSelect){fillSelect(districtSelect,haryanaDistricts,'Select District');}
 
   // Form opens WhatsApp in a separate tab; ApnaTehsil remains open.
   if(form){form.addEventListener('submit',function(ev){
@@ -66,8 +46,12 @@
     const p=prices[service.value]||prices.jamabandi;const regular=p.base+p.handling;const isFast=processing.value==='fast_track';const total=regular+(isFast?p.addon:0);
     const msg=['Hello ApnaTehsil, I would like to submit a document assistance request.','Service: '+p.name,'Processing: '+(isFast?'Fast Track':'Regular Assistance'),'Estimated ApnaTehsil service fee: '+money(total)+(isFast?' (includes '+money(p.addon)+' Fast Track add-on)':''),'District: '+get('districtSelect'),'Tehsil: '+get('tehsilInput'),'Sub-Tehsil / SRO: '+get('subTehsilInput'),'Village / Location: '+get('villageInput'),'Property Owner Name: '+get('ownerInput'),'Khewat / Khatauni / Khasra: '+get('recordInput'),'Applicant: '+get('customerInput'),'Mobile: '+get('mobileInput'),'Purpose: '+get('purpose'),'Bank: '+get('bankName'),'Branch: '+get('bankBranch'),'Additional information: '+get('additionalInfo'),'Please confirm record availability and any government / official charges before starting.'].join('\n');
     const url='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
-    const popup=window.open(url,'_blank');
-    if(popup)popup.opener=null;
+    const fallback=document.getElementById('requestSubmitFallback');
+    const help=document.getElementById('requestSubmitHelp');
+    if(fallback){fallback.hidden=false;fallback.innerHTML='WhatsApp did not open? <a href="'+url+'" target="_blank" rel="noopener noreferrer">Click here to continue and send your request</a>.';}
+    if(help)help.textContent='Your request details are ready. WhatsApp will open; please tap Send there. This website does not save the request in a database.';
+    const popup=window.open(url,'_blank','noopener,noreferrer');
+    if(!popup){window.location.href=url;}
   });}
   const transfer=document.getElementById('chainTransferBtn');
   if(transfer){transfer.addEventListener('click',function(){if(service){service.value='property_search';updateFee();}const checks=Array.from(document.querySelectorAll('#chainChecklist input[type="checkbox"]'));const missing=checks.filter(c=>!c.checked).map(c=>c.nextElementSibling.textContent.trim());const info=document.getElementById('additionalInfo');if(info){const line='13-Year checklist items not marked available: '+(missing.length?missing.join('; '):'None (all checklist items marked available).');info.value=(info.value?info.value+'\n\n':'')+line;}document.getElementById('request')?.scrollIntoView({behavior:'smooth',block:'start'});});}
@@ -117,7 +101,6 @@
     const placeholders={subTehsilInput:['Enter if known','यदि पता हो तो लिखें'],villageInput:['Village / property location','गाँव / संपत्ति का स्थान'],ownerInput:['Name on property record','संपत्ति रिकॉर्ड में दर्ज नाम'],recordInput:['If available','यदि उपलब्ध हो'],customerInput:['Your name','आपका नाम'],mobileInput:['10-digit mobile number','10 अंकों का मोबाइल नंबर'],bankBranch:['Branch name / location','शाखा का नाम / स्थान'],additionalInfo:['Any document/year/details you already have','दस्तावेज़/वर्ष/अन्य विवरण']};
     Object.entries(placeholders).forEach(([id,vals])=>{const node=document.getElementById(id);if(node)node.placeholder=lang==='hi'?vals[1]:vals[0];});
     if(districtSelect){const first=districtSelect.options[0];if(first)first.textContent=lang==='hi'?'जिला चुनें':'Select District';}
-    if(tehsilSelect){const first=tehsilSelect.options[0];if(first)first.textContent=tehsilSelect.disabled?(lang==='hi'?'पहले जिला चुनें':'Select district first'):(lang==='hi'?'तहसील चुनें':'Select Tehsil');}
     serviceCardTitles.forEach((node,i)=>{if(serviceCardTexts[i])node.textContent=lang==='hi'?serviceCardTexts[i][1]:serviceCardTexts[i][0];});
     serviceCardDescriptionNodes.forEach((node,i)=>{if(serviceCardDescriptions[i])node.textContent=lang==='hi'?serviceCardDescriptions[i][1]:serviceCardDescriptions[i][0];});
     document.querySelectorAll('#chainChecklist .check-item span').forEach((node,i)=>{if(checklistHindi[i])node.textContent=lang==='hi'?checklistHindi[i]:documents[i];});
