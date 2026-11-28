@@ -1,5 +1,5 @@
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+window.APNA_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBsEZ3sfWBxptfpCeiTmaCGA78H2w9ZVAQ",
   authDomain: "apnatehsil-50b30.firebaseapp.com",
   projectId: "apnatehsil-50b30",
