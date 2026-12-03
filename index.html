@@ -1,12 +1,311 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ApnaTehsil helps customers obtain property and land documents such as certified deeds, Jamabandi, mutation, Fard, title-chain records and rent agreements."><meta name="theme-color" content="#087443"><title>ApnaTehsil | Property Document Assistance</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="styles.css"><style>
-.chain-tool{background:#f4f8f5;padding:64px 6%;}.chain-tool .tool-card{max-width:1000px;margin:28px auto 0;background:#fff;border:1px solid #dbe7df;border-radius:18px;padding:26px;box-shadow:0 10px 32px #143d2410}.chain-tool .tool-intro{max-width:780px;margin:0 auto;text-align:center}.chain-tool .tool-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:22px 0}.chain-tool label{display:block;font-weight:650;font-size:14px}.chain-tool select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #cbd8cf;border-radius:9px;background:#fff;font:inherit}.chain-tool .checklist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.chain-tool .check-item{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #e0e8e2;border-radius:10px;font-weight:500;background:#fff}.chain-tool .check-item input{margin-top:5px;accent-color:#087443;min-width:16px;min-height:16px}.chain-tool .check-item small{display:block;color:#637269;font-weight:400;margin-top:3px}.chain-tool .progress-wrap{height:8px;background:#e4ebe6;border-radius:99px;overflow:hidden;margin:12px 0 5px}.chain-tool .progress-fill{height:100%;width:0;background:#087443;transition:width .2s}.chain-tool .tool-note{background:#fff8e9;border-left:4px solid #dba52a;padding:13px 15px;border-radius:7px;font-size:13px;margin:20px 0}.chain-tool .tool-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.chain-tool .tool-actions .btn{border:0;cursor:pointer}.chain-tool .tool-result{font-size:14px;color:#3d5145}.chain-tool .subhead{margin:24px 0 12px;font-size:18px}
-@media(max-width:600px){.chain-tool{padding:44px 5%}.chain-tool .tool-card{padding:18px}.chain-tool .tool-actions .btn{width:100%;text-align:center}}
+:root {
+  --primary: #087443;
+  --primary-dark: #054f2e;
+  --accent: #dba52a;
+  --bg-subtle: #f4f8f5;
+  --shadow-sm: 0 4px 12px rgba(20, 61, 36, 0.05);
+  --shadow-md: 0 12px 32px rgba(20, 61, 36, 0.08);
+  --shadow-hover: 0 20px 40px rgba(8, 116, 67, 0.15);
+  --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-.service-price{margin:15px 0 13px;padding:12px 13px;background:#eff8f2;border:1px solid #d4e9dc;border-radius:10px;color:#075c35;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}.service-price b{font-size:15px}.service-price small{font-size:12px;color:#486455}.service-price small span{color:#8a6415}.fee-disclaimer,.fee-estimate{padding:15px 17px;border-radius:11px;background:#f2f8f4;border:1px solid #d6e8dc;color:#274b37;line-height:1.55}.fee-disclaimer{margin:22px auto 0;max-width:1000px;font-size:14px}.fee-estimate{margin:18px 0;font-weight:600}.fee-estimate small{display:block;font-weight:400;color:#5d6f63;margin-top:4px}.partner-section{text-align:center}.partner-section .intro{max-width:850px}.partner-actions{margin-top:20px}.faq-list{max-width:900px;margin:26px auto 0;display:grid;gap:12px}.faq-list details{background:#fff;border:1px solid #dce7df;border-radius:12px;padding:16px 18px}.faq-list summary{font-weight:700;cursor:pointer;color:#163d2b}.faq-list details p{margin:12px 0 0;color:#4e6255;line-height:1.6}.formbox .fee-estimate{font-size:15px}.formbox .fee-estimate strong{color:#075c35}.formbox button[type=submit]{margin-top:10px}.formbox>small{display:block;margin-top:12px;color:#637269}.legal-note{font-size:12px;color:#8a6415;margin-top:8px}.menu-btn{display:none;border:0;background:transparent;font-size:25px;color:#087443;cursor:pointer}
-@media(max-width:900px){.menu-btn{display:block}header nav.nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;padding:18px 6%;flex-direction:column;align-items:flex-start;gap:14px;box-shadow:0 12px 20px #0002;z-index:100}header nav.nav.open{display:flex}header{position:relative}}
+/* Base card and modular styling overrides */
+.chain-tool {
+  background: linear-gradient(135deg, #f4f8f5 0%, #e9f2ec 100%);
+  padding: 80px 6%;
+  position: relative;
+  overflow: hidden;
+}
 
-.lang-switch{border:1px solid #087443;background:#fff;color:#087443;border-radius:8px;padding:9px 13px;font-weight:800;cursor:pointer;font:inherit;font-size:13px}.download-app{white-space:nowrap}.lang-switch:hover{background:#eff8f2}
-@media(max-width:900px){header nav.nav .lang-switch{align-self:flex-start}header nav.nav .download-app{display:inline-flex}}
+.chain-tool .tool-card, .formbox, .pricecard, .service-cards article {
+  transition: var(--transition);
+  background: #fff;
+  border: 1px solid #dbe7df;
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+/* 3D Hover Effect for Service & Pricing Cards */
+.service-cards article:hover, .pricecard:hover, .tool-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-hover);
+  border-color: #087443;
+}
+
+.chain-tool .tool-card {
+  max-width: 1000px;
+  margin: 32px auto 0;
+  padding: 32px;
+}
+
+.chain-tool .tool-intro {
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.chain-tool .tool-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.chain-tool label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+  color: #163d2b;
+}
+
+.chain-tool select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 12px;
+  border: 1px solid #cbd8cf;
+  border-radius: 12px;
+  background: #f9fbfa;
+  font: inherit;
+  transition: var(--transition);
+}
+
+.chain-tool select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(8, 116, 67, 0.15);
+  background: #fff;
+}
+
+.chain-tool .checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.chain-tool .check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #e0e8e2;
+  border-radius: 14px;
+  font-weight: 500;
+  background: #fff;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.chain-tool .check-item:hover {
+  background: #f4f8f5;
+  border-color: #bcd5c3;
+  transform: translateY(-2px);
+}
+
+.chain-tool .check-item input {
+  margin-top: 4px;
+  accent-color: #087443;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.chain-tool .check-item small {
+  display: block;
+  color: #637269;
+  font-weight: 400;
+  margin-top: 3px;
+}
+
+.chain-tool .progress-wrap {
+  height: 10px;
+  background: #e4ebe6;
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 20px 0 8px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.chain-tool .progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #087443, #10b981);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 99px;
+}
+
+.chain-tool .tool-note {
+  background: linear-gradient(135deg, #fff8e9 0%, #fff3d6 100%);
+  border-left: 4px solid #dba52a;
+  padding: 15px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  margin: 24px 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.chain-tool .tool-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.chain-tool .tool-actions .btn {
+  border: 0;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.chain-tool .tool-result {
+  font-size: 14px;
+  color: #3d5145;
+  font-weight: 500;
+}
+
+.chain-tool .subhead {
+  margin: 28px 0 16px;
+  font-size: 18px;
+  color: #163d2b;
+}
+
+@media(max-width:600px){
+  .chain-tool { padding: 44px 5%; }
+  .chain-tool .tool-card { padding: 18px; }
+  .chain-tool .tool-actions .btn { width: 100%; text-align: center; }
+}
+
+/* Service Pricing & Cards Modular Polish */
+.service-price {
+  margin: 16px 0 14px;
+  padding: 14px;
+  background: linear-gradient(135deg, #eff8f2 0%, #e3f4e8 100%);
+  border: 1px solid #d4e9dc;
+  border-radius: 12px;
+  color: #075c35;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.service-price b { font-size: 15px; }
+.service-price small { font-size: 12px; color: #486455; }
+.service-price small span { color: #8a6415; font-weight: 600; }
+
+.fee-disclaimer, .fee-estimate {
+  padding: 18px;
+  border-radius: 14px;
+  background: #f2f8f4;
+  border: 1px solid #d6e8dc;
+  color: #274b37;
+  line-height: 1.6;
+  box-shadow: var(--shadow-sm);
+}
+.fee-disclaimer { margin: 28px auto 0; max-width: 1000px; font-size: 14px; }
+.fee-estimate { margin: 18px 0; font-weight: 600; }
+.fee-estimate small { display: block; font-weight: 400; color: #5d6f63; margin-top: 4px; }
+
+.partner-section { text-align: center; }
+.partner-section .intro { max-width: 850px; }
+.partner-actions { margin-top: 24px; }
+
+.faq-list {
+  max-width: 900px;
+  margin: 32px auto 0;
+  display: grid;
+  gap: 14px;
+}
+
+.faq-list details {
+  background: #fff;
+  border: 1px solid #dce7df;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.faq-list details[open] {
+  background: #fafcfb;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.faq-list summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: #163d2b;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--primary);
+  transition: transform 0.3s ease;
+}
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-list details p { margin: 14px 0 0; color: #4e6255; line-height: 1.7; }
+.formbox .fee-estimate { font-size: 15px; }
+.formbox .fee-estimate strong { color: #075c35; }
+.formbox button[type=submit] { margin-top: 14px; }
+.formbox > small { display: block; margin-top: 14px; color: #637269; }
+.legal-note { font-size: 12px; color: #8a6415; margin-top: 10px; }
+
+.menu-btn { display: none; border: 0; background: transparent; font-size: 25px; color: #087443; cursor: pointer; }
+
+@media(max-width:900px){
+  .menu-btn { display: block; }
+  header nav.nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    padding: 24px 6%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+    z-index: 100;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+  }
+  header nav.nav.open { display: flex; }
+  header { position: relative; }
+}
+
+.lang-switch {
+  border: 1px solid #087443;
+  background: #fff;
+  color: #087443;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 800;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  transition: var(--transition);
+}
+.download-app { white-space: nowrap; }
+.lang-switch:hover { background: #eff8f2; transform: translateY(-2px); }
+
+@media(max-width:900px){
+  header nav.nav .lang-switch { align-self: flex-start; }
+  header nav.nav .download-app { display: inline-flex; }
+}
 </style></head><body>
 <div class="topbar"><span>📍 Property Document Assistance Across Haryana</span><span>☎ +91 9540234567 &nbsp; | &nbsp; ✉ apnatehsil@gmail.com</span></div>
 <header><a class="brand" href="#home"><img src="logo.svg"><span><b>ApnaTehsil</b><small>Aapka Tehsil Saathi</small></span></a><button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><nav class="nav"><a href="#home">Home</a><a href="#services">Documents</a><a href="#fast">Fast Track</a><a href="#services">Pricing</a><a href="#how">How It Works</a><a href="#chain-checker">13-Year Checklist</a><a href="#contact">Contact</a><a class="navbtn account-link" id="accountNavLink" href="account.html">Sign In / Account</a><a class="navbtn" href="#request">Start Request</a><a class="navbtn download-app" href="ApnaTehsil.apk" download>Download App ↓</a><button class="lang-switch" id="languageToggle" type="button" aria-label="Switch language">हिंदी</button></nav></header>
@@ -86,7 +385,12 @@
 <section id="contact" class="cta"><div><div class="eyebrow">NEED HELP?</div><h2>Talk to ApnaTehsil</h2><p>For document requirements, pricing or processing options.</p></div><div class="actions"><a class="btn white" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp</a><a class="btn outline" href="tel:+919540234567">☎ Call</a></div></section>
 </main>
 <footer><div class="foot"><div><a class="brand"><img src="logo.svg"><span><b>ApnaTehsil</b><small>Aapka Tehsil Saathi</small></span></a><p>Property & land-document assistance made simpler.</p></div><div><h4>Services</h4><a href="#services">Certified Deed Copy</a><a href="#services">Jamabandi / Fard</a><a href="#services">Mutation / Intkal</a><a href="#services">Girdawari</a><a href="#services">13-Year Property Search</a><a href="#services">Other Revenue Services</a></div><div><h4>Contact</h4><p>☎ +91 9540234567</p><p>✉ apnatehsil@gmail.com</p><p>📍 Haryana, India</p></div><div><h4>Important</h4><p>Independent private assistance service.</p><a href="privacy-policy.html">Privacy Policy</a><p class="legal-note">Terms and cancellation/refund conditions should be confirmed before payment.</p></div></div><div class="copy">© 2026 ApnaTehsil.com | All Rights Reserved</div></footer>
-<a class="wa" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉</a><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="script.js"></script><script>
+<a class="wa" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉</a>
+
+<!-- Cleaned up old v10 compat scripts and loaded config/scripts properly -->
+<script src="firebase-config.js"></script>
+<script src="script.js"></script>
+<script>
 (function(){
  const documents=[
   'JAMABANDI 13 YEARS',
@@ -126,4 +430,5 @@
  updateProgress();
 })();</script>
 
-<script type="module" src="home-auth.js"></script><script type="module" src="request-submit.js"></script></body></html>
+<script type="module" src="home-auth.js"></script>
+<script type="module" src="request-submit.js"></script></body></html>  
