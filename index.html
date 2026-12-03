@@ -1,129 +1,309 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ApnaTehsil helps customers obtain property and land documents such as certified deeds, Jamabandi, mutation, Fard, title-chain records and rent agreements."><meta name="theme-color" content="#087443"><title>ApnaTehsil | Property Document Assistance</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="styles.css"><style>
-.chain-tool{background:#f4f8f5;padding:64px 6%;}.chain-tool .tool-card{max-width:1000px;margin:28px auto 0;background:#fff;border:1px solid #dbe7df;border-radius:18px;padding:26px;box-shadow:0 10px 32px #143d2410}.chain-tool .tool-intro{max-width:780px;margin:0 auto;text-align:center}.chain-tool .tool-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:22px 0}.chain-tool label{display:block;font-weight:650;font-size:14px}.chain-tool select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #cbd8cf;border-radius:9px;background:#fff;font:inherit}.chain-tool .checklist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.chain-tool .check-item{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #e0e8e2;border-radius:10px;font-weight:500;background:#fff}.chain-tool .check-item input{margin-top:5px;accent-color:#087443;min-width:16px;min-height:16px}.chain-tool .check-item small{display:block;color:#637269;font-weight:400;margin-top:3px}.chain-tool .progress-wrap{height:8px;background:#e4ebe6;border-radius:99px;overflow:hidden;margin:12px 0 5px}.chain-tool .progress-fill{height:100%;width:0;background:#087443;transition:width .2s}.chain-tool .tool-note{background:#fff8e9;border-left:4px solid #dba52a;padding:13px 15px;border-radius:7px;font-size:13px;margin:20px 0}.chain-tool .tool-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.chain-tool .tool-actions .btn{border:0;cursor:pointer}.chain-tool .tool-result{font-size:14px;color:#3d5145}.chain-tool .subhead{margin:24px 0 12px;font-size:18px}
-@media(max-width:600px){.chain-tool{padding:44px 5%}.chain-tool .tool-card{padding:18px}.chain-tool .tool-actions .btn{width:100%;text-align:center}}
+<style>
+:root {
+  --primary: #087443;
+  --primary-dark: #054f2e;
+  --accent: #dba52a;
+  --bg-subtle: #f4f8f5;
+  --shadow-sm: 0 4px 12px rgba(20, 61, 36, 0.05);
+  --shadow-md: 0 12px 32px rgba(20, 61, 36, 0.08);
+  --shadow-hover: 0 20px 40px rgba(8, 116, 67, 0.15);
+  --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-.service-price{margin:15px 0 13px;padding:12px 13px;background:#eff8f2;border:1px solid #d4e9dc;border-radius:10px;color:#075c35;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}.service-price b{font-size:15px}.service-price small{font-size:12px;color:#486455}.service-price small span{color:#8a6415}.fee-disclaimer,.fee-estimate{padding:15px 17px;border-radius:11px;background:#f2f8f4;border:1px solid #d6e8dc;color:#274b37;line-height:1.55}.fee-disclaimer{margin:22px auto 0;max-width:1000px;font-size:14px}.fee-estimate{margin:18px 0;font-weight:600}.fee-estimate small{display:block;font-weight:400;color:#5d6f63;margin-top:4px}.partner-section{text-align:center}.partner-section .intro{max-width:850px}.partner-actions{margin-top:20px}.faq-list{max-width:900px;margin:26px auto 0;display:grid;gap:12px}.faq-list details{background:#fff;border:1px solid #dce7df;border-radius:12px;padding:16px 18px}.faq-list summary{font-weight:700;cursor:pointer;color:#163d2b}.faq-list details p{margin:12px 0 0;color:#4e6255;line-height:1.6}.formbox .fee-estimate{font-size:15px}.formbox .fee-estimate strong{color:#075c35}.formbox button[type=submit]{margin-top:10px}.formbox>small{display:block;margin-top:12px;color:#637269}.legal-note{font-size:12px;color:#8a6415;margin-top:8px}.menu-btn{display:none;border:0;background:transparent;font-size:25px;color:#087443;cursor:pointer}
-@media(max-width:900px){.menu-btn{display:block}header nav.nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;padding:18px 6%;flex-direction:column;align-items:flex-start;gap:14px;box-shadow:0 12px 20px #0002;z-index:100}header nav.nav.open{display:flex}header{position:relative}}
+/* Base card and modular styling overrides */
+.chain-tool {
+  background: linear-gradient(135deg, #f4f8f5 0%, #e9f2ec 100%);
+  padding: 80px 6%;
+  position: relative;
+  overflow: hidden;
+}
 
-.lang-switch{border:1px solid #087443;background:#fff;color:#087443;border-radius:8px;padding:9px 13px;font-weight:800;cursor:pointer;font:inherit;font-size:13px}.download-app{white-space:nowrap}.lang-switch:hover{background:#eff8f2}
-@media(max-width:900px){header nav.nav .lang-switch{align-self:flex-start}header nav.nav .download-app{display:inline-flex}}
-</style></head><body>
-<div class="topbar"><span>📍 Property Document Assistance Across Haryana</span><span>☎ +91 9540234567 &nbsp; | &nbsp; ✉ apnatehsil@gmail.com</span></div>
-<header><a class="brand" href="#home"><img src="logo.svg"><span><b>ApnaTehsil</b><small>Aapka Tehsil Saathi</small></span></a><button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><nav class="nav"><a href="#home">Home</a><a href="#services">Documents</a><a href="#fast">Fast Track</a><a href="#services">Pricing</a><a href="#how">How It Works</a><a href="#chain-checker">13-Year Checklist</a><a href="#contact">Contact</a><a class="navbtn account-link" id="accountNavLink" href="account.html">Sign In / Account</a><a class="navbtn" href="#request">Start Request</a><a class="navbtn download-app" href="ApnaTehsil.apk" download>Download App ↓</a><button class="lang-switch" id="languageToggle" type="button" aria-label="Switch language">हिंदी</button></nav></header>
-<main id="home">
-<section class="hero"><div><div class="eyebrow">PROPERTY DOCUMENT ASSISTANCE</div><h1>Need Property Documents <em>for Your Loan?</em></h1><h2>जमीन और प्रॉपर्टी के दस्तावेज़ चाहिए? हम आपकी मदद करेंगे।</h2><p>Get assistance in obtaining certified deeds, Jamabandi, Mutation, Fard, Khasra/Khatauni and title-chain documents from the concerned authorities.</p><div class="actions"><a class="btn primary" href="#request">Start Document Request →</a><a class="btn secondary" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp Us</a><a class="btn secondary" href="ApnaTehsil.apk" download>Download App ↓</a></div><div class="trust">✓ Document Guidance &nbsp;&nbsp; ✓ Advance Pricing &nbsp;&nbsp; ✓ Regular & Fast Track</div></div>
-<div class="hero-art"><div class="papers"><div></div><div></div><div class="front"><b>PROPERTY<br>DOCUMENTS</b><span>✓ Certified Copy</span><span>✓ Land Records</span><span>✓ Title Chain</span></div></div><div class="badge">⚡ FAST TRACK<br><small>For urgent requirements</small></div></div></section>
-<section class="problem"><div><b>!</b><div><strong>Don't have all the documents required by your bank?</strong><p>Tell us what you need and we'll help with the document-retrieval process.</p></div></div><a href="#request">Check Your Requirement →</a></section>
-<section id="services" class="section"><div class="eyebrow center">OUR DOCUMENT SERVICES</div><h2>Get the Property Documents You Need</h2><p class="intro">Select one of the six services currently available in the ApnaTehsil app. Prices below are the app's estimated ApnaTehsil service charges; official record, SRO, government, advocate and courier charges are separate where applicable. For basic certified copies, applicants may also use the Haryana Government's official land-record portal directly; ApnaTehsil's fee is for optional private assistance and coordination.</p><div class="cards service-cards">
-<article><i>▤</i><h3>Certified Deed Copy</h3><p>Assistance with obtaining certified copies of registered property deeds.</p><div class="service-price"><b>Regular ₹529</b><small>Fast Track total ₹749 <span>(+₹220)</span></small></div><a href="#request" data-service="deed_copy">Request →</a></article>
-<article><i>▣</i><h3>Jamabandi / Fard</h3><p>Assistance with current or available historical Jamabandi / Fard records.</p><div class="service-price"><b>Regular ₹299</b><small>Fast Track total ₹449 <span>(+₹150)</span></small></div><a href="#request" data-service="jamabandi">Request →</a></article>
-<article><i>↻</i><h3>Mutation / Intkal</h3><p>Assistance with mutation record retrieval or ownership-transfer record coordination.</p><div class="service-price"><b>Regular ₹474</b><small>Fast Track total ₹674 <span>(+₹200)</span></small></div><a href="#request" data-service="mutation">Request →</a></article>
-<article><i>🌾</i><h3>Girdawari Record</h3><p>Assistance with available crop-season and land cultivation records.</p><div class="service-price"><b>Regular ₹329</b><small>Fast Track total ₹479 <span>(+₹150)</span></small></div><a href="#request" data-service="girdawari">Request →</a></article>
-<article><i>13</i><h3>13-Year Property Search</h3><p>Historical property-record search assistance for loan and due-diligence requirements.</p><div class="service-price"><b>Regular ₹3,200</b><small>Fast Track total ₹3,550 <span>(+₹350)</span></small></div><a href="#request" data-service="property_search">Request →</a></article>
-<article><i>⌂</i><h3>Other Revenue Services</h3><p>Custom assistance for Aks Shajra, Sanad Takseem, Fard Badar inquiry, old revenue records and other requests.</p><div class="service-price"><b>Regular ₹409</b><small>Fast Track total ₹589 <span>(+₹180)</span></small></div><a href="#request" data-service="other_revenue">Request →</a></article>
-</div><div class="fee-disclaimer"><b>Fee transparency:</b> ApnaTehsil service charge is shown separately from government challans, official copying fees, e-stamp duty, advocate / TSR fees and courier charges. These are payable at actuals where applicable and are not included in the prices above. For straightforward certified copies, you may apply directly on the <a href="https://jamabandi.nic.in" target="_blank" rel="noopener noreferrer">official Haryana land-record portal</a>; ApnaTehsil is an optional private assistance service. Final availability and amount are confirmed before work starts.</div></section>
-<section id="fast" class="fast"><div><div class="eyebrow">PREMIUM FAST TRACK</div><h2>Need Your Documents Urgently?</h2><p>Choose Fast Track when your loan, legal or property transaction has a tight timeline.</p><div class="points"><div>⚡ <b>Priority handling</b><small>Your request is placed in our priority queue.</small></div><div>📲 <b>Faster updates</b><small>We keep you informed about processing progress.</small></div><div>🎯 <b>Time-focused service</b><small>Faster processing is targeted where the record and office process permit.</small></div></div></div><div class="pricecard"><label>PREMIUM SERVICE</label><h3>Fast Track</h3><strong>+ ₹150–₹350</strong><small>service-specific premium</small><p>The app adds a service-specific Fast Track fee. The exact add-on is shown beside each service above and in the request form.</p><ul><li>Priority processing</li><li>Priority status updates</li><li>Suitable for urgent cases</li></ul><a class="btn primary" href="#request">Choose Fast Track →</a></div></section>
-<section id="how" class="section light"><div class="eyebrow center">HOW IT WORKS</div><h2>Simple Process. Clear Payment. Clear Updates.</h2><div class="steps"><div><b>01</b><h3>Select your document</h3><p>Tell us exactly what you need.</p></div><div><b>02</b><h3>Share property details</h3><p>Provide location and available record details.</p></div><div><b>03</b><h3>Select Regular or Fast Track</h3><p>Choose based on your timeline.</p></div><div><b>04</b><h3>Confirm & Pay on Visit</h3>
-<p>Our representative will confirm the charges and collect payment during the visit.</p></div><div><b>05</b><h3>Receive updates & documents</h3><p>We process and deliver as applicable.</p></div></div><div class="notice">⚠ <b>Important:</b> ApnaTehsil is an independent private assistance service, not a government department or official government website. Processing time depends on record availability and the concerned authority's process.</div></section>
-<section class="loan"><div><div class="eyebrow">FOR LOANS & PROPERTY DOCUMENTATION</div><h2>Documents for Loan Processing or Property Due Diligence?</h2><p>If your bank, advocate or property professional has asked for older property records, certified copies or a title chain, submit the requirement to ApnaTehsil.</p></div><div class="checks"><span>✓ Certified Deeds</span><span>✓ Mutation / Intqal</span><span>✓ Jamabandi / Fard</span><span>✓ Historical Records</span><span>✓ Title Chain Assistance</span></div></section>
+.chain-tool .tool-card, .formbox, .pricecard, .service-cards article {
+  transition: var(--transition);
+  background: #fff;
+  border: 1px solid #dbe7df;
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
 
-<section id="chain-checker" class="chain-tool">
-  <div class="tool-intro">
-    <div class="eyebrow center">PROPERTY DOCUMENT CHECKLIST</div>
-    <h2>Check Your 13-Year Property Document Chain</h2>
-    <p class="intro">Choose the purpose of your document requirement and tick the records you already have. ApnaTehsil provides independent document assistance; final requirements may vary by bank, advocate and property type.</p>
-  </div>
-  <div class="tool-card">
-    <div class="tool-controls">
-      <label for="bankLoanPurpose">Bank Loan Purpose
-        <select id="bankLoanPurpose"><option value="">Select bank loan purpose</option><option>Loan Against Property (LAP)</option><option>Home Loan</option><option>Other Bank Loan</option></select>
-      </label>
-      <label for="personalPurpose">Personal Purpose
-        <select id="personalPurpose"><option value="">Select personal purpose</option><option>Property Purchase / Sale</option><option>Personal Record / Documentation</option><option>Legal / Advocate Requirement</option><option>Other Personal Purpose</option></select>
-      </label>
-    </div>
-    <h3 class="subhead">13-Year Property Document Checklist</h3>
-    <div id="chainChecklist" class="checklist-grid"></div>
-    <div class="progress-wrap"><div id="chainProgress" class="progress-fill"></div></div>
-    <p id="chainProgressText" class="tool-result">0 of 8 documents marked as available.</p>
-    <div class="tool-note"><b>Important:</b> This is a general preparation checklist, not a bank-issued checklist or legal title opinion. Requirements may vary according to the property, bank and empanelled advocate. DTP approval is required only where applicable.</div>
-    <div class="tool-actions">
-      <button type="button" class="btn primary" id="chainWhatsAppBtn">Ask ApnaTehsil about documents →</button>
-      <button type="button" class="btn secondary" id="chainResetBtn">Reset checklist</button><button type="button" class="btn secondary" id="chainTransferBtn">Start request with missing documents →</button>
-    </div>
-  </div>
-</section>
-<section id="request" class="section"><div class="eyebrow center">START A REQUEST</div><h2>Tell Us What You Need</h2><p class="intro">Select a service and assistance type. The estimated service fee updates automatically; official charges, if any, are additional.</p><form id="requestForm" class="formbox">
-<div class="formgrid">
-<label>Service Required *<select id="serviceSelect" name="service" required><option value="jamabandi">Jamabandi / Fard</option><option value="mutation">Mutation / Intkal</option><option value="deed_copy">Certified Deed Copy</option><option value="girdawari">Girdawari Record</option><option value="property_search">13-Year Property Search</option><option value="other_revenue">Other Revenue Services</option></select></label>
-<label>Processing Option *<select id="processingSelect" name="processing" required><option value="regular">Regular Assistance</option><option value="fast_track">Fast Track</option></select></label>
-<label>District *<select id="districtSelect" name="district" required><option value="">Select District</option></select></label>
-<label>Tehsil *<select id="tehsilInput" name="tehsil" required disabled><option value="">Select district first</option></select></label>
-<label>Sub-Tehsil / SRO (if applicable)<input id="subTehsilInput" name="subTehsil" placeholder="Enter if known"></label>
-<label>Village / Location *<input id="villageInput" name="village" placeholder="Village / property location" required></label>
-<label>Property Owner Name *<input id="ownerInput" name="owner" placeholder="Name on property record" required></label>
-<label>Khewat / Khatauni / Khasra<input id="recordInput" name="record" placeholder="If available"></label>
-<label>Customer Name *<input id="customerInput" name="customer" placeholder="Your name" required></label>
-<label>Mobile Number *<input id="mobileInput" name="mobile" type="tel" inputmode="numeric" pattern="[0-9 +()-]{10,16}" placeholder="10-digit mobile number" required></label>
-<label>Purpose *<select id="purpose" name="purpose" required><option>Bank Loan</option><option>Property Purchase / Sale</option><option>Legal / TSR Requirement</option><option>Personal</option><option>Other</option></select></label>
-<div id="bank" class="bank"><label>Bank Name (if applicable)<select id="bankName" name="bank"><option value="">Select Bank</option><option>ICICI Bank</option><option>HDFC Bank</option><option>State Bank of India</option><option>Axis Bank</option><option>Punjab National Bank</option><option>Bank of Baroda</option><option>Kotak Mahindra Bank</option><option>Other</option></select></label><label>Bank Branch (if applicable)<input id="bankBranch" name="branch" placeholder="Branch name / location"></label></div>
-<label class="full">Additional Information<textarea id="additionalInfo" name="additionalInfo" placeholder="Any document/year/details you already have"></textarea></label>
-</div>
-<div id="feeEstimate" class="fee-estimate" aria-live="polite"></div>
-<div class="paynote"><b>Payment:</b> This is an estimated ApnaTehsil service charge based on the app's price list. Government / SRO copying fees, e-stamp duty, advocate / TSR fees and courier charges are extra at actuals where applicable. We confirm availability and final charges before starting.</div>
-<button class="btn primary request-submit" id="requestSubmitBtn" type="submit">Submit Request</button>
-<div id="requestSaveStatus" class="request-save-status" role="status" aria-live="polite"></div><small>Your request is submitted directly to ApnaTehsil’s database. Our team will review it and contact you using the mobile number provided.</small></form></section>
-<section class="section partner-section"><div class="eyebrow center">FOR PROFESSIONAL PARTNERS</div><h2>For Bankers, DSAs &amp; Advocates</h2><p class="intro">ApnaTehsil can coordinate recurring property-document requests and 13-year search assistance for professional users. Share your requirements to discuss volumes, tracking and a practical turnaround. No fixed SLA is promised until confirmed for your location and record type.</p><div class="partner-actions"><a class="btn primary" href="https://wa.me/919540234567?text=Hello%20ApnaTehsil%2C%20I%20am%20a%20banker%2FDSA%2Fadvocate%20and%20would%20like%20to%20discuss%20recurring%20document%20requests." target="_blank" rel="noopener noreferrer">Discuss Partner Requests →</a></div></section>
-<section class="section light faq-section"><div class="eyebrow center">COMMON QUESTIONS</div><h2>Frequently Asked Questions</h2><div class="faq-list">
-<details><summary>How long does a certified deed or 13-year property search take?</summary><p>The app displays estimated assistance windows of 5–7 working days for Regular and 24–48 hours for Fast Track. These are targets, not guarantees; record availability and the concerned office's process can delay completion.</p></details>
-<details><summary>What if I do not know my Khewat or Khasra number?</summary><p>Provide the district, tehsil, village, owner name and any old Fard, Jamabandi or deed reference you have. We will review whether the record can be identified before confirming the request and fee.</p></details>
-<details><summary>Are documents obtained through ApnaTehsil accepted by banks?</summary><p>Official certified copies are issued by the competent authority where available. Each bank and its advocate decide which records and reports they accept; ApnaTehsil cannot guarantee bank acceptance or provide a legal title opinion.</p></details>
-<details><summary>Are government fees included in the ApnaTehsil service price?</summary><p>No. The displayed price is the app's estimated ApnaTehsil service charge. Government challans, official copying fees, e-stamp duty, advocate / TSR fees and courier costs are separate at actuals where applicable.</p></details>
-<details><summary>What happens if a historical record cannot be traced?</summary><p>We will inform you about the search result and any available next steps. Please confirm the applicable cancellation or refund terms with us before making payment; no refund promise is made on this page.</p></details>
-<details><summary>Can I apply for certified land records directly without ApnaTehsil?</summary><p>Yes. Haryana Government has launched an online system for digitally certified Jamabandi, Mutation, Fard Badar and registered sale-deed copies. You can apply directly through the <a href="https://jamabandi.nic.in" target="_blank" rel="noopener noreferrer">official land-record portal</a> and pay the prescribed government fee. ApnaTehsil is optional and charges for private assistance or coordination, not for government issuance. <a href="https://prms.prharyana.gov.in/press-release/3417" target="_blank" rel="noopener noreferrer">Haryana Government announcement</a>.</p></details>
-<details><summary>Can NRI or outstation owners request documents?</summary><p>Yes, you may submit a request remotely. Courier or international dispatch, if available and agreed, is charged separately. Availability and delivery method are confirmed before processing.</p></details>
-</div></section>
-<section id="contact" class="cta"><div><div class="eyebrow">NEED HELP?</div><h2>Talk to ApnaTehsil</h2><p>For document requirements, pricing or processing options.</p></div><div class="actions"><a class="btn white" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp</a><a class="btn outline" href="tel:+919540234567">☎ Call</a></div></section>
-</main>
-<footer><div class="foot"><div><a class="brand"><img src="logo.svg"><span><b>ApnaTehsil</b><small>Aapka Tehsil Saathi</small></span></a><p>Property & land-document assistance made simpler.</p></div><div><h4>Services</h4><a href="#services">Certified Deed Copy</a><a href="#services">Jamabandi / Fard</a><a href="#services">Mutation / Intkal</a><a href="#services">Girdawari</a><a href="#services">13-Year Property Search</a><a href="#services">Other Revenue Services</a></div><div><h4>Contact</h4><p>☎ +91 9540234567</p><p>✉ apnatehsil@gmail.com</p><p>📍 Haryana, India</p></div><div><h4>Important</h4><p>Independent private assistance service.</p><a href="privacy-policy.html">Privacy Policy</a><p class="legal-note">Terms and cancellation/refund conditions should be confirmed before payment.</p></div></div><div class="copy">© 2026 ApnaTehsil.com | All Rights Reserved</div></footer>
-<a class="wa" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉</a><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="script.js"></script><script>
-(function(){
- const documents=[
-  'JAMABANDI 13 YEARS',
-  'GIRDAWARI',
-  'MUTATIONS 13 YEARS',
-  'LATEST ORIGINAL DEED',
-  'PREVIOUS ORIGINAL/CERTIFIED DEEDS',
-  '13 YEARS NEC CERTIFICATE',
-  'ROUTE MAP OF THE PROPERTY',
-  'DTP APPROVAL (IF REQUIRED)'
- ];
- const list=document.getElementById('chainChecklist');
- documents.forEach((name,i)=>{
-   const label=document.createElement('label'); label.className='check-item';
-   const input=document.createElement('input'); input.type='checkbox'; input.id='chain-doc-'+i;
-   const span=document.createElement('span'); span.textContent=name;
-   label.appendChild(input); label.appendChild(span); list.appendChild(label);
-   input.addEventListener('change',updateProgress);
- });
- function updateProgress(){
-   const checks=Array.from(document.querySelectorAll('#chainChecklist input[type="checkbox"]'));
-   const done=checks.filter(c=>c.checked).length;
-   document.getElementById('chainProgress').style.width=(done/checks.length*100)+'%';
-   document.getElementById('chainProgressText').textContent=done+' of '+checks.length+' documents marked as available.';
- }
- document.getElementById('chainResetBtn').addEventListener('click',()=>{
-   document.querySelectorAll('#chainChecklist input[type="checkbox"]').forEach(c=>c.checked=false); updateProgress();
- });
- document.getElementById('chainWhatsAppBtn').addEventListener('click',()=>{
-   const bankPurpose=document.getElementById('bankLoanPurpose').value;
-   const personalPurpose=document.getElementById('personalPurpose').value;
-   const checks=Array.from(document.querySelectorAll('#chainChecklist input[type="checkbox"]'));
-   const missing=checks.filter(c=>!c.checked).map(c=>c.nextElementSibling.textContent);
-   const msg='Hello ApnaTehsil, I need help with property documents. Bank Loan Purpose: '+(bankPurpose||'Not selected')+'. Personal Purpose: '+(personalPurpose||'Not selected')+'. Documents not yet available: '+(missing.length?missing.join('; '):'I have marked all 8 documents as available.')+'. Please contact me to confirm the requirements and charges.';
-   window.open('https://wa.me/919540234567?text='+encodeURIComponent(msg),'_blank','noopener');
- });
- updateProgress();
-})();</script>
+/* 3D Hover Effect for Service & Pricing Cards */
+.service-cards article:hover, .pricecard:hover, .tool-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-hover);
+  border-color: #087443;
+}
 
-<script type="module" src="home-auth.js"></script><script type="module" src="request-submit.js"></script></body></html>
+.chain-tool .tool-card {
+  max-width: 1000px;
+  margin: 32px auto 0;
+  padding: 32px;
+}
+
+.chain-tool .tool-intro {
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.chain-tool .tool-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.chain-tool label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+  color: #163d2b;
+}
+
+.chain-tool select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 12px;
+  border: 1px solid #cbd8cf;
+  border-radius: 12px;
+  background: #f9fbfa;
+  font: inherit;
+  transition: var(--transition);
+}
+
+.chain-tool select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(8, 116, 67, 0.15);
+  background: #fff;
+}
+
+.chain-tool .checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.chain-tool .check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #e0e8e2;
+  border-radius: 14px;
+  font-weight: 500;
+  background: #fff;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.chain-tool .check-item:hover {
+  background: #f4f8f5;
+  border-color: #bcd5c3;
+  transform: translateY(-2px);
+}
+
+.chain-tool .check-item input {
+  margin-top: 4px;
+  accent-color: #087443;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.chain-tool .check-item small {
+  display: block;
+  color: #637269;
+  font-weight: 400;
+  margin-top: 3px;
+}
+
+.chain-tool .progress-wrap {
+  height: 10px;
+  background: #e4ebe6;
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 20px 0 8px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.chain-tool .progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #087443, #10b981);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 99px;
+}
+
+.chain-tool .tool-note {
+  background: linear-gradient(135deg, #fff8e9 0%, #fff3d6 100%);
+  border-left: 4px solid #dba52a;
+  padding: 15px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  margin: 24px 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.chain-tool .tool-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.chain-tool .tool-actions .btn {
+  border: 0;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.chain-tool .tool-result {
+  font-size: 14px;
+  color: #3d5145;
+  font-weight: 500;
+}
+
+.chain-tool .subhead {
+  margin: 28px 0 16px;
+  font-size: 18px;
+  color: #163d2b;
+}
+
+@media(max-width:600px){
+  .chain-tool { padding: 44px 5%; }
+  .chain-tool .tool-card { padding: 18px; }
+  .chain-tool .tool-actions .btn { width: 100%; text-align: center; }
+}
+
+/* Service Pricing & Cards Modular Polish */
+.service-price {
+  margin: 16px 0 14px;
+  padding: 14px;
+  background: linear-gradient(135deg, #eff8f2 0%, #e3f4e8 100%);
+  border: 1px solid #d4e9dc;
+  border-radius: 12px;
+  color: #075c35;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.service-price b { font-size: 15px; }
+.service-price small { font-size: 12px; color: #486455; }
+.service-price small span { color: #8a6415; font-weight: 600; }
+
+.fee-disclaimer, .fee-estimate {
+  padding: 18px;
+  border-radius: 14px;
+  background: #f2f8f4;
+  border: 1px solid #d6e8dc;
+  color: #274b37;
+  line-height: 1.6;
+  box-shadow: var(--shadow-sm);
+}
+.fee-disclaimer { margin: 28px auto 0; max-width: 1000px; font-size: 14px; }
+.fee-estimate { margin: 18px 0; font-weight: 600; }
+.fee-estimate small { display: block; font-weight: 400; color: #5d6f63; margin-top: 4px; }
+
+.partner-section { text-align: center; }
+.partner-section .intro { max-width: 850px; }
+.partner-actions { margin-top: 24px; }
+
+.faq-list {
+  max-width: 900px;
+  margin: 32px auto 0;
+  display: grid;
+  gap: 14px;
+}
+
+.faq-list details {
+  background: #fff;
+  border: 1px solid #dce7df;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.faq-list details[open] {
+  background: #fafcfb;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.faq-list summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: #163d2b;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--primary);
+  transition: transform 0.3s ease;
+}
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-list details p { margin: 14px 0 0; color: #4e6255; line-height: 1.7; }
+.formbox .fee-estimate { font-size: 15px; }
+.formbox .fee-estimate strong { color: #075c35; }
+.formbox button[type=submit] { margin-top: 14px; }
+.formbox > small { display: block; margin-top: 14px; color: #637269; }
+.legal-note { font-size: 12px; color: #8a6415; margin-top: 10px; }
+
+.menu-btn { display: none; border: 0; background: transparent; font-size: 25px; color: #087443; cursor: pointer; }
+
+@media(max-width:900px){
+  .menu-btn { display: block; }
+  header nav.nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    padding: 24px 6%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+    z-index: 100;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+  }
+  header nav.nav.open { display: flex; }
+  header { position: relative; }
+}
+
+.lang-switch {
+  border: 1px solid #087443;
+  background: #fff;
+  color: #087443;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 800;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  transition: var(--transition);
+}
+.download-app { white-space: nowrap; }
+.lang-switch:hover { background: #eff8f2; transform: translateY(-2px); }
+
+@media(max-width:900px){
+  header nav.nav .lang-switch { align-self: flex-start; }
+  header nav.nav .download-app { display: inline-flex; }
+}
+</style>
