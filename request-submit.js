@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { addDoc, collection, getFirestore, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const form = document.getElementById("requestForm");
@@ -13,35 +13,48 @@ if (form && button && statusBox) {
     statusBox.setAttribute("role", kind === "error" ? "alert" : "status");
   };
 
+  // Initialize Firebase safely
+  const app = getApps().length ? getApp() : initializeApp(window.APNA_FIREBASE_CONFIG);
+  const auth = getAuth(app);
+
+  // Dynamically update button state based on Auth
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      button.textContent = "Sign In to Submit Request";
+      button.dataset.requiresAuth = "true";
+    } else {
+      button.textContent = "Submit Request";
+      button.dataset.requiresAuth = "false";
+    }
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    // Check if user is signed in before processing
+    const currentUser = auth.currentUser;
+    if (!currentUser || button.dataset.requiresAuth === "true") {
+      setStatus("Please sign in to your ApnaTehsil account before submitting a request.", "error");
+      setTimeout(() => {
+        window.location.href = "account.html"; // Optional: redirect to login
+      }, 2000);
+      return;
+    }
+
     if (!form.reportValidity()) return;
 
-    const originalLabel = button.textContent;
+    const originalLabel = "Submit Request";
     button.disabled = true;
     button.textContent = "Submitting…";
-    setStatus("Checking your sign-in and saving your request…");
+    setStatus("Saving your request…");
 
     try {
-      if (!window.APNA_FIREBASE_CONFIG || !window.APNA_FIREBASE_CONFIG.projectId) {
-        throw new Error("Firebase configuration is missing. Check firebase-config.js.");
-      }
-
-      const app = getApps().length ? getApp() : initializeApp(window.APNA_FIREBASE_CONFIG);
-      const auth = getAuth(app);
-      await auth.authStateReady();
-      const user = auth.currentUser;
-
-      if (!user) {
-        setStatus("Please sign in to your ApnaTehsil account, then submit your request again.", "error");
-        return;
-      }
-
       const data = new FormData(form);
       const serviceSelect = document.getElementById("serviceSelect");
       const processingSelect = document.getElementById("processingSelect");
       const districtSelect = document.getElementById("districtSelect");
       const tehsilSelect = document.getElementById("tehsilInput");
+      
       const serviceNames = {
         jamabandi: "Jamabandi / Fard",
         mutation: "Mutation / Intkal",
@@ -56,8 +69,8 @@ if (form && button && statusBox) {
       };
 
       const requestData = {
-        userId: user.uid,
-        userEmail: user.email || "",
+        userId: currentUser.uid,
+        userEmail: currentUser.email || "",
         service: serviceSelect?.value || "",
         serviceName: serviceNames[serviceSelect?.value] || serviceSelect?.value || "",
         processing: processingSelect?.value || "",
@@ -81,16 +94,17 @@ if (form && button && statusBox) {
       const db = getFirestore(app);
       const saved = await addDoc(collection(db, "requests"), requestData);
       const reference = "AT-" + saved.id.slice(-8).toUpperCase();
-      setStatus(`Request submitted successfully. Your reference number is ${reference}. Our team will review it and contact you.`, "success");
+      
+      setStatus(`Request submitted successfully! Your reference number is ${reference}. Our team will contact you soon.`, "success");
       form.reset();
+      
       if (districtSelect) {
         districtSelect.dispatchEvent(new Event("change", { bubbles: true }));
       }
     } catch (error) {
       console.error("ApnaTehsil request submission error:", error);
-      const code = error?.code || "";
-      if (code === "permission-denied") {
-        setStatus("Firebase denied this request. Please confirm Firestore rules are published, the website is signed in, and the request uses the correct project and collection.", "error");
+      if (error?.code === "permission-denied") {
+        setStatus("Firebase permission denied. Please check your Firestore security rules.", "error");
       } else {
         setStatus(`Request was not saved: ${error?.message || "Unknown error"}. Please try again.`, "error");
       }
