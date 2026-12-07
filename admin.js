@@ -1,368 +1,386 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {
-  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-  query, where, orderBy, onSnapshot, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-const app = initializeApp(window.APNA_FIREBASE_CONFIG);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const $ = (id) => document.getElementById(id);
-
-// Bootstrap super-admin email(s) so you can log in immediately
-const BOOTSTRAP_ADMINS = ["apnatehsil@gmail.com"];
-
-let currentStaff = null;
-let allRequests = [];
-let staffList = [];
-let unsubscribeRequests = null;
-
-function showLoginAlert(msg, type = "error") {
-  const el = $("loginAlert");
-  el.textContent = msg;
-  el.className = `alert show ${type}`;
-}
-
-$("adminLoginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("loginAlert").className = "alert";
-  try {
-    await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
-  } catch (err) {
-    showLoginAlert(err.message || "Sign-in failed.");
-  }
-});
-
-$("adminLogoutBtn").addEventListener("click", () => signOut(auth));
-
-onAuthStateChanged(auth, async (user) => {
-  if (unsubscribeRequests) {
-    unsubscribeRequests();
-    unsubscribeRequests = null;
-  }
-
-  if (!user) {
-    $("loginGate").style.display = "block";
-    $("opsApp").style.display = "none";
-    $("staffHeaderInfo").style.display = "none";
-    return;
-  }
-
-  try {
-    const staffSnap = await getDoc(doc(db, "staff", user.uid));
-    if (staffSnap.exists()) {
-      currentStaff = { uid: user.uid, ...staffSnap.data() };
-    } else if (BOOTSTRAP_ADMINS.includes((user.email || "").toLowerCase())) {
-      currentStaff = {
-        uid: user.uid,
-        name: user.displayName || "Super Admin",
-        email: user.email,
-        role: "admin",
-        phone: "919540234567"
-      };
-      await setDoc(doc(db, "staff", user.uid), currentStaff, { merge: true });
-    } else {
-      await signOut(auth);
-      showLoginAlert("Access denied: Your account is not registered as ApnaTehsil staff.");
-      return;
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ApnaTehsil | Operations &amp; Team Portal</title>
+  <link rel="icon" href="logo.svg">
+  <style>
+    :root {
+      --primary: #087443;
+      --primary-dark: #054f2e;
+      --bg: #f3f7f4;
+      --card: #ffffff;
+      --border: #d8e5dd;
+      --text: #16271f;
+      --muted: #5c7065;
     }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header { background: #064f30; color: #fff; padding: 14px 4%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 30; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 18px; }
+    .brand small { display: block; font-size: 11px; font-weight: 500; color: #bde3cb; }
+    .hdr-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .badge-role { background: #dba52a; color: #1a241e; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 11px; text-transform: uppercase; }
+    .btn { border: 1px solid transparent; border-radius: 8px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-wa { background: #128c7e; color: #fff; }
+    .btn-danger { background: #fff0f0; color: #a61b1b; border-color: #f3caca; }
 
-    $("loginGate").style.display = "none";
-    $("opsApp").style.display = "block";
-    $("staffHeaderInfo").style.display = "flex";
-    $("staffNameDisplay").textContent = currentStaff.name || currentStaff.email;
-    $("staffRoleBadge").textContent = currentStaff.role;
+    /* Login Gate */
+    .login-wrap { max-width: 420px; margin: 70px auto; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 12px 30px #143d2412; }
+    .login-wrap h2 { margin: 0 0 6px; color: var(--primary); }
+    .login-wrap p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #344c3f; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #c9d8cf; border-radius: 8px; font: inherit; font-size: 13px; background: #fff; }
+    .alert { padding: 11px 13px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .alert.show { display: block; }
+    .alert.error { background: #fff0f0; color: #a61b1b; border: 1px solid #f3caca; }
+    .alert.info { background: #eef6ff; color: #1d4e89; border: 1px solid #c7dffb; }
 
-    const isAdmin = currentStaff.role === "admin";
-    $("teamTabBtn").style.display = isAdmin ? "inline-flex" : "none";
-    $("editAssignee").disabled = !isAdmin;
+    /* Dashboard */
+    .container { max-width: 1400px; margin: 22px auto; padding: 0 3%; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
+    .kpi span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .kpi b { display: block; font-size: 26px; margin-top: 4px; color: var(--primary); }
 
-    if (isAdmin) {
-      await loadStaffList();
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { background: #fff; border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .filters { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .filters input, .filters select { padding: 9px 11px; border: 1px solid #c9d8cf; border-radius: 8px; font: inherit; font-size: 13px; }
+
+    .table-wrap { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #f4f9f6; text-align: left; padding: 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #3b5547; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px; border-bottom: 1px solid #ebf2ed; vertical-align: top; }
+    tr:hover { background: #fafdfb; }
+
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .st-Submitted { background: #e8f1ff; color: #1d4ed8; }
+    .st-Docs { background: #fef3c7; color: #92400e; }
+    .st-Applied { background: #f3e8ff; color: #6b21a8; }
+    .st-Ready { background: #dcfce7; color: #166534; }
+    .st-Completed { background: #087443; color: #fff; }
+    .st-On { background: #fee2e2; color: #991b1b; }
+    .fast-tag { background: #fff2d7; color: #9a6000; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+
+    .card-panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .price-item { border: 1px solid #dce8e0; border-radius: 10px; padding: 14px; background: #fafdfb; }
+    .price-item h4 { margin: 0 0 10px; color: var(--primary); font-size: 14px; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(10, 28, 19, .55); display: none; place-items: center; padding: 16px; z-index: 60; overflow-y: auto; }
+    .modal-backdrop.open { display: grid; }
+    .modal { background: #fff; width: 100%; max-width: 820px; border-radius: 16px; padding: 24px; max-height: 92vh; overflow-y: auto; }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    .modal-hdr h3 { margin: 0; font-size: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .section-divider { margin: 16px 0 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--primary); border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
+
+    @media (max-width: 900px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
-    subscribeToRequests(isAdmin, user.uid);
-  } catch (err) {
-    console.error(err);
-    showLoginAlert("Permission error loading staff profile. Check Firestore rules.");
-  }
-});
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">
+      <img src="logo.svg" width="36" height="36" alt="ApnaTehsil">
+      <span>ApnaTehsil Ops<small>Internal Request &amp; Team Management</small></span>
+    </a>
+    <div class="hdr-right" id="staffHeaderInfo" style="display:none;">
+      <span id="staffNameDisplay"></span>
+      <span id="staffRoleBadge" class="badge-role"></span>
+      <button class="btn btn-outline" id="adminLogoutBtn">Sign Out</button>
+    </div>
+  </header>
 
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    $("requestsTab").style.display = btn.dataset.tab === "requestsTab" ? "block" : "none";
-    $("teamTab").style.display = btn.dataset.tab === "teamTab" ? "block" : "none";
-  });
-});
+  <!-- Staff Sign-In Gate -->
+  <section id="loginGate" class="login-wrap">
+    <h2>Team &amp; Admin Login</h2>
+    <p>Sign in with your authorized ApnaTehsil staff credentials.</p>
+    <div id="loginAlert" class="alert"></div>
+    <form id="adminLoginForm">
+      <div class="field">
+        <label>Staff Email *</label>
+        <input type="email" id="adminEmail" required placeholder="name@apnatehsil.com">
+      </div>
+      <div class="field">
+        <label>Password *</label>
+        <input type="password" id="adminPassword" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In to Portal</button>
+    </form>
+  </section>
 
-async function loadStaffList() {
-  const snap = await getDocs(collection(db, "staff"));
-  staffList = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+  <!-- Main Operations App -->
+  <main id="opsApp" class="container" style="display:none;">
+    <div class="kpis">
+      <div class="kpi"><span>Total Requests</span><b id="kpiTotal">0</b></div>
+      <div class="kpi"><span>Unassigned</span><b id="kpiUnassigned">0</b></div>
+      <div class="kpi"><span>In Progress</span><b id="kpiProgress">0</b></div>
+      <div class="kpi"><span>Completed</span><b id="kpiCompleted">0</b></div>
+      <div class="kpi"><span>Pending Payment</span><b id="kpiUnpaid">0</b></div>
+    </div>
 
-  const filterSel = $("filterAssignee");
-  const editSel = $("editAssignee");
-  filterSel.innerHTML = `<option value="">All Team Members</option><option value="UNASSIGNED">Unassigned Only</option>`;
-  editSel.innerHTML = `<option value="">-- Unassigned --</option>`;
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="requestsTab">📋 Property Requests</button>
+      <button class="tab-btn" data-tab="pricingTab" id="pricingTabBtn" style="display:none;">💰 Service Charges</button>
+      <button class="tab-btn" data-tab="teamTab" id="teamTabBtn" style="display:none;">👥 Team Members</button>
+    </div>
 
-  staffList.forEach((s) => {
-    const label = `${s.name} (${s.role})`;
-    filterSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
-    editSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
-  });
+    <!-- REQUESTS TAB -->
+    <div id="requestsTab">
+      <div class="filters">
+        <input type="search" id="searchInput" placeholder="Search AT-2026-XXXX, Customer, Mobile, Owner, Khewat…">
+        <select id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="Submitted">Submitted</option>
+          <option value="Docs Verified">Docs Verified</option>
+          <option value="Applied at Tehsil">Applied at Tehsil</option>
+          <option value="Ready for Delivery">Ready for Delivery</option>
+          <option value="Completed">Completed</option>
+          <option value="On Hold">On Hold</option>
+        </select>
+        <select id="filterDistrict">
+          <option value="">All Districts</option>
+        </select>
+        <select id="filterAssignee">
+          <option value="">All Team Members</option>
+          <option value="UNASSIGNED">Unassigned Only</option>
+        </select>
+        <select id="filterPriority">
+          <option value="">All Speeds</option>
+          <option value="fast_track">⚡ Fast Track Only</option>
+          <option value="regular">Regular Only</option>
+        </select>
+      </div>
 
-  $("teamTableBody").innerHTML = staffList.map((s) => `
-    <tr>
-      <td><b>${escapeHtml(s.name || "")}</b></td>
-      <td>${escapeHtml(s.email || "")}</td>
-      <td>${escapeHtml(s.phone || "")}</td>
-      <td><span class="pill st-Verified">${escapeHtml(s.role || "executive")}</span></td>
-      <td style="font-family:monospace;font-size:11px;">${escapeHtml(s.uid)}</td>
-      <td><button class="btn btn-danger" onclick="removeStaff('${s.uid}')">Remove</button></td>
-    </tr>
-  `).join("");
-}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID / Date</th>
+              <th>Customer &amp; Consent</th>
+              <th>Service &amp; Property</th>
+              <th>Assigned To</th>
+              <th>Fees &amp; Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="requestsTableBody">
+            <tr><td colspan="7" style="text-align:center;padding:24px;color:#5c7065;">Loading requests…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
-window.removeStaff = async (uid) => {
-  if (!confirm("Remove this team member's portal access?")) return;
-  await deleteDoc(doc(db, "staff", uid));
-  await loadStaffList();
-};
-
-$("staffForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const uid = $("staffUid").value.trim();
-  await setDoc(doc(db, "staff", uid), {
-    uid,
-    name: $("staffName").value.trim(),
-    phone: $("staffPhone").value.trim(),
-    email: $("staffEmail").value.trim(),
-    role: $("staffRole").value,
-    updatedAt: serverTimestamp()
-  }, { merge: true });
-  $("staffForm").reset();
-  await loadStaffList();
-  alert("Team member saved.");
-});
-
-function subscribeToRequests(isAdmin, uid) {
-  const reqRef = collection(db, "requests");
-  const q = isAdmin
-    ? query(reqRef, orderBy("createdAt", "desc"))
-    : query(reqRef, where("assignedToUid", "==", uid), orderBy("createdAt", "desc"));
-
-  unsubscribeRequests = onSnapshot(q, (snapshot) => {
-    allRequests = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-    populateDistrictFilter();
-    updateKPIs();
-    renderRequestsTable();
-  });
-}
-
-function populateDistrictFilter() {
-  const currentVal = $("filterDistrict").value;
-  const districts = [...new Set(allRequests.map((r) => r.district).filter(Boolean))].sort();
-  $("filterDistrict").innerHTML = `<option value="">All Districts</option>` +
-    districts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-  $("filterDistrict").value = currentVal;
-}
-
-function updateKPIs() {
-  $("kpiTotal").textContent = allRequests.length;
-  $("kpiUnassigned").textContent = allRequests.filter((r) => !r.assignedToUid).length;
-  $("kpiProgress").textContent = allRequests.filter((r) =>
-    ["Docs Verified", "Applied at Tehsil", "Ready for Delivery"].includes(r.status)
-  ).length;
-  $("kpiCompleted").textContent = allRequests.filter((r) => r.status === "Completed").length;
-  $("kpiUnpaid").textContent = allRequests.filter((r) => r.paymentStatus !== "Paid").length;
-}
-
-function renderRequestsTable() {
-  const term = $("searchInput").value.trim().toLowerCase();
-  const st = $("filterStatus").value;
-  const dist = $("filterDistrict").value;
-  const assignee = $("filterAssignee").value;
-  const prio = $("filterPriority").value;
-
-  const filtered = allRequests.filter((r) => {
-    const ref = ("AT-" + r.id.slice(-8)).toLowerCase();
-    const hay = `${ref} ${r.customer} ${r.mobile} ${r.owner} ${r.record} ${r.village} ${r.tehsil}`.toLowerCase();
-    if (term && !hay.includes(term)) return false;
-    if (st && r.status !== st) return false;
-    if (dist && r.district !== dist) return false;
-    if (assignee === "UNASSIGNED" && r.assignedToUid) return false;
-    if (assignee && assignee !== "UNASSIGNED" && r.assignedToUid !== assignee) return false;
-    if (prio && r.processing !== prio) return false;
-    return true;
-  });
-
-  if (!filtered.length) {
-    $("requestsTableBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#5c7065;">No matching requests found.</td></tr>`;
-    return;
-  }
-
-  $("requestsTableBody").innerHTML = filtered.map((r) => {
-    const ref = "AT-" + r.id.slice(-8).toUpperCase();
-    const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "Just now";
-    const statusClass = "st-" + (r.status || "Submitted").split(" ")[0];
-    const totalFee = (Number(r.govtFee) || 0) + (Number(r.serviceFee) || 0);
-    const cleanPhone = String(r.mobile || "").replace(/\D/g, "");
-    const custWaPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
-    const custMsg = encodeURIComponent(
-      `Hello ${r.customer || ""}, update on your ApnaTehsil request *${ref}* (${r.serviceName || r.service}): Status is *${r.status}*. ${r.customerRemark ? "Note: " + r.customerRemark : ""}`
-    );
-
-    let staffWaBtn = "";
-    if (r.assignedToPhone) {
-      const staffMsg = encodeURIComponent(
-        `*ApnaTehsil Task Assigned*\nRef: ${ref}\nService: ${r.serviceName}\nLocation: ${r.village}, ${r.tehsil} (${r.district})\nOwner: ${r.owner}\nKhewat/Khasra: ${r.record || "N/A"}\nDue: ${r.dueDate || "ASAP"}`
-      );
-      staffWaBtn = `<a class="btn btn-outline" style="padding:5px 8px;font-size:11px;" target="_blank" href="https://wa.me/${r.assignedToPhone}?text=${staffMsg}">📲 Exec WA</a>`;
-    }
-
-    return `
-      <tr>
-        <td>
-          <b>${ref}</b><br>
-          <small style="color:#5c7065;">${dateStr}</small><br>
-          ${r.processing === "fast_track" ? `<span class="fast-tag">⚡ FAST TRACK</span>` : `<small>Regular</small>`}
-        </td>
-        <td>
-          <b>${escapeHtml(r.customer || "-")}</b><br>
-          <small>${escapeHtml(r.mobile || "-")}</small><br>
-          <small style="color:${r.authorizationConsent ? "#087443" : "#a61b1b"};font-weight:700;">
-            ${r.authorizationConsent ? "✓ Auth Consent Signed" : "⚠ No Consent"}
-          </small>
-        </td>
-        <td>
-          <b>${escapeHtml(r.serviceName || r.service || "-")}</b><br>
-          <small>${escapeHtml(r.village || "")}, ${escapeHtml(r.tehsil || "")} (${escapeHtml(r.district || "")})</small><br>
-          <small>Owner: <b>${escapeHtml(r.owner || "-")}</b> | Rec: ${escapeHtml(r.record || "-")}</small>
-        </td>
-        <td>
-          <b>${escapeHtml(r.assignedToName || "Unassigned")}</b><br>
-          ${r.dueDate ? `<small>Due: ${escapeHtml(r.dueDate)}</small><br>` : ""}
-          ${staffWaBtn}
-        </td>
-        <td>
-          <b>₹${totalFee}</b> <small>(G:₹${r.govtFee || 0} + S:₹${r.serviceFee || 0})</small><br>
-          <small style="font-weight:700;color:${r.paymentStatus === "Paid" ? "#087443" : "#9a6000"};">${escapeHtml(r.paymentStatus || "Unpaid")}</small>
-        </td>
-        <td>
-          <span class="pill ${statusClass}">${escapeHtml(r.status || "Submitted")}</span>
-          ${r.customerRemark ? `<br><small style="color:#5c7065;">${escapeHtml(r.customerRemark)}</small>` : ""}
-        </td>
-        <td>
-          <div style="display:flex;flex-direction:column;gap:5px;">
-            <button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" onclick="openEditModal('${r.id}')">Edit / Assign</button>
-            ${custWaPhone ? `<a class="btn btn-wa" style="padding:6px 10px;font-size:12px;" target="_blank" href="https://wa.me/${custWaPhone}?text=${custMsg}">WhatsApp Client</a>` : ""}
+    <!-- SERVICE CHARGES TAB (Admin Only) -->
+    <div id="pricingTab" style="display:none;">
+      <div class="card-panel">
+        <h3 style="margin:0 0 6px;">Update Facility Charges &amp; Turnaround Times</h3>
+        <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Changes saved here immediately update the prices shown on <b>index.html</b> and auto-calculate default service fees for new requests.</p>
+        <form id="pricingForm">
+          <div class="pricing-grid" id="pricingFieldsContainer"></div>
+          <div style="margin-top:18px;display:flex;align-items:center;gap:14px;">
+            <button type="submit" class="btn btn-primary" id="savePricingBtn">Save All Charges</button>
+            <span id="pricingSaveStatus" style="font-size:13px;font-weight:700;color:var(--primary);"></span>
           </div>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
+        </form>
+      </div>
+    </div>
 
-["searchInput", "filterStatus", "filterDistrict", "filterAssignee", "filterPriority"].forEach((id) => {
-  $(id).addEventListener("input", renderRequestsTable);
-  $(id).addEventListener("change", renderRequestsTable);
-});
+    <!-- TEAM MANAGEMENT TAB (Admin Only) -->
+    <div id="teamTab" style="display:none;">
+      <div class="card-panel">
+        <h3 style="margin:0 0 6px;">Register / Update Team Member Role</h3>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">First create the user in Firebase Authentication (or have them sign up on account.html), copy their Firebase <b>User UID</b>, and register them here so they can log into admin.html.</p>
+        <form id="staffForm" class="grid-3">
+          <div class="field"><label>Firebase User UID *</label><input type="text" id="staffUid" required placeholder="Paste UID from Firebase Auth"></div>
+          <div class="field"><label>Full Name *</label><input type="text" id="staffName" required placeholder="e.g., Subhash Kumar"></div>
+          <div class="field"><label>WhatsApp Mobile *</label><input type="text" id="staffPhone" required placeholder="9198xxxxxxxx"></div>
+          <div class="field"><label>Email *</label><input type="email" id="staffEmail" required placeholder="staff@apnatehsil.com"></div>
+          <div class="field">
+            <label>Role *</label>
+            <select id="staffRole">
+              <option value="executive">Field Executive (Assigned Tasks Only)</option>
+              <option value="admin">Admin (Full Access &amp; Assignment)</option>
+            </select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Save Team Member</button>
+          </div>
+        </form>
+      </div>
 
-window.openEditModal = (docId) => {
-  const r = allRequests.find((item) => item.id === docId);
-  if (!r) return;
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Role</th><th>UID</th><th>Action</th></tr>
+          </thead>
+          <tbody id="teamTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
 
-  $("editDocId").value = r.id;
-  $("modalTitle").textContent = `Manage Request AT-${r.id.slice(-8).toUpperCase()}`;
-  $("editStatus").value = r.status || "Submitted";
-  $("editAssignee").value = r.assignedToUid || "";
-  $("editDueDate").value = r.dueDate || "";
+  <!-- EDIT & ASSIGN REQUEST MODAL -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="modalTitle">Manage Request</h3>
+        <button type="button" class="btn btn-outline" id="closeModalBtn">✕ Close</button>
+      </div>
+      <form id="editRequestForm">
+        <input type="hidden" id="editDocId">
 
-  $("editService").value = r.service || "jamabandi";
-  $("editProcessing").value = r.processing || "regular";
-  $("editDistrict").value = r.district || "";
-  $("editTehsil").value = r.tehsil || "";
-  $("editSubTehsil").value = r.subTehsil || "";
-  $("editVillage").value = r.village || "";
-  $("editOwner").value = r.owner || "";
-  $("editRecord").value = r.record || "";
-  $("editPurposeBank").value = [r.purpose, r.bank, r.branch].filter(Boolean).join(" - ");
-  $("editCustomer").value = r.customer || "";
-  $("editMobile").value = r.mobile || "";
-  $("editAdditionalInfo").value = r.additionalInfo || "";
+        <div class="section-divider">1. Task Assignment &amp; Workflow Status</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Status *</label>
+            <select id="editStatus">
+              <option value="Submitted">Submitted</option>
+              <option value="Docs Verified">Docs Verified</option>
+              <option value="Applied at Tehsil">Applied at Tehsil</option>
+              <option value="Ready for Delivery">Ready for Delivery</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Assign To Team Member</label>
+            <select id="editAssignee">
+              <option value="">-- Unassigned --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target Due Date</label>
+            <input type="date" id="editDueDate">
+          </div>
+        </div>
 
-  $("editGovtFee").value = r.govtFee || 0;
-  $("editServiceFee").value = r.serviceFee || 0;
-  $("editPaymentStatus").value = r.paymentStatus || "Unpaid";
-  $("editCustomerRemark").value = r.customerRemark || "";
-  $("editDocumentLink").value = r.documentLink || "";
-  $("editInternalNotes").value = r.internalNotes || "";
+        <div class="section-divider">2. Edit Request &amp; Revenue Record Details</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Service Type</label>
+            <select id="editService">
+              <option value="jamabandi">Jamabandi / Fard</option>
+              <option value="mutation">Mutation / Intkal</option>
+              <option value="deed_copy">Certified Deed Copy</option>
+              <option value="girdawari">Khasra Girdawari Record</option>
+              <option value="property_search">13-Year Title Chain Package</option>
+              <option value="other_revenue">Rent Agreement / Other Revenue Service</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Processing Speed</label>
+            <select id="editProcessing">
+              <option value="regular">Regular Assistance</option>
+              <option value="fast_track">Fast Track</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>District</label>
+            <input type="text" id="editDistrict">
+          </div>
+          <div class="field">
+            <label>Tehsil</label>
+            <input type="text" id="editTehsil">
+          </div>
+          <div class="field">
+            <label>Sub-Tehsil</label>
+            <input type="text" id="editSubTehsil">
+          </div>
+          <div class="field">
+            <label>Village / Location</label>
+            <input type="text" id="editVillage">
+          </div>
+          <div class="field">
+            <label>Owner Name (on Record)</label>
+            <input type="text" id="editOwner">
+          </div>
+          <div class="field">
+            <label>Khewat / Khatoni / Khasra</label>
+            <input type="text" id="editRecord">
+          </div>
+          <div class="field">
+            <label>Purpose / Bank</label>
+            <input type="text" id="editPurposeBank">
+          </div>
+        </div>
 
-  $("editModal").classList.add("open");
-};
+        <div class="grid-2">
+          <div class="field">
+            <label>Customer Name</label>
+            <input type="text" id="editCustomer">
+          </div>
+          <div class="field">
+            <label>Customer Mobile</label>
+            <input type="text" id="editMobile">
+          </div>
+        </div>
 
-const closeModal = () => $("editModal").classList.remove("open");
-$("closeModalBtn").addEventListener("click", closeModal);
-$("cancelEditBtn").addEventListener("click", closeModal);
+        <div class="field">
+          <label>Customer Additional Info</label>
+          <textarea id="editAdditionalInfo" rows="2"></textarea>
+        </div>
 
-$("editRequestForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const docId = $("editDocId").value;
-  const btn = $("saveEditBtn");
-  btn.disabled = true;
-  btn.textContent = "Saving…";
+        <div class="section-divider">3. Billing, Delivery Link &amp; Notes</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Govt / Challan Fee (₹)</label>
+            <input type="number" id="editGovtFee" min="0" step="1">
+          </div>
+          <div class="field">
+            <label>ApnaTehsil Service Fee (₹)</label>
+            <input type="number" id="editServiceFee" min="0" step="1">
+          </div>
+          <div class="field">
+            <label>Payment Status</label>
+            <select id="editPaymentStatus">
+              <option value="Unpaid">Unpaid</option>
+              <option value="Advance Paid">Advance Paid</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
 
-  try {
-    const selectedUid = $("editAssignee").value;
-    const assignedStaff = staffList.find((s) => s.uid === selectedUid);
-    const serviceSel = $("editService");
+        <div class="grid-2">
+          <div class="field">
+            <label>Customer Status Remark (Visible to Customer)</label>
+            <input type="text" id="editCustomerRemark" placeholder="e.g., Application filed at Tohana copying branch">
+          </div>
+          <div class="field">
+            <label>Scanned Document Link (Drive / Storage URL)</label>
+            <input type="url" id="editDocumentLink" placeholder="https://drive.google.com/...">
+          </div>
+        </div>
 
-    const updates = {
-      status: $("editStatus").value,
-      dueDate: $("editDueDate").value,
-      service: serviceSel.value,
-      serviceName: serviceSel.options[serviceSel.selectedIndex].text,
-      processing: $("editProcessing").value,
-      processingName: $("editProcessing").value === "fast_track" ? "Fast Track" : "Regular Assistance",
-      district: $("editDistrict").value.trim(),
-      tehsil: $("editTehsil").value.trim(),
-      subTehsil: $("editSubTehsil").value.trim(),
-      village: $("editVillage").value.trim(),
-      owner: $("editOwner").value.trim(),
-      record: $("editRecord").value.trim(),
-      customer: $("editCustomer").value.trim(),
-      mobile: $("editMobile").value.trim(),
-      additionalInfo: $("editAdditionalInfo").value.trim(),
-      govtFee: Number($("editGovtFee").value) || 0,
-      serviceFee: Number($("editServiceFee").value) || 0,
-      paymentStatus: $("editPaymentStatus").value,
-      customerRemark: $("editCustomerRemark").value.trim(),
-      documentLink: $("editDocumentLink").value.trim(),
-      internalNotes: $("editInternalNotes").value.trim(),
-      updatedAt: serverTimestamp()
-    };
+        <div class="field">
+          <label>Internal Staff Notes (Hidden from Customer)</label>
+          <textarea id="editInternalNotes" rows="2" placeholder="Patwari name, challan receipt number, field remarks…"></textarea>
+        </div>
 
-    if (currentStaff.role === "admin") {
-      updates.assignedToUid = selectedUid || "";
-      updates.assignedToName = assignedStaff ? assignedStaff.name : "Unassigned";
-      updates.assignedToPhone = assignedStaff ? assignedStaff.phone : "";
-    }
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+          <button type="button" class="btn btn-outline" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    await updateDoc(doc(db, "requests", docId), updates);
-    closeModal();
-  } catch (err) {
-    console.error(err);
-    alert("Error saving changes: " + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Save Changes";
-  }
-});
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[m]));
-}
+  <script src="firebase-config.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
