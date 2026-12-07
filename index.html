@@ -424,7 +424,7 @@
       <div><b>02</b><h3>Share Property Details</h3><p>Select District, Tehsil, Village, Owner &amp; Khewat/Khasra.</p></div>
       <div><b>03</b><h3>Authorize &amp; Submit</h3><p>Confirm authorization so our team can represent your request.</p></div>
       <div><b>04</b><h3>Confirm Fee &amp; Process</h3><p>We verify availability, confirm exact charges, and file at the tehsil.</p></div>
-      <div><b>05</b><h3>Track in My Requests</h3><p>Check live status and download soft copies anytime.</p></div>
+      <div><b>05</b><h3>Track &amp; Download</h3><p>Check live status and download finished copies in My Requests.</p></div>
     </div>
     <div class="notice">
       ⚠ <b>Important Disclosure:</b> ApnaTehsil is an independent private document-facilitation service, not a government department or official government portal. Processing timelines depend on record availability and the concerned authority's official workflow.
@@ -594,6 +594,10 @@
           </label>
         </div>
 
+        <label class="full">Upload Supporting Document (Old Fard / Registry / Bank Checklist — Optional, Max 8MB)
+          <input type="file" id="customerFileInput" name="customerFile" accept=".pdf,.jpg,.jpeg,.png,.zip">
+        </label>
+
         <label class="full">Additional Information
           <textarea id="additionalInfoInput" name="additionalInfo" placeholder="Mention document year, previous registry details, or missing checklist documents"></textarea>
         </label>
@@ -634,12 +638,12 @@
         <p>No. ApnaTehsil is an independent private assistance and facilitation platform. We help applicants prepare details, file copying applications, follow up at concerned Tehsil/Sub-Registrar offices, and deliver obtained copies.</p>
       </details>
       <details>
-        <summary>How can I check the status of my submitted request?</summary>
-        <p>Click <b>My Requests</b> in the top menu (or sign in at <code>account.html</code>) to view all your submitted requests, logical Reference IDs (e.g., AT-2026-0001), live tehsil status updates, confirmed charges, and downloadable soft copies.</p>
+        <summary>How can I check the status of my submitted request and download finished documents?</summary>
+        <p>Click <b>My Requests</b> in the top menu (or sign in at <code>account.html</code>) to view all your submitted requests, Request IDs (e.g., AT-2026-0001), live tehsil status updates, confirmed charges, and downloadable finished documents.</p>
       </details>
       <details>
         <summary>What if I don't know my Khewat, Khatoni, or Khasra number?</summary>
-        <p>You can still submit a request using the District, Tehsil, Village name, and Owner's full name (with father's/husband's name in Additional Information), or share a photo of an old registry/Fard on WhatsApp.</p>
+        <p>You can still submit a request using the District, Tehsil, Village name, and Owner's full name (with father's/husband's name in Additional Information), or upload a photo of an old registry/Fard in the form above.</p>
       </details>
       <details>
         <summary>Are certified copies obtained through ApnaTehsil valid for bank loans?</summary>
@@ -681,7 +685,7 @@
     </div>
     <div>
       <h4>Quick Links</h4>
-      <a href="account.html#myRequestsList">My Requests (Track Status)</a>
+      <a href="account.html#myRequestsList">My Requests (Track &amp; Download)</a>
       <a href="account.html">Customer Login / Sign Up</a>
       <a href="#chain-checker">13-Year Checklist</a>
       <a href="privacy-policy.html">Privacy Policy</a>
