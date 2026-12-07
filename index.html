@@ -1,96 +1,779 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ApnaTehsil helps customers obtain property and land documents such as certified deeds, Jamabandi, mutation, Fard, title-chain records and rent agreements."><meta name="theme-color" content="#087443"><title>ApnaTehsil | Property Document Assistance</title><link rel="icon" href="logo.svg"><style>
-/* Existing site styles */
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#16271f;line-height:1.55}.topbar{background:#064f30;color:#fff;padding:8px 6%;font-size:12px;display:flex;justify-content:space-between}header{height:76px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 18px #173b2810}.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#075b36}.brand img{width:48px;height:48px}.brand b{display:block;font-size:25px;line-height:1}.brand small{display:block;color:#77857d;font-size:10px;letter-spacing:.7px;margin-top:4px}nav{display:flex;align-items:center;gap:24px}nav a{font-size:14px;text-decoration:none;color:#244236}.navbtn{background:#087443;color:#fff!important;padding:11px 18px;border-radius:8px;font-weight:800}.menu{display:none;border:0;background:none;font-size:26px}.hero{display:grid;grid-template-columns:1.1fr .9fr;min-height:520px;padding:65px 6%;align-items:center;background:linear-gradient(120deg,#f5fbf7,#e4f2e9)}.eyebrow{font-size:11px;letter-spacing:4px;font-weight:800;color:#0a7a47;margin-bottom:9px}.hero h1{font-size:50px;line-height:1.06;margin:0 0 15px}.hero h1 em{color:#087443;font-style:normal}.hero h2{font-size:21px;color:#315343}.hero p{max-width:650px;color:#5e6d65}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:13px 21px;border-radius:8px;font-weight:800;border:1px solid transparent;cursor:pointer;font-size:14px}.primary{background:#087443;color:#fff}.secondary{background:#fff;color:#087443;border-color:#087443}.trust{color:#587066;font-size:12px}.hero-art{height:360px;position:relative;border-radius:25px;background:linear-gradient(135deg,#d8eee0,#b8ddc7);display:grid;place-items:center}.papers{position:relative;width:270px;height:280px}.papers>div{position:absolute;width:220px;height:275px;border-radius:7px;box-shadow:0 18px 35px #123b2650}.papers>div:first-child{background:#edf1e8;transform:rotate(-12deg)}.papers>div:nth-child(2){background:#faf6e9;transform:rotate(7deg);left:25px}.papers .front{left:20px;background:#fffdf6;padding:38px 25px;display:flex;flex-direction:column;gap:15px;color:#405046}.front b{font-size:21px;color:#087443}.front span{font-size:12px;border-bottom:1px solid #dbe2dc;padding-bottom:6px}.badge{position:absolute;right:18px;bottom:20px;background:#fff;padding:12px 17px;border-radius:10px;box-shadow:0 8px 22px #123b2620;color:#087443;font-weight:900;font-size:13px}.badge small{color:#69786f;font-weight:500}.problem{margin:0 6%;transform:translateY(-28px);background:#fff;border:1px solid #e2ece5;border-left:5px solid #f0a52a;border-radius:12px;padding:18px 23px;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 10px 25px #173b2810}.problem>div{display:flex;gap:15px;align-items:center}.problem>b{width:38px;height:38px;border-radius:50%;background:#fff2d7;color:#a66b00;display:grid;place-items:center}.problem strong{display:block}.problem p{margin:3px 0;color:#66756d;font-size:13px}.problem a{white-space:nowrap;color:#087443;font-weight:800;text-decoration:none;font-size:13px}.section{padding:72px 6%}.center{text-align:center}.section h2,.fast h2{font-size:32px;text-align:center;margin:0 0 8px}.intro{max-width:720px;text-align:center;margin:0 auto 34px;color:#69766f}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.cards article{border:1px solid #e1eae4;border-radius:13px;padding:23px;background:#fff;box-shadow:0 8px 24px #173b2809}.cards i{width:46px;height:46px;border-radius:12px;background:#087443;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:900}.cards h3{font-size:17px;margin:15px 0 6px}.cards p{font-size:13px;color:#68766f;min-height:58px}.cards a{font-size:13px;color:#087443;text-decoration:none;font-weight:800}.fast{padding:72px 6%;background:#f2faf4;display:grid;grid-template-columns:1.25fr .75fr;gap:50px;align-items:center}.fast h2{text-align:left}.fast>div>p{color:#5d6e64}.points{display:grid;gap:12px;margin-top:25px}.points div{background:#fff;border:1px solid #dfeae2;border-radius:10px;padding:13px;color:#087443}.points small{display:block;color:#68766f;margin-left:24px}.pricecard{background:#fff;border:2px solid #b8dfc4;border-radius:16px;padding:28px;box-shadow:0 15px 35px #123b2612}.pricecard label{background:#e3f7e9;color:#087443;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:900}.pricecard h3{font-size:25px;margin:15px 0 0}.pricecard>strong{font-size:30px;color:#087443}.pricecard>small{display:block;color:#718078}.pricecard p,.pricecard li{color:#65746b;font-size:13px}.light{background:#f7faf8}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin:40px auto;max-width:1200px}.steps>div{text-align:center}.steps b{display:grid;place-items:center;margin:auto;width:52px;height:52px;border-radius:50%;background:#e3f5e8;color:#087443}.steps h3{font-size:14px;margin:12px 0 4px}.steps p{font-size:12px;color:#6c7a72}.notice{max-width:1000px;margin:auto;background:#fff8e9;border-left:4px solid #e2a31f;padding:15px;font-size:12px;color:#685d3e}.loan{margin:0 6% 65px;padding:35px;border-radius:15px;background:#eef7ff;border:1px solid #d5e6f4;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}.loan h2{text-align:left;font-size:26px;margin:0 0 8px}.loan p{color:#60717b}.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks span{background:#fff;padding:11px;border-radius:8px;font-size:12px;color:#32556c}.formbox{max-width:1050px;margin:auto;border:1px solid #dfe9e3;border-radius:16px;padding:28px;box-shadow:0 10px 30px #173b280c}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.formgrid label{font-size:12px;font-weight:800;color:#3b5145}.formgrid input,.formgrid select,.formgrid textarea{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #d4dfd8;border-radius:7px;background:#fff;font:inherit;font-size:13px}.formgrid textarea{height:100px}.full,.bank{grid-column:1/-1}.bank{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#f2faf4;padding:15px;border-radius:10px}.paynote{margin-top:18px;background:#fff8e7;border-left:4px solid #e6a422;padding:13px;font-size:12px;color:#645a3b}.formbox>small{display:block;color:#89958e;font-size:11px;margin-top:8px}.cta{margin:0 6% 55px;background:#075b36;color:#fff;border-radius:14px;padding:27px 32px;display:flex;align-items:center;justify-content:space-between}.cta .eyebrow{color:#aee1c1}.cta h2{margin:0;font-size:25px}.cta p{margin:4px 0;color:#c9e5d4}.white{background:#fff;color:#075b36}.outline{border-color:#fff;color:#fff}footer{background:#0e2535;color:#d8e5e9;padding:45px 6% 18px}.foot{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr;gap:30px}.foot h4{color:#fff}.foot a,.foot p{display:block;color:#aebfc7;text-decoration:none;font-size:12px;margin:6px 0}.copy{border-top:1px solid #2a4351;margin-top:30px;padding-top:15px;font-size:11px;color:#8fa4ad}.wa{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;background:#09a546;color:#fff;display:grid;place-items:center;text-decoration:none;font-size:25px;z-index:50}@media(max-width:900px){nav{gap:12px}.hero h1{font-size:42px}.cards{grid-template-columns:1fr 1fr}.fast,.loan{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.foot{grid-template-columns:1fr 1fr}}@media(max-width:700px){.topbar{justify-content:center}.topbar span:nth-child(2){display:none}header{height:68px}.menu{display:block}nav{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;padding:18px 6%;flex-direction:column;align-items:flex-start}.open{display:flex!important}.hero{grid-template-columns:1fr;padding:48px 6%}.hero h1{font-size:35px}.hero-art{margin-top:25px}.problem{transform:none;margin:20px 6%;flex-direction:column;align-items:flex-start}.section{padding:55px 6%}.cards,.steps,.formgrid,.bank,.checks,.foot{grid-template-columns:1fr}.full,.bank{grid-column:auto}.loan{margin-left:6%;margin-right:6%}.cta{margin-left:6%;margin-right:6%;flex-direction:column;align-items:flex-start}}
-.lang-switch{font:inherit;font-size:13px;font-weight:800;border:1px solid #087443;border-radius:8px;padding:9px 13px;background:#fff;color:#087443;cursor:pointer}.download-app{white-space:nowrap}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="ApnaTehsil helps customers obtain property and land documents such as certified deeds, Jamabandi, mutation, Fard, title-chain records and rent agreements across Haryana.">
+  <meta name="theme-color" content="#087443">
+  <title>ApnaTehsil | Property Document Assistance</title>
+  <link rel="icon" href="logo.svg">
+  <style>
+    :root {
+      --primary: #087443;
+      --primary-dark: #054f2e;
+      --accent: #dba52a;
+      --bg-subtle: #f4f8f5;
+      --shadow-sm: 0 4px 12px rgba(20, 61, 36, 0.05);
+      --shadow-md: 0 12px 32px rgba(20, 61, 36, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #16271f; line-height: 1.55; }
 
-/* Request submission visibility and feedback */
-.formbox .request-submit{display:block;width:100%;min-height:54px;margin:18px 0 8px;font-size:16px;font-weight:800;cursor:pointer;position:relative;z-index:2}
-.request-submit-help{margin:10px 0 0;color:#53675a;font-size:13px;line-height:1.55}
-.request-submit-fallback{margin-top:12px;padding:12px 14px;border:1px solid #d5e7da;border-radius:10px;background:#f0f8f3;color:#16472d;line-height:1.5}
-.request-submit-fallback[hidden]{display:none}
-.request-submit-fallback a{color:#087443;font-weight:800;text-decoration:underline}
-@media(max-width:600px){.formbox .request-submit{position:sticky;bottom:8px;box-shadow:0 6px 20px #064a2a35}}
+    /* Topbar & Header */
+    .topbar { background: #064f30; color: #fff; padding: 8px 6%; font-size: 12px; display: flex; justify-content: space-between; gap: 12px; }
+    header { height: 76px; padding: 0 6%; display: flex; align-items: center; justify-content: space-between; background: #fff; position: sticky; top: 0; z-index: 25; box-shadow: 0 2px 18px #173b2810; }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #075b36; }
+    .brand img { width: 48px; height: 48px; }
+    .brand b { display: block; font-size: 25px; line-height: 1; }
+    .brand small { display: block; color: #77857d; font-size: 10px; letter-spacing: .7px; margin-top: 4px; }
+    nav { display: flex; align-items: center; gap: 20px; }
+    nav a { font-size: 14px; text-decoration: none; color: #244236; font-weight: 500; }
+    nav a:hover { color: #087443; }
+    .navbtn { background: #087443; color: #fff !important; padding: 11px 18px; border-radius: 8px; font-weight: 800; }
+    .menu { display: none; border: 0; background: none; font-size: 26px; color: #087443; cursor: pointer; }
+    .app-download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 13px; border: 1px solid #087443; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 800; color: #087443 !important; text-decoration: none !important; white-space: nowrap; }
+    .app-download-btn:hover { background: #087443; color: #fff !important; }
 
-.request-save-status{margin-top:14px;padding:12px 14px;border-radius:10px;background:#effaf3;color:#075c35;font-weight:600;line-height:1.5}.request-save-status.error{background:#fff1f0;color:#a12622}.request-save-status:empty{display:none}#requestForm button[type=submit]:disabled{opacity:.65;cursor:wait}
+    /* Hero Section */
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; min-height: 560px; padding: 65px 6%; align-items: center; }
+    .hero-redesign { position: relative; isolation: isolate; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 76px); min-height: 590px; padding-top: 68px; padding-bottom: 72px; overflow: hidden; background: radial-gradient(ellipse at 79% 43%, #e2f2e8 0, transparent 37%), linear-gradient(115deg, #fbfcf9 10%, #f2f8f3 100%); }
+    .hero-redesign:before { position: absolute; z-index: -1; right: -8%; bottom: -52%; width: 70%; height: 90%; border: 1px solid #dcebe0; border-radius: 50%; content: ""; }
+    .hero-copy { max-width: 650px; position: relative; z-index: 2; }
+    .eyebrow { font-size: 11px; letter-spacing: 3px; font-weight: 800; color: #0a7a47; margin-bottom: 9px; }
+    .hero-redesign .eyebrow { display: flex; align-items: center; gap: 10px; letter-spacing: 2.1px; font-size: 10px; color: #567563; }
+    .eyebrow-mark { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d69c39; box-shadow: 0 0 0 4px #d69c3920; }
+    .hero h1 { font-size: clamp(38px, 4.8vw, 62px); letter-spacing: -2px; line-height: 1.05; margin: 16px 0 16px; color: #122f22; }
+    .hero h1 em { color: #087443; font-style: normal; }
+    .hero h2 { font-size: clamp(17px, 1.65vw, 21px); line-height: 1.5; margin: 0 0 12px; color: #385b47; font-weight: 650; }
+    .hero-copy > p { max-width: 560px; color: #64766b; font-size: 16px; line-height: 1.7; margin: 0; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0 18px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 13px 20px; border-radius: 9px; font-weight: 800; border: 1px solid transparent; cursor: pointer; font-size: 14px; transition: .18s ease; }
+    .primary { background: #087443; color: #fff; box-shadow: 0 8px 18px #08744324; }
+    .primary:hover { background: #065d36; transform: translateY(-1px); }
+    .secondary { background: #ffffffd9; color: #24563b; border-color: #c8ded0; }
+    .secondary:hover { border-color: #087443; color: #087443; }
+    .trust { display: flex; flex-wrap: wrap; gap: 8px 16px; color: #587066; font-size: 12px; font-weight: 600; }
 
-.request-save-status{display:none;margin:14px 0;padding:13px 15px;border-radius:10px;font-size:14px;line-height:1.5}.request-save-status.show{display:block}.request-save-status.info{background:#eef5ff;color:#244b7a}.request-save-status.success{background:#edf8f0;color:#075c35;border:1px solid #cbe7d3}.request-save-status.error{background:#fff0f0;color:#a61b1b;border:1px solid #f3caca}.request-submit:disabled{opacity:.65;cursor:wait}
+    /* CSS Isometric Tehsil Illustration */
+    .city-scene { height: 440px; min-width: 0; position: relative; overflow: hidden; border: 1px solid #dbe9df; border-radius: 24px; background: linear-gradient(145deg, #edf6ef, #e1efe5 70%, #d7e9dd); box-shadow: 0 26px 65px #20482c16; perspective: 1000px; }
+    .scene-sun { position: absolute; right: 12%; top: 12%; width: 86px; height: 86px; border-radius: 50%; background: #f6e9c8; box-shadow: 0 0 0 16px #f6e9c830; }
+    .scene-label { position: absolute; z-index: 4; left: 22px; top: 20px; color: #476655; font-size: 9px; font-weight: 850; letter-spacing: 1.45px; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 1px; border-radius: 50%; background: #0a9855; box-shadow: 0 0 0 3px #0a98551c; }
+    .city-platform { position: absolute; left: 9%; right: 8%; top: 13%; bottom: 4%; transform: rotate(-8deg) scale(.95); transform-style: preserve-3d; }
+    .city-ground { position: absolute; left: 7%; top: 16%; width: 83%; height: 65%; border: 1px solid #b8d3bf; border-radius: 12px; background-color: #d0e4d4; box-shadow: 0 22px 0 #afcdb7, 0 32px 24px #315f3b20; transform: rotateX(53deg) rotateZ(-4deg); transform-style: preserve-3d; }
+    .plot { position: absolute; z-index: 1; border: 1px solid #a8c9af; border-radius: 4px; background: #d9eadc; }
+    .plot span { position: absolute; bottom: 5px; left: 6px; color: #71947a; font-size: 6px; font-weight: 800; letter-spacing: .5px; }
+    .plot-one { left: 6%; top: 10%; width: 23%; height: 27%; }
+    .plot-two { right: 6%; top: 9%; width: 31%; height: 26%; background: #c5dfc9; }
+    .plot-three { left: 9%; bottom: 8%; width: 29%; height: 27%; background: #c5dfc9; }
+    .road { position: absolute; z-index: 2; border: 1px solid #d3d8c8; background: #f6f3e7; }
+    .road-main { left: 43%; top: -2%; width: 15%; height: 105%; transform: rotate(13deg); border-radius: 8px; }
+    .road-side { left: -2%; top: 54%; width: 104%; height: 13%; transform: rotate(-4deg); border-radius: 8px; }
+    .building { position: absolute; z-index: 3; transform: translateZ(14px); filter: drop-shadow(0 6px 4px #35583a24); }
+    .home { width: 16%; height: 25%; border: 1px solid #d8d6c6; border-radius: 3px; background: linear-gradient(90deg, #f7f2e4 0 68%, #e7e3d4 68%); box-shadow: 5px 6px 0 #c3d3bf; }
+    .home:before { position: absolute; left: -5px; right: -5px; top: -12px; height: 15px; border: 1px solid #c98d65; border-bottom: 0; background: #dca17a; clip-path: polygon(50% 0, 100% 65%, 100% 100%, 0 100%, 0 65%); content: ""; }
+    .home-one { left: 15%; top: 17%; }
+    .home-two { left: 65%; top: 16%; width: 18%; height: 27%; }
+    .tehsil { left: 38%; top: 31%; width: 25%; height: 34%; border: 1px solid #d4c6a3; border-radius: 4px; background: linear-gradient(90deg, #f4e8ca 0 76%, #ddcda8 76%); box-shadow: 7px 8px 0 #c4b78f; }
+    .tehsil:before { position: absolute; left: -7%; right: -7%; top: -17%; height: 20%; border: 1px solid #c6aa78; border-radius: 3px 3px 0 0; background: #d8bd8b; clip-path: polygon(0 100%, 6% 24%, 94% 24%, 100% 100%); content: ""; }
+    .office-sign { position: absolute; left: 18%; right: 18%; top: 18%; padding: 4px 2px; text-align: center; border: 1px solid #cdb885; background: #fbf3df; color: #765c30; font-size: 8px; font-weight: 900; line-height: 1.1; }
+    .office-sign small { display: block; font-size: 5px; letter-spacing: .5px; }
+    .float-card { position: absolute; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 12px 13px; border: 1px solid #ffffffc9; border-radius: 12px; background: #ffffffed; box-shadow: 0 12px 28px #244e3125; }
+    .record-card { right: 18px; top: 76px; min-width: 195px; }
+    .service-card { left: 16px; bottom: 58px; min-width: 220px; }
+    .card-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; font-size: 16px; font-style: normal; }
+    .deed-icon { background: #e6f4e9; color: #0b7844; }
+    .service-icon { background: #fff2dc; color: #a6711c; }
+    .float-card b { display: block; color: #244d34; font-size: 11px; line-height: 1.3; }
+    .float-card small { display: block; margin-top: 2px; color: #7a897e; font-size: 9px; }
+    .card-check { display: grid; width: 18px; height: 18px; margin-left: auto; place-items: center; border-radius: 50%; background: #e6f5e8; color: #0c8a4c; font-size: 11px; font-weight: 800; }
+    .scene-caption { position: absolute; right: 18px; bottom: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; color: #829286; }
+    .scene-caption span { font-size: 7px; font-weight: 850; letter-spacing: 1.3px; }
+    .scene-caption b { color: #466450; font-size: 10px; font-weight: 700; }
 
-/* Homepage redesign styles */
-/* Homepage hero: an original CSS illustration keeps the experience lightweight. */
-.hero-redesign{position:relative;isolation:isolate;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,76px);min-height:590px;padding-top:72px;padding-bottom:72px;overflow:hidden;background:radial-gradient(ellipse at 79% 43%,#e2f2e8 0,transparent 37%),linear-gradient(115deg,#fbfcf9 10%,#f2f8f3 100%)}
-.hero-redesign:before{position:absolute;z-index:-1;right:-8%;bottom:-52%;width:70%;height:90%;border:1px solid #dcebe0;border-radius:50%;content:""}
-.hero-redesign .hero-copy{max-width:650px;position:relative;z-index:2}
-.hero-redesign .eyebrow{display:flex;align-items:center;gap:10px;letter-spacing:2.1px;font-size:10px;color:#567563}
-.eyebrow-mark{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d69c39;box-shadow:0 0 0 4px #d69c3920}
-.hero-redesign h1{font-size:clamp(42px,5.1vw,68px);letter-spacing:-2.8px;line-height:1.02;margin:20px 0 19px;color:#122f22}
-.hero-redesign h1 em{color:#087443}
-.hero-redesign h2{font-size:clamp(17px,1.65vw,21px);line-height:1.55;margin:0 0 12px;color:#385b47;font-weight:650}
-.hero-redesign .hero-copy>p{max-width:560px;color:#64766b;font-size:16px;line-height:1.75;margin:0}
-.hero-redesign .actions{margin:25px 0 20px;gap:11px}
-.hero-redesign .btn{min-height:50px;border-radius:9px;gap:12px;padding:13px 18px}
-.hero-redesign .btn.primary{background:#087443;box-shadow:0 8px 18px #08744324}
-.hero-redesign .btn.primary:hover{background:#065d36;transform:translateY(-1px)}
-.hero-redesign .btn.secondary{border-color:#d4e4d8;color:#24563b;background:#ffffffc9}
-.hero-redesign .trust{display:flex;flex-wrap:wrap;gap:8px 17px;color:#62776a;font-size:11px}
-.hero-redesign .trust span{white-space:nowrap}
-.city-scene{height:450px;min-width:0;overflow:hidden;border:1px solid #dbe9df;border-radius:24px;background:linear-gradient(145deg,#edf6ef,#e1efe5 70%,#d7e9dd);box-shadow:0 26px 65px #20482c16;perspective:1000px}
-.city-scene:before{position:absolute;inset:0;background-image:radial-gradient(#94b6a022 .8px,transparent .8px);background-size:15px 15px;content:"";mask-image:linear-gradient(135deg,transparent 15%,#000 100%)}
-.scene-sun{position:absolute;right:12%;top:12%;width:86px;height:86px;border-radius:50%;background:#f6e9c8;box-shadow:0 0 0 16px #f6e9c830}
-.scene-label{position:absolute;z-index:4;left:22px;top:20px;color:#476655;font-size:9px;font-weight:850;letter-spacing:1.45px}
-.live-dot{display:inline-block;width:7px;height:7px;margin-right:8px;vertical-align:1px;border-radius:50%;background:#0a9855;box-shadow:0 0 0 3px #0a98551c}
-.city-platform{position:absolute;left:9%;right:8%;top:13%;bottom:4%;transform:rotate(-8deg) scale(.95);transform-style:preserve-3d}
-.city-ground{position:absolute;left:7%;top:16%;width:83%;height:65%;border:1px solid #b8d3bf;border-radius:12px;background-color:#d0e4d4;background-image:linear-gradient(32deg,transparent 48.8%,#bdd7c3 49.2%,#bdd7c3 50.2%,transparent 50.6%),linear-gradient(147deg,transparent 48.8%,#bdd7c3 49.2%,#bdd7c3 50.2%,transparent 50.6%);box-shadow:0 22px 0 #afcdb7,0 32px 24px #315f3b20;transform:rotateX(53deg) rotateZ(-4deg);transform-style:preserve-3d}
-.plot{position:absolute;z-index:1;border:1px solid #a8c9af;border-radius:4px;background:#d9eadc;box-shadow:inset 0 0 0 4px #ffffff20}
-.plot span{position:absolute;bottom:5px;left:6px;color:#71947a;font-size:6px;font-weight:800;letter-spacing:.5px;transform:rotateZ(4deg)}
-.plot-one{left:6%;top:10%;width:23%;height:27%;background:#dcebdc}.plot-two{right:6%;top:9%;width:31%;height:26%;background:#c5dfc9}.plot-three{left:9%;bottom:8%;width:29%;height:27%;background:#c5dfc9}
-.road{position:absolute;z-index:2;border:1px solid #d3d8c8;background:#f6f3e7;box-shadow:0 2px 0 #ced8c9}
-.road-main{left:43%;top:-2%;width:15%;height:105%;transform:rotate(13deg);border-radius:8px}
-.road-side{left:-2%;top:54%;width:104%;height:13%;transform:rotate(-4deg);border-radius:8px}
-.road:after{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 16px,#d7d6c9 16px 22px,transparent 22px 36px);opacity:.7;content:""}
-.road-side:after{background:repeating-linear-gradient(90deg,transparent 0 15px,#d7d6c9 15px 20px,transparent 20px 34px)}
-.building{position:absolute;z-index:3;transform:translateZ(14px);filter:drop-shadow(0 6px 4px #35583a24)}
-.home{width:16%;height:25%;border:1px solid #d8d6c6;border-radius:3px;background:linear-gradient(90deg,#f7f2e4 0 68%,#e7e3d4 68%);box-shadow:5px 6px 0 #c3d3bf}
-.home:before{position:absolute;left:-5px;right:-5px;top:-12px;height:15px;border:1px solid #c98d65;border-bottom:0;background:#dca17a;clip-path:polygon(50% 0,100% 65%,100% 100%,0 100%,0 65%);content:""}
-.home i{position:absolute;left:13%;top:39%;width:20%;height:25%;border:2px solid #a9c8ad;background:#c9e0cd;box-shadow:24px 0 #c9e0cd,24px 0 0 2px #a9c8ad}
-.home b{position:absolute;left:40%;bottom:0;width:22%;height:41%;border:1px solid #d3ae79;background:#b98553}
-.home span{position:absolute;right:8%;bottom:8%;width:4px;height:4px;border-radius:50%;background:#d5aa58;box-shadow:0 0 0 2px #fff8e4}
-.home-one{left:15%;top:17%}.home-two{left:65%;top:16%;width:18%;height:27%;background:linear-gradient(90deg,#f5efe0 0 72%,#ded9c9 72%)}.home-three{left:69%;top:68%;width:15%;height:22%;transform:scale(.78) translateZ(14px)}
-.tehsil{left:38%;top:31%;width:25%;height:34%;border:1px solid #d4c6a3;border-radius:4px;background:linear-gradient(90deg,#f4e8ca 0 76%,#ddcda8 76%);box-shadow:7px 8px 0 #c4b78f}
-.tehsil:before{position:absolute;left:-7%;right:-7%;top:-17%;height:20%;border:1px solid #c6aa78;border-radius:3px 3px 0 0;background:#d8bd8b;clip-path:polygon(0 100%,6% 24%,94% 24%,100% 100%);content:""}
-.tehsil:after{position:absolute;left:37%;top:-27%;width:26%;height:14%;border:1px solid #c6aa78;border-bottom:0;background:#e7d5ad;clip-path:polygon(50% 0,100% 100%,0 100%);content:""}
-.pillar{position:absolute;top:9%;bottom:10%;width:9%;border:1px solid #d9c99f;background:#fff4dd}.pillar-a{left:13%}.pillar-b{left:43%}.pillar-c{right:13%}
-.office-sign{position:absolute;left:23%;right:23%;top:15%;padding:3px 2px;text-align:center;border:1px solid #cdb885;background:#fbf3df;color:#765c30;font-size:8px;font-weight:900;line-height:1.1}
-.office-sign small{display:block;font-size:4px;letter-spacing:.6px}
-.tree{position:absolute;z-index:4;width:12px;height:12px;border:3px solid #80a887;border-radius:50%;background:#a9c9a8;box-shadow:0 6px 0 -2px #789d7e,0 8px 3px #597e5c30}
-.tree-one{left:28%;top:71%}.tree-two{right:7%;top:53%;transform:scale(1.15)}.tree-three{left:6%;top:45%;transform:scale(.8)}
-.map-pin{position:absolute;z-index:5;right:25%;top:24%;width:27px;height:27px;border:3px solid #fff;border-radius:50% 50% 50% 4px;background:#0b8650;color:white;text-align:center;line-height:21px;font-size:15px;box-shadow:0 4px 10px #15492a35;transform:rotate(-45deg) translateZ(24px)}
-.map-pin span{display:block;transform:rotate(45deg)}
-.float-card{position:absolute;z-index:6;display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #ffffffc9;border-radius:12px;background:#ffffffed;box-shadow:0 12px 28px #244e3125;backdrop-filter:blur(8px)}
-.record-card{right:18px;top:79px;min-width:190px}.service-card{left:16px;bottom:63px;min-width:220px}
-.card-icon{display:grid;width:34px;height:34px;place-items:center;border-radius:9px;font-size:17px;font-style:normal}.deed-icon{background:#e6f4e9;color:#0b7844}.service-icon{background:#fff2dc;color:#a6711c}
-.float-card b{display:block;color:#244d34;font-size:10px;line-height:1.35}.float-card small{display:block;margin-top:2px;color:#7a897e;font-size:8px}.card-check{display:grid;width:18px;height:18px;margin-left:auto;place-items:center;border-radius:50%;background:#e6f5e8;color:#0c8a4c;font-size:11px}
-.scene-caption{position:absolute;right:18px;bottom:18px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;color:#829286}.scene-caption span{font-size:7px;font-weight:850;letter-spacing:1.3px}.scene-caption b{color:#466450;font-size:10px;font-weight:700}
-@media(max-width:1050px){.hero-redesign{gap:26px;padding-left:5%;padding-right:5%}.hero-redesign .trust{gap:6px 11px}.city-scene{height:405px}.city-platform{left:3%;right:3%;top:15%;transform:rotate(-8deg) scale(.91)}}
-@media(max-width:700px){.hero-redesign{grid-template-columns:1fr;gap:24px;padding:43px 6% 38px}.hero-redesign h1{font-size:clamp(42px,11vw,56px);letter-spacing:-1.8px}.hero-redesign .hero-copy>p{font-size:15px}.hero-redesign .actions{margin:20px 0 16px}.hero-redesign .btn{padding:12px 14px;font-size:13px}.hero-redesign .trust{gap:6px 12px;font-size:10px}.city-scene{height:365px;border-radius:19px}.city-platform{left:0;right:0;top:15%;bottom:3%;transform:rotate(-8deg) scale(.88)}.record-card{top:62px;right:10px;min-width:166px;padding:9px}.service-card{left:10px;bottom:53px;min-width:195px;padding:9px}.scene-caption{right:12px;bottom:12px}.scene-label{left:15px;top:15px;font-size:8px}}
-@media(max-width:390px){.hero-redesign .actions{align-items:stretch;flex-direction:column}.hero-redesign .actions .btn{width:100%}.city-scene{height:330px}.city-platform{transform:rotate(-8deg) scale(.79)}.record-card{top:54px}.service-card{bottom:49px}}
-@media(prefers-reduced-motion:no-preference){.city-platform{animation:district-float 9s ease-in-out infinite}.float-card{animation:card-float 6s ease-in-out infinite}.service-card{animation-delay:-2.7s}@keyframes district-float{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes card-float{0%,100%{translate:0 0}50%{translate:0 -4px}}}
-@media(prefers-reduced-motion:reduce){.hero-redesign .btn{transition:none}}
+    /* Problem Banner */
+    .problem { margin: 0 6%; transform: translateY(-28px); background: #fff; border: 1px solid #e2ece5; border-left: 5px solid #f0a52a; border-radius: 12px; padding: 18px 23px; display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: 0 10px 25px #173b2810; }
+    .problem > div { display: flex; gap: 15px; align-items: center; }
+    .problem > b { width: 38px; height: 38px; border-radius: 50%; background: #fff2d7; color: #a66b00; display: grid; place-items: center; flex-shrink: 0; }
+    .problem strong { display: block; }
+    .problem p { margin: 3px 0; color: #66756d; font-size: 13px; }
+    .problem a { white-space: nowrap; color: #087443; font-weight: 800; text-decoration: none; font-size: 13px; }
 
+    /* Sections & Service Cards */
+    .section { padding: 72px 6%; }
+    .center { text-align: center; }
+    .section h2, .fast h2 { font-size: 32px; text-align: center; margin: 0 0 8px; }
+    .intro { max-width: 720px; text-align: center; margin: 0 auto 34px; color: #69766f; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .cards article { border: 1px solid #e1eae4; border-radius: 13px; padding: 23px; background: #fff; box-shadow: 0 8px 24px #173b2809; display: flex; flex-direction: column; }
+    .cards i { width: 46px; height: 46px; border-radius: 12px; background: #087443; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 900; }
+    .cards h3 { font-size: 17px; margin: 15px 0 6px; }
+    .cards p { font-size: 13px; color: #68766f; flex-grow: 1; }
+    .service-price { margin: 12px 0; padding: 10px 12px; background: #eff8f2; border: 1px solid #d4e9dc; border-radius: 9px; color: #075c35; }
+    .service-price b { font-size: 14px; display: block; }
+    .service-price small { font-size: 11px; color: #486455; }
+    .cards a { font-size: 13px; color: #087443; text-decoration: none; font-weight: 800; margin-top: 6px; }
+    .fee-disclaimer { margin: 24px auto 0; max-width: 1000px; padding: 14px 16px; border-radius: 10px; background: #f2f8f4; border: 1px solid #d6e8dc; color: #274b37; font-size: 13px; }
 
-.chain-tool{background:#f4f8f5;padding:64px 6%;}.chain-tool .tool-card{max-width:1000px;margin:28px auto 0;background:#fff;border:1px solid #dbe7df;border-radius:18px;padding:26px;box-shadow:0 10px 32px #143d2410}.chain-tool .tool-intro{max-width:780px;margin:0 auto;text-align:center}.chain-tool .tool-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:22px 0}.chain-tool label{display:block;font-weight:650;font-size:14px}.chain-tool select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #cbd8cf;border-radius:9px;background:#fff;font:inherit}.chain-tool .checklist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.chain-tool .check-item{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #e0e8e2;border-radius:10px;font-weight:500;background:#fff}.chain-tool .check-item input{margin-top:5px;accent-color:#087443;min-width:16px;min-height:16px}.chain-tool .check-item small{display:block;color:#637269;font-weight:400;margin-top:3px}.chain-tool .progress-wrap{height:8px;background:#e4ebe6;border-radius:99px;overflow:hidden;margin:12px 0 5px}.chain-tool .progress-fill{height:100%;width:0;background:#087443;transition:width .2s}.chain-tool .tool-note{background:#fff8e9;border-left:4px solid #dba52a;padding:13px 15px;border-radius:7px;font-size:13px;margin:20px 0}.chain-tool .tool-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.chain-tool .tool-actions .btn{border:0;cursor:pointer}.chain-tool .tool-result{font-size:14px;color:#3d5145}.chain-tool .subhead{margin:24px 0 12px;font-size:18px}
-@media(max-width:600px){.chain-tool{padding:44px 5%}.chain-tool .tool-card{padding:18px}.chain-tool .tool-actions .btn{width:100%;text-align:center}}
+    /* Fast Track */
+    .fast { padding: 72px 6%; background: #f2faf4; display: grid; grid-template-columns: 1.25fr .75fr; gap: 50px; align-items: center; }
+    .fast h2 { text-align: left; }
+    .fast > div > p { color: #5d6e64; }
+    .points { display: grid; gap: 12px; margin-top: 25px; }
+    .points div { background: #fff; border: 1px solid #dfeae2; border-radius: 10px; padding: 13px; color: #087443; }
+    .points small { display: block; color: #68766f; margin-left: 24px; }
+    .pricecard { background: #fff; border: 2px solid #b8dfc4; border-radius: 16px; padding: 28px; box-shadow: 0 15px 35px #123b2612; }
+    .pricecard label { background: #e3f7e9; color: #087443; border-radius: 30px; padding: 5px 10px; font-size: 10px; font-weight: 900; }
+    .pricecard h3 { font-size: 25px; margin: 15px 0 4px; }
+    .pricecard > strong { font-size: 30px; color: #087443; }
+    .pricecard > small { display: block; color: #718078; }
+    .pricecard p, .pricecard li { color: #65746b; font-size: 13px; }
 
-.service-price{margin:15px 0 13px;padding:12px 13px;background:#eff8f2;border:1px solid #d4e9dc;border-radius:10px;color:#075c35;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}.service-price b{font-size:15px}.service-price small{font-size:12px;color:#486455}.service-price small span{color:#8a6415}.fee-disclaimer,.fee-estimate{padding:15px 17px;border-radius:11px;background:#f2f8f4;border:1px solid #d6e8dc;color:#274b37;line-height:1.55}.fee-disclaimer{margin:22px auto 0;max-width:1000px;font-size:14px}.fee-estimate{margin:18px 0;font-weight:600}.fee-estimate small{display:block;font-weight:400;color:#5d6f63;margin-top:4px}.partner-section{text-align:center}.partner-section .intro{max-width:850px}.partner-actions{margin-top:20px}.faq-list{max-width:900px;margin:26px auto 0;display:grid;gap:12px}.faq-list details{background:#fff;border:1px solid #dce7df;border-radius:12px;padding:16px 18px}.faq-list summary{font-weight:700;cursor:pointer;color:#163d2b}.faq-list details p{margin:12px 0 0;color:#4e6255;line-height:1.6}.formbox .fee-estimate{font-size:15px}.formbox .fee-estimate strong{color:#075c35}.formbox button[type=submit]{margin-top:10px}.formbox>small{display:block;margin-top:12px;color:#637269}.legal-note{font-size:12px;color:#8a6415;margin-top:8px}.menu-btn{display:none;border:0;background:transparent;font-size:25px;color:#087443;cursor:pointer}
-@media(max-width:900px){.menu-btn{display:block}header nav.nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;padding:18px 6%;flex-direction:column;align-items:flex-start;gap:14px;box-shadow:0 12px 20px #0002;z-index:100}header nav.nav.open{display:flex}header{position:relative}}
+    /* How It Works */
+    .light { background: #f7faf8; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin: 40px auto; max-width: 1200px; }
+    .steps > div { text-align: center; }
+    .steps b { display: grid; place-items: center; margin: auto; width: 52px; height: 52px; border-radius: 50%; background: #e3f5e8; color: #087443; }
+    .steps h3 { font-size: 14px; margin: 12px 0 4px; }
+    .steps p { font-size: 12px; color: #6c7a72; }
+    .notice { max-width: 1000px; margin: auto; background: #fff8e9; border-left: 4px solid #e2a31f; padding: 15px; font-size: 12px; color: #685d3e; }
 
-.lang-switch{border:1px solid #087443;background:#fff;color:#087443;border-radius:8px;padding:9px 13px;font-weight:800;cursor:pointer;font:inherit;font-size:13px}.download-app{white-space:nowrap}.lang-switch:hover{background:#eff8f2}
-@media(max-width:900px){header nav.nav .lang-switch{align-self:flex-start}header nav.nav .download-app{display:inline-flex}}
+    /* Loan & B2B Strip */
+    .loan { margin: 0 6% 55px; padding: 35px; border-radius: 15px; background: #eef7ff; border: 1px solid #d5e6f4; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
+    .loan h2 { text-align: left; font-size: 26px; margin: 0 0 8px; }
+    .loan p { color: #60717b; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .checks span { background: #fff; padding: 11px; border-radius: 8px; font-size: 12px; color: #32556c; font-weight: 600; }
 
-/* User-provided homepage polish */
-:root {
-  --primary: #087443;
-  --primary-dark: #054f2e;
-  --accent: #dba52a;
-  --bg-subtle: #f4f8f5;
-  --shadow-sm: 0 4px 12px rgba(20, 61, 36, 0.05);
-  --shadow-md: 0 12px 32px rgba(20, 61, 36, 0.08);
+    /* 13-Year Checklist Tool */
+    .chain-tool { background: #f4f8f5; padding: 64px 6%; }
+    .chain-tool .tool-card { max-width: 1000px; margin: 28px auto 0; background: #fff; border: 1px solid #dbe7df; border-radius: 18px; padding: 26px; box-shadow: 0 10px 32px #143d2410; }
+    .chain-tool .tool-intro { max-width: 780px; margin: 0 auto; text-align: center; }
+    .chain-tool .tool-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 22px 0; }
+    .chain-tool label { display: block; font-weight: 650; font-size: 14px; }
+    .chain-tool select { display: block; width: 100%; margin-top: 7px; padding: 12px; border: 1px solid #cbd8cf; border-radius: 9px; background: #fff; font: inherit; }
+    .chain-tool .checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .chain-tool .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid #e0e8e2; border-radius: 10px; font-weight: 500; background: #fff; cursor: pointer; }
+    .chain-tool .check-item input { margin-top: 3px; accent-color: #087443; min-width: 16px; min-height: 16px; }
+    .chain-tool .progress-wrap { height: 8px; background: #e4ebe6; border-radius: 99px; overflow: hidden; margin: 14px 0 6px; }
+    .chain-tool .progress-fill { height: 100%; width: 0; background: #087443; transition: width .2s; }
+    .chain-tool .tool-note { background: #fff8e9; border-left: 4px solid #dba52a; padding: 13px 15px; border-radius: 7px; font-size: 13px; margin: 20px 0; }
+    .chain-tool .tool-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .chain-tool .tool-result { font-size: 14px; color: #3d5145; font-weight: 600; }
+    .chain-tool .subhead { margin: 24px 0 12px; font-size: 18px; }
+
+    /* Request Form */
+    .formbox { max-width: 1050px; margin: auto; border: 1px solid #dfe9e3; border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px #173b280c; background: #fff; }
+    .formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .formgrid label { font-size: 12px; font-weight: 800; color: #3b5145; }
+    .formgrid input, .formgrid select, .formgrid textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #d4dfd8; border-radius: 7px; background: #fff; font: inherit; font-size: 13px; }
+    .formgrid textarea { height: 96px; }
+    .full, .bank { grid-column: 1 / -1; }
+    .bank { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: #f2faf4; padding: 15px; border-radius: 10px; }
+    .paynote { margin-top: 18px; background: #fff8e7; border-left: 4px solid #e6a422; padding: 13px; font-size: 12px; color: #645a3b; }
+    .formbox .request-submit { display: block; width: 100%; min-height: 52px; margin: 14px 0 8px; font-size: 16px; font-weight: 800; }
+    .request-save-status { display: none; margin: 12px 0; padding: 13px 15px; border-radius: 10px; font-size: 14px; line-height: 1.5; font-weight: 600; }
+    .request-save-status.show { display: block; }
+    .request-save-status.info { background: #eef5ff; color: #244b7a; }
+    .request-save-status.success { background: #edf8f0; color: #075c35; border: 1px solid #cbe7d3; }
+    .request-save-status.error { background: #fff0f0; color: #a61b1b; border: 1px solid #f3caca; }
+
+    /* FAQ */
+    .faq-list { max-width: 950px; margin: 26px auto 0; display: grid; gap: 12px; }
+    .faq-list details { background: #fff; border: 1px solid #dce7df; border-radius: 12px; padding: 16px 18px; }
+    .faq-list summary { font-weight: 700; cursor: pointer; color: #163d2b; }
+    .faq-list details p { margin: 10px 0 0; color: #4e6255; font-size: 14px; line-height: 1.6; }
+
+    /* CTA & Footer */
+    .cta { margin: 0 6% 55px; background: #075b36; color: #fff; border-radius: 14px; padding: 27px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .cta .eyebrow { color: #aee1c1; }
+    .cta h2 { margin: 0; font-size: 25px; }
+    .cta p { margin: 4px 0; color: #c9e5d4; }
+    .white { background: #fff; color: #075b36; }
+    .outline { border-color: #fff; color: #fff; }
+    footer { background: #0e2535; color: #d8e5e9; padding: 45px 6% 18px; }
+    .foot { display: grid; grid-template-columns: 1.5fr 1fr 1.2fr 1fr; gap: 30px; }
+    .foot h4 { color: #fff; margin-top: 0; }
+    .foot a, .foot p { display: block; color: #aebfc7; text-decoration: none; font-size: 12px; margin: 6px 0; }
+    .copy { border-top: 1px solid #2a4351; margin-top: 30px; padding-top: 15px; font-size: 11px; color: #8fa4ad; }
+    .wa { position: fixed; right: 22px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%; background: #09a546; color: #fff; display: grid; place-items: center; text-decoration: none; font-size: 25px; z-index: 50; box-shadow: 0 8px 20px #064a2a40; }
+
+    @media (max-width: 960px) {
+      .menu { display: block; }
+      nav { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #fff; padding: 18px 6%; flex-direction: column; align-items: flex-start; gap: 14px; box-shadow: 0 12px 24px #0002; }
+      nav.open { display: flex !important; }
+      .hero-redesign { grid-template-columns: 1fr; padding: 45px 6%; }
+      .city-scene { height: 360px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .fast, .loan { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .foot { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 650px) {
+      .topbar span:nth-child(2) { display: none; }
+      .problem { transform: none; margin: 20px 6%; flex-direction: column; align-items: flex-start; }
+      .cards, .steps, .formgrid, .bank, .checks, .foot { grid-template-columns: 1fr; }
+      .full, .bank { grid-column: auto; }
+      .cta { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>📍 Property Document Assistance Across Haryana</span>
+  <span>☎ +91 95402 34567 &nbsp; | &nbsp; ✉ apnatehsil@gmail.com</span>
+</div>
+
+<header>
+  <a class="brand" href="#home">
+    <img src="logo.svg" width="48" height="48" alt="ApnaTehsil Logo">
+    <span><b>ApnaTehsil</b><small>Aapka Tehsil Saathi</small></span>
+  </a>
+  <button class="menu" id="mobileMenuBtn" aria-label="Toggle Navigation">☰</button>
+  <nav id="mainNav">
+    <a href="#home">Home</a>
+    <a href="#services">Documents</a>
+    <a href="#fast">Fast Track</a>
+    <a href="#how">How It Works</a>
+    <a href="#chain-checker">13-Year Checklist</a>
+    <a href="#faq">FAQ</a>
+    <a href="account.html" id="navAccountLink">My Account</a>
+    <a class="app-download-btn" href="https://github.com/apnatehsil/apnatehsil.github.io/releases/latest/download/ApnaTehsil.apk" title="Download ApnaTehsil Android App">⬇ <span>App</span></a>
+    <a class="navbtn" href="#request">Start Request</a>
+  </nav>
+</header>
+
+<main id="home">
+  <!-- Hero Section -->
+  <section class="hero hero-redesign">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-mark"></span>HARYANA PROPERTY DOCUMENT ASSISTANCE</div>
+      <h1>Need Property Documents <em>for Your Loan?</em></h1>
+      <h2>जमीन और प्रॉपर्टी के दस्तावेज़ चाहिए? हम आपकी मदद करेंगे।</h2>
+      <p>Get structured private assistance in obtaining certified deeds, Jamabandi, Mutation (Intkal), Fard, Khasra/Khatauni, and 13-year title-chain records from concerned revenue authorities across Haryana.</p>
+      <div class="actions">
+        <a class="btn primary" href="#request">Start Document Request →</a>
+        <a class="btn secondary" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp Us</a>
+      </div>
+      <div class="trust">
+        <span>✓ Transparent Fee Split</span>
+        <span>✓ Regular &amp; Fast Track</span>
+        <span>✓ Live Online Tracking</span>
+      </div>
+    </div>
+
+    <div class="city-scene" aria-hidden="true">
+      <div class="scene-sun"></div>
+      <div class="scene-label"><span class="live-dot"></span>TEHSIL &amp; REVENUE RECORD DESK</div>
+      <div class="city-platform">
+        <div class="city-ground">
+          <div class="plot plot-one"><span>KHASRA 104</span></div>
+          <div class="plot plot-two"><span>JAMABANDI</span></div>
+          <div class="plot plot-three"><span>INTKAL</span></div>
+          <div class="road road-main"></div>
+          <div class="road road-side"></div>
+          <div class="building home home-one"></div>
+          <div class="building home home-two"></div>
+          <div class="building tehsil">
+            <div class="office-sign">TEHSIL<small>SUB-REGISTRAR</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="float-card record-card">
+        <i class="card-icon deed-icon">📄</i>
+        <div><b>13-Year Title Chain</b><small>Jamabandi • Intkal • Deeds</small></div>
+        <span class="card-check">✓</span>
+      </div>
+      <div class="float-card service-card">
+        <i class="card-icon service-icon">⚡</i>
+        <div><b>Bank Loan &amp; TSR Ready</b><small>LAP • Home Loan • Due Diligence</small></div>
+        <span class="card-check">✓</span>
+      </div>
+      <div class="scene-caption">
+        <span>PRIVATE FACILITATION</span>
+        <b>Haryana Revenue &amp; Sub-Registrar Records</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem Callout -->
+  <section class="problem">
+    <div>
+      <b>!</b>
+      <div>
+        <strong>Don't have all the documents required by your bank or advocate?</strong>
+        <p>Tell us your village, owner name, or Khewat/Khasra number and we will coordinate retrieval from the concerned tehsil.</p>
+      </div>
+    </div>
+    <a href="#chain-checker">Check 13-Year Chain →</a>
+  </section>
+
+  <!-- Services Grid -->
+  <section id="services" class="section">
+    <div class="eyebrow center">OUR DOCUMENT SERVICES</div>
+    <h2>Property &amp; Revenue Documents We Assist With</h2>
+    <p class="intro">Choose an individual record or request a complete bank-loan property package. Turnaround time depends on record year and tehsil availability.</p>
+    <div class="cards">
+      <article>
+        <i>▤</i>
+        <h3>Certified Deed Copy</h3>
+        <p>Assistance with obtaining certified copies of registered Sale Deeds, Gift Deeds, GPA, or Relinquishment Deeds from Sub-Registrar records.</p>
+        <div class="service-price"><b>Starting ₹499 + Govt Fee</b><small>Est. 3–5 Working Days</small></div>
+        <a href="#request">Request Certified Deed →</a>
+      </article>
+
+      <article>
+        <i>▣</i>
+        <h3>Jamabandi / Fard</h3>
+        <p>Assistance in obtaining current and historical Jamabandi / Nakal Fard ownership records for bank loans, sale, or personal verification.</p>
+        <div class="service-price"><b>Starting ₹299 + Govt Fee</b><small>Est. 1–3 Working Days</small></div>
+        <a href="#request">Request Jamabandi / Fard →</a>
+      </article>
+
+      <article>
+        <i>↻</i>
+        <h3>Mutation / Intkal</h3>
+        <p>Assistance with retrieving certified Mutation (Intkal) copies and tracking mutation entry status in revenue records.</p>
+        <div class="service-price"><b>Starting ₹349 + Govt Fee</b><small>Est. 2–4 Working Days</small></div>
+        <a href="#request">Request Mutation Copy →</a>
+      </article>
+
+      <article>
+        <i>⌖</i>
+        <h3>Khasra Girdawari</h3>
+        <p>Assistance with obtaining current or historical crop/possession inspection records (Khasra Girdawari) from revenue offices.</p>
+        <div class="service-price"><b>Starting ₹299 + Govt Fee</b><small>Est. 2–4 Working Days</small></div>
+        <a href="#request">Request Girdawari →</a>
+      </article>
+
+      <article>
+        <i>13</i>
+        <h3>13-Year Title Chain Package</h3>
+        <p>Complete backward chain retrieval (13-year Jamabandi, Mutations, previous Certified Deeds &amp; NEC support) for LAP &amp; Home Loans.</p>
+        <div class="service-price"><b>Starting ₹1,499 + Govt Fee</b><small>Est. 5–7 Working Days</small></div>
+        <a href="#request">Request 13-Year Chain →</a>
+      </article>
+
+      <article>
+        <i>⌂</i>
+        <h3>Rent Agreement &amp; Other Services</h3>
+        <p>Drafting assistance for residential/commercial rent agreements, affidavits, and other permissible tehsil documentation.</p>
+        <div class="service-price"><b>Starting ₹399 + Stamp Duty</b><small>Est. 1–2 Working Days</small></div>
+        <a href="#request">Request Assistance →</a>
+      </article>
+    </div>
+    <div class="fee-disclaimer">
+      <b>Fee Transparency:</b> Government copying fees, e-Stamp duty, e-GRAS challans, and official search fees are billed strictly at actuals, separate from ApnaTehsil's private facilitation charge.
+    </div>
+  </section>
+
+  <!-- Fast Track Section -->
+  <section id="fast" class="fast">
+    <div>
+      <div class="eyebrow">PREMIUM FAST TRACK</div>
+      <h2>Need Your Documents Urgently?</h2>
+      <p>Choose Fast Track when your bank sanction, disbursement, or registry date has a tight deadline.</p>
+      <div class="points">
+        <div>⚡ <b>Priority Queue Handling</b><small>Assigned immediately to our field executive for next-working-day tehsil submission.</small></div>
+        <div>📲 <b>Proactive Status Updates</b><small>Real-time dashboard updates and WhatsApp notifications at every stage.</small></div>
+        <div>🎯 <b>Dedicated Follow-Up</b><small>Targeted faster turnaround where official tehsil copying procedures permit.</small></div>
+      </div>
+    </div>
+    <div class="pricecard">
+      <label>URGENT PROCESSING</label>
+      <h3>Fast Track</h3>
+      <strong>+ ₹499</strong>
+      <small>priority service premium</small>
+      <p>Added to the regular document facilitation charge.</p>
+      <ul>
+        <li>Same-day verification &amp; priority filing</li>
+        <li>Dedicated executive follow-up</li>
+        <li>Ideal for urgent bank loan disbursements</li>
+      </ul>
+      <a class="btn primary" href="#request" style="width:100%;">Choose Fast Track →</a>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how" class="section light">
+    <div class="eyebrow center">HOW IT WORKS</div>
+    <h2>Simple Process. Clear Payment. Live Updates.</h2>
+    <div class="steps">
+      <div><b>01</b><h3>Select Document</h3><p>Choose the record or 13-year package you need.</p></div>
+      <div><b>02</b><h3>Share Property Details</h3><p>Provide District, Tehsil, Village, Owner &amp; Khewat/Khasra.</p></div>
+      <div><b>03</b><h3>Authorize &amp; Submit</h3><p>Confirm authorization so our team can represent your request.</p></div>
+      <div><b>04</b><h3>Confirm Fee &amp; Process</h3><p>We verify availability, confirm exact charges, and file at the tehsil.</p></div>
+      <div><b>05</b><h3>Receive Documents</h3><p>Download soft copies in My Account and receive certified originals.</p></div>
+    </div>
+    <div class="notice">
+      ⚠ <b>Important Disclosure:</b> ApnaTehsil is an independent private document-facilitation service, not a government department or official government portal. Processing timelines depend on record availability and the concerned authority's official workflow.
+    </div>
+  </section>
+
+  <!-- Bank Loan & B2B Section -->
+  <section class="loan">
+    <div>
+      <div class="eyebrow">FOR BANKERS, DSAs &amp; ADVOCATES</div>
+      <h2>Documents for Loan Processing or Title Search (TSR)?</h2>
+      <p>If your bank branch, DSA team, or empanelled advocate requires 13-year revenue chains, certified deeds, or mutation histories across Haryana, submit the file online and track every case in one place.</p>
+    </div>
+    <div class="checks">
+      <span>✓ Certified Sale Deeds</span>
+      <span>✓ 13-Year Jamabandi</span>
+      <span>✓ Mutation / Intkal Copies</span>
+      <span>✓ Khasra Girdawari</span>
+      <span>✓ Digital Consent Audit</span>
+      <span>✓ Online Case Tracking</span>
+    </div>
+  </section>
+
+  <!-- 13-Year Checklist Tool -->
+  <section id="chain-checker" class="chain-tool">
+    <div class="tool-intro">
+      <div class="eyebrow center">INTERACTIVE PREPARATION TOOL</div>
+      <h2>Check Your 13-Year Property Document Chain</h2>
+      <p class="intro">Tick the documents you already have. We will show what is missing for a standard bank loan or legal due-diligence file.</p>
+    </div>
+    <div class="tool-card">
+      <div class="tool-controls">
+        <label for="bankLoanPurpose">Bank Loan Purpose
+          <select id="bankLoanPurpose">
+            <option value="">Select bank loan purpose</option>
+            <option>Loan Against Property (LAP)</option>
+            <option>Home Loan</option>
+            <option>Business / CC Limit Collateral</option>
+            <option>Other Bank Loan</option>
+          </select>
+        </label>
+        <label for="personalPurpose">Personal / Legal Purpose
+          <select id="personalPurpose">
+            <option value="">Select personal purpose</option>
+            <option>Property Purchase / Sale</option>
+            <option>Advocate Title Search (TSR)</option>
+            <option>Personal Record Update</option>
+            <option>Other Purpose</option>
+          </select>
+        </label>
+      </div>
+      <h3 class="subhead">13-Year Property Document Checklist</h3>
+      <div id="chainChecklist" class="checklist-grid">
+        <label class="check-item"><input type="checkbox" id="chain-doc-0" value="Jamabandi (13 Years)"><span>JAMABANDI (13 YEARS)</span></label>
+        <label class="check-item"><input type="checkbox" id="chain-doc-1" value="Khasra Girdawari"><span>KHASRA GIRDAWARI</span></label>
+        <label class="check-item"><input type="checkbox" id="chain-doc-2" value="Mutations / Intkal (13 Years)"><span>MUTATIONS / INTKAL (13 YEARS)</span></label>
+        <label class="check-item"><input type="checkbox" id="chain-doc-3" value="Latest Original Deed"><span>LATEST ORIGINAL DEED</span></label>
+        <label class="check-item"><input type="checkbox" id="chain-doc-4" value="Previous Certified Deeds"><span>PREVIOUS CERTIFIED DEEDS</span></label>
+        <label class="check-item"><input type="checkbox" id="chain-doc-5" value="13-Year Non-Encumbrance (NEC)"><span>13-YEAR NEC CERTIFICATE</span></label>
+        <label class="check-item"><input type="checkbox" id="chain-doc-6" value="Property Route / Site Map"><span>ROUTE MAP OF PROPERTY</span></label>
+        <label class="check-item"><input type="checkbox" id="chain-doc-7" value="DTP / CLU Approval (If Applicable)"><span>DTP APPROVAL (IF REQUIRED)</span></label>
+      </div>
+      <div class="progress-wrap"><div id="chainProgress" class="progress-fill"></div></div>
+      <p id="chainProgressText" class="tool-result">0 of 8 documents marked as available.</p>
+      <div class="tool-note">
+        <b>Note:</b> This is a general preparation checklist, not a legal title opinion. Final requirements depend on your bank's empanelled advocate and property category.
+      </div>
+      <div class="tool-actions">
+        <button type="button" class="btn primary" id="chainFillFormBtn">Pre-Fill Missing Docs in Request Form ↓</button>
+        <button type="button" class="btn secondary" id="chainWhatsAppBtn">Ask on WhatsApp →</button>
+        <button type="button" class="btn secondary" id="chainResetBtn">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Request Form Section -->
+  <section id="request" class="section">
+    <div class="eyebrow center">START A REQUEST</div>
+    <h2>Tell Us What You Need</h2>
+    <p class="intro">Submit your requirement below. Our team will verify record availability, confirm total charges, and begin processing.</p>
+
+    <form id="requestForm" class="formbox" novalidate>
+      <div class="formgrid">
+        <label>Service Required *
+          <select id="serviceSelect" name="service" required>
+            <option value="">Select Document Service</option>
+            <option value="jamabandi">Jamabandi / Fard</option>
+            <option value="mutation">Mutation / Intkal</option>
+            <option value="deed_copy">Certified Deed Copy</option>
+            <option value="girdawari">Khasra Girdawari Record</option>
+            <option value="property_search">13-Year Title Chain Package</option>
+            <option value="other_revenue">Rent Agreement / Other Revenue Service</option>
+          </select>
+        </label>
+
+        <label>Processing Option *
+          <select id="processingSelect" name="processing" required>
+            <option value="regular">Regular Assistance</option>
+            <option value="fast_track">Fast Track — Premium (+ ₹499)</option>
+          </select>
+        </label>
+
+        <label>District *
+          <select id="districtSelect" name="district" required>
+            <option value="">Select District</option>
+            <option>Ambala</option><option>Bhiwani</option><option>Charkhi Dadri</option>
+            <option>Faridabad</option><option>Fatehabad</option><option>Gurugram</option>
+            <option>Hisar</option><option>Jhajjar</option><option>Jind</option><option>Kaithal</option>
+            <option>Karnal</option><option>Kurukshetra</option><option>Mahendragarh</option>
+            <option>Nuh</option><option>Palwal</option><option>Panchkula</option><option>Panipat</option>
+            <option>Rewari</option><option>Rohtak</option><option>Sirsa</option><option>Sonipat</option>
+            <option>Yamunanagar</option>
+          </select>
+        </label>
+
+        <label>Tehsil *
+          <input type="text" id="tehsilInput" name="tehsil" list="tehsilSuggestions" required placeholder="Enter or select Tehsil (e.g., Tohana, Fatehabad, Ratia)">
+          <datalist id="tehsilSuggestions">
+            <option value="Fatehabad">
+            <option value="Tohana">
+            <option value="Ratia">
+          </datalist>
+        </label>
+
+        <label>Sub-Tehsil
+          <input type="text" id="subTehsilInput" name="subTehsil" list="subTehsilSuggestions" placeholder="Enter Sub-Tehsil (if applicable, e.g., Jakhal, Bhuna)">
+          <datalist id="subTehsilSuggestions">
+            <option value="Jakhal">
+            <option value="Bhuna">
+            <option value="Bhattu Kalan">
+          </datalist>
+        </label>
+
+        <label>Village / Property Location *
+          <input type="text" name="village" required placeholder="Village / town / sector">
+        </label>
+
+        <label>Owner Name (as per Revenue Record) *
+          <input type="text" name="owner" required placeholder="Name on Jamabandi / Deed">
+        </label>
+
+        <label>Khewat / Khatoni / Khasra / Deed No.
+          <input type="text" name="record" placeholder="If available">
+        </label>
+
+        <label>Customer Name *
+          <input type="text" name="customer" required placeholder="Your full name">
+        </label>
+
+        <label>Mobile Number (WhatsApp) *
+          <input type="tel" name="mobile" required placeholder="+91 98XXXXXXXX">
+        </label>
+
+        <label>Purpose *
+          <select id="purpose" name="purpose" required>
+            <option value="Bank Loan">Bank Loan</option>
+            <option value="Property Purchase / Sale">Property Purchase / Sale</option>
+            <option value="Legal / TSR">Legal / TSR</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+
+        <div id="bank" class="bank">
+          <label>Bank Name
+            <select name="bank">
+              <option value="">Select Bank (if applicable)</option>
+              <option>ICICI Bank</option>
+              <option>HDFC Bank</option>
+              <option>Axis Bank</option>
+              <option>State Bank of India (SBI)</option>
+              <option>Punjab National Bank (PNB)</option>
+              <option>Bank of Baroda</option>
+              <option>Kotak Mahindra Bank</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Bank Branch
+            <input type="text" name="branch" placeholder="Branch name / city">
+          </label>
+        </div>
+
+        <label class="full">Additional Information
+          <textarea id="additionalInfoInput" name="additionalInfo" placeholder="Mention document year, previous registry details, or missing checklist documents"></textarea>
+        </label>
+      </div>
+
+      <div class="paynote">
+        <b>Payment:</b> Final charges (government copying/challan fees at actuals + ApnaTehsil service fee) will be confirmed before processing begins.
+      </div>
+
+      <!-- Mandatory Customer Authorization Consent -->
+      <div class="auth-consent-box" style="margin:18px 0 12px;padding:14px 16px;background:#f2faf4;border:1px solid #b8dfc4;border-radius:10px;">
+        <label style="display:flex;align-items:flex-start;gap:11px;cursor:pointer;font-size:13px;font-weight:600;color:#163d2b;line-height:1.5;">
+          <input type="checkbox" id="authorizationConsent" name="authorizationConsent" required style="margin-top:3px;min-width:18px;min-height:18px;accent-color:#087443;">
+          <span>
+            I hereby authorize <strong>ApnaTehsil</strong> and its authorized representatives to apply for, follow up on, and collect the requested property/revenue documents from the concerned Tehsil, Sub-Registrar, or revenue office on my behalf. I confirm that the property details provided are accurate and that this is a private facilitation request. *
+            <small style="display:block;margin-top:5px;font-weight:500;color:#385b47;">
+              मैं एतद्द्वारा अपना तहसील (ApnaTehsil) और इसके अधिकृत प्रतिनिधियों को मेरी ओर से संबंधित तहसील, उप-पंजीयक या राजस्व कार्यालय से उपरोक्त संपत्ति/राजस्व दस्तावेजों के लिए आवेदन करने, फॉलो-अप करने और प्राप्त करने के लिए अधिकृत करता/करती हूँ।
+            </small>
+          </span>
+        </label>
+      </div>
+
+      <button type="submit" id="requestSubmitBtn" class="btn primary request-submit">Submit Request →</button>
+      <div id="requestSaveStatus" class="request-save-status" aria-live="polite"></div>
+      <small>After submitting, track live progress and download soft copies anytime in <a href="account.html" style="color:#087443;font-weight:700;">My Account</a>.</small>
+    </form>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="section light">
+    <div class="eyebrow center">FREQUENTLY ASKED QUESTIONS</div>
+    <h2>Common Questions About Tehsil Document Retrieval</h2>
+    <div class="faq-list">
+      <details>
+        <summary>Is ApnaTehsil a government website?</summary>
+        <p>No. ApnaTehsil is an independent private assistance and facilitation platform. We help applicants prepare details, file copying applications, follow up at concerned Tehsil/Sub-Registrar offices, and deliver obtained copies.</p>
+      </details>
+      <details>
+        <summary>What if I don't know my Khewat, Khatoni, or Khasra number?</summary>
+        <p>You can still submit a request using the Village name, Tehsil, and Owner's full name (with father's/husband's name in Additional Information), or share a photo of an old registry/Fard on WhatsApp.</p>
+      </details>
+      <details>
+        <summary>Are certified copies obtained through ApnaTehsil valid for bank loans?</summary>
+        <p>Yes. All certified deeds, Jamabandi, and mutation copies are obtained directly from the concerned Sub-Registrar or revenue copying branch with official stamps/signatures required by banks and empanelled advocates.</p>
+      </details>
+      <details>
+        <summary>How are government fees and service charges billed?</summary>
+        <p>Official government copying fees, stamp papers, and e-GRAS challans are billed strictly at actuals, separate from ApnaTehsil's facilitation fee. You receive a clear cost confirmation before we proceed.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Contact Banner -->
+  <section id="contact" class="cta">
+    <div>
+      <div class="eyebrow">NEED HELP?</div>
+      <h2>Talk to ApnaTehsil</h2>
+      <p>Have a question about a specific tehsil record, bank TSR requirement, or urgent file?</p>
+    </div>
+    <div class="actions" style="margin:0;">
+      <a class="btn white" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp</a>
+      <a class="btn outline" href="tel:+919540234567">☎ Call Now</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <a class="brand" href="#home" style="color:#fff;">
+        <img src="logo.svg" width="44" height="44" alt="ApnaTehsil">
+        <span><b>ApnaTehsil</b><small style="color:#bde3cb;">Aapka Tehsil Saathi</small></span>
+      </a>
+      <p>Private property &amp; land-document facilitation across Haryana.</p>
+    </div>
+    <div>
+      <h4>Services</h4>
+      <a href="#services">Certified Deed Copy</a>
+      <a href="#services">Jamabandi / Fard</a>
+      <a href="#services">Mutation / Intkal</a>
+      <a href="#services">13-Year Title Chain</a>
+      <a href="#services">Rent Agreement</a>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="account.html">Customer Login / My Requests</a>
+      <a href="#chain-checker">13-Year Checklist</a>
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="admin.html">Staff Portal</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>☎ +91 95402 34567</p>
+      <p>✉ apnatehsil@gmail.com</p>
+      <p>📍 Haryana, India</p>
+    </div>
+  </div>
+  <div class="copy">© 2026 ApnaTehsil.com | Independent Private Document Assistance Service. All Rights Reserved.</div>
+</footer>
+
+<a class="wa" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">◉</a>
+
+<!-- Interactive UI Script (Mobile Menu, Checklist & District Suggestions) -->
+<script>
+  // Mobile menu toggle
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const mainNav = document.getElementById("mainNav");
+  if (menuBtn && mainNav) {
+    menuBtn.addEventListener("click", () => mainNav.classList.toggle("open"));
+    mainNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => mainNav.classList.remove("open"));
+    });
+  }
+
+  // Show/hide Bank fields based on Purpose
+  const purposeSel = document.getElementById("purpose");
+  const bankBox = document.getElementById("bank");
+  if (purposeSel && bankBox) {
+    const toggleBank = () => {
+      bankBox.style.display = purposeSel.value === "Bank Loan" ? "grid" : "none";
+    };
+    purposeSel.addEventListener("change", toggleBank);
+    toggleBank();
+  }
+
+  // 13-Year Checklist Progress & Form Auto-Fill
+  const checks = Array.from(document.querySelectorAll("#chainChecklist input[type='checkbox']"));
+  const progressFill = document.getElementById("chainProgress");
+  const progressText = document.getElementById("chainProgressText");
+
+  function updateChecklist() {
+    const checkedCount = checks.filter((c) => c.checked).length;
+    const pct = Math.round((checkedCount / checks.length) * 100);
+    if (progressFill) progressFill.style.width = pct + "%";
+    if (progressText) progressText.textContent = `${checkedCount} of ${checks.length} documents marked as available.`;
+  }
+  checks.forEach((c) => c.addEventListener("change", updateChecklist));
+
+  const resetBtn = document.getElementById("chainResetBtn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      checks.forEach((c) => (c.checked = false));
+      updateChecklist();
+    });
+  }
+
+  const fillFormBtn = document.getElementById("chainFillFormBtn");
+  if (fillFormBtn) {
+    fillFormBtn.addEventListener("click", () => {
+      const missing = checks.filter((c) => !c.checked).map((c) => c.value);
+      const loanType = document.getElementById("bankLoanPurpose")?.value;
+      const persType = document.getElementById("personalPurpose")?.value;
+      const serviceSel = document.getElementById("serviceSelect");
+      const infoBox = document.getElementById("additionalInfoInput");
+
+      if (serviceSel) serviceSel.value = "property_search";
+      if (infoBox) {
+        const lines = [];
+        if (loanType) lines.push(`Loan Purpose: ${loanType}`);
+        if (persType) lines.push(`Purpose: ${persType}`);
+        lines.push(
+          missing.length
+            ? `Missing documents needed: ${missing.join(", ")}`
+            : "All 8 standard checklist documents marked available; need verification/certified copies."
+        );
+        infoBox.value = lines.join("\n");
+      }
+      document.getElementById("request")?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  const waChainBtn = document.getElementById("chainWhatsAppBtn");
+  if (waChainBtn) {
+    waChainBtn.addEventListener("click", () => {
+      const missing = checks.filter((c) => !c.checked).map((c) => c.value);
+      const msg = encodeURIComponent(
+        `Hello ApnaTehsil, I checked my 13-year property document checklist. I need assistance with: ${missing.length ? missing.join(", ") : "Complete 13-Year Title Chain"}.`
+      );
+      window.open(`https://wa.me/919540234567?text=${msg}`, "_blank", "noopener");
+    });
+  }
+</script>
+
+<!-- Firebase Configuration & Application Scripts -->
+<script src="firebase-config.js"></script>
+<script type="module" src="home-auth.js"></script>
+<script type="module" src="request-submit.js"></script>
+</body>
+</html>
