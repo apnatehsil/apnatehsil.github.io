@@ -27,11 +27,13 @@
     .brand img { width: 48px; height: 48px; }
     .brand b { display: block; font-size: 25px; line-height: 1; }
     .brand small { display: block; color: #77857d; font-size: 10px; letter-spacing: .7px; margin-top: 4px; }
-    nav { display: flex; align-items: center; gap: 18px; }
+    nav { display: flex; align-items: center; gap: 16px; }
     nav a { font-size: 14px; text-decoration: none; color: #244236; font-weight: 600; }
     nav a:hover { color: #087443; }
-    .navbtn { background: #087443; color: #fff !important; padding: 11px 18px; border-radius: 8px; font-weight: 800; }
+    .navbtn { background: #087443; color: #fff !important; padding: 11px 16px; border-radius: 8px; font-weight: 800; }
     .menu { display: none; border: 0; background: none; font-size: 26px; color: #087443; cursor: pointer; }
+    .lang-switch { font: inherit; font-size: 13px; font-weight: 800; border: 1px solid #087443; border-radius: 8px; padding: 8px 12px; background: #fff; color: #087443; cursor: pointer; white-space: nowrap; }
+    .lang-switch:hover { background: #eff8f2; }
     .app-download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 13px; border: 1px solid #087443; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 800; color: #087443 !important; text-decoration: none !important; white-space: nowrap; }
     .app-download-btn:hover { background: #087443; color: #fff !important; }
 
@@ -200,7 +202,7 @@
     .copy { border-top: 1px solid #2a4351; margin-top: 30px; padding-top: 15px; font-size: 11px; color: #8fa4ad; }
     .wa { position: fixed; right: 22px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%; background: #09a546; color: #fff; display: grid; place-items: center; text-decoration: none; font-size: 25px; z-index: 50; box-shadow: 0 8px 20px #064a2a40; }
 
-    @media (max-width: 1040px) {
+    @media (max-width: 1100px) {
       .menu { display: block; }
       nav { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #fff; padding: 18px 6%; flex-direction: column; align-items: flex-start; gap: 14px; box-shadow: 0 12px 24px #0002; }
       nav.open { display: flex !important; }
@@ -223,7 +225,7 @@
 <body>
 
 <div class="topbar">
-  <span>📍 Property Document Assistance Across Haryana</span>
+  <span data-i18n="topbarLoc">📍 Property Document Assistance Across Haryana</span>
   <span>☎ +91 95402 34567 &nbsp; | &nbsp; ✉ apnatehsil@gmail.com</span>
 </div>
 
@@ -234,14 +236,15 @@
   </a>
   <button class="menu" id="mobileMenuBtn" aria-label="Toggle Navigation">☰</button>
   <nav id="mainNav">
-    <a href="#home">Home</a>
-    <a href="#services">Documents</a>
-    <a href="#fast">Fast Track</a>
-    <a href="#chain-checker">13-Year Checklist</a>
-    <a href="account.html#myRequestsList" id="navMyRequestsLink">My Requests</a>
-    <a href="account.html" id="navAccountLink">Account</a>
+    <a href="#home" data-i18n="navHome">Home</a>
+    <a href="#services" data-i18n="navDocs">Documents</a>
+    <a href="#fast" data-i18n="navFast">Fast Track</a>
+    <a href="#chain-checker" data-i18n="navChecklist">13-Year Checklist</a>
+    <a href="account.html#myRequestsList" id="navMyRequestsLink" data-i18n="navMyRequests">My Requests</a>
+    <a href="account.html" id="navAccountLink" data-i18n="navAccount">Account</a>
+    <button type="button" id="langToggleBtn" class="lang-switch" aria-label="Switch Language">हिंदी</button>
     <a class="app-download-btn" href="https://github.com/apnatehsil/apnatehsil.github.io/releases/latest/download/ApnaTehsil.apk" title="Download ApnaTehsil Android App">⬇ <span>App</span></a>
-    <a class="navbtn" href="#request">Start Request</a>
+    <a class="navbtn" href="#request" data-i18n="navStart">Start Request</a>
   </nav>
 </header>
 
@@ -249,19 +252,19 @@
   <!-- Hero Section -->
   <section class="hero hero-redesign">
     <div class="hero-copy">
-      <div class="eyebrow"><span class="eyebrow-mark"></span>HARYANA PROPERTY DOCUMENT ASSISTANCE</div>
-      <h1>Need Property Documents <em>for Your Loan?</em></h1>
-      <h2>जमीन और प्रॉपर्टी के दस्तावेज़ चाहिए? हम आपकी मदद करेंगे।</h2>
-      <p>Get structured private assistance in obtaining certified deeds, Jamabandi, Mutation (Intkal), Fard, Khasra/Khatauni, and 13-year title-chain records from concerned revenue authorities across Haryana.</p>
+      <div class="eyebrow"><span class="eyebrow-mark"></span><span data-i18n="heroEyebrow">HARYANA PROPERTY DOCUMENT ASSISTANCE</span></div>
+      <h1 data-i18n-html="heroTitle">Need Property Documents <em>for Your Loan?</em></h1>
+      <h2 data-i18n="heroSub">जमीन और प्रॉपर्टी के दस्तावेज़ चाहिए? हम आपकी मदद करेंगे।</h2>
+      <p data-i18n="heroDesc">Get structured private assistance in obtaining certified deeds, Jamabandi, Mutation (Intkal), Fard, Khasra/Khatauni, and 13-year title-chain records from concerned revenue authorities across Haryana.</p>
       <div class="actions">
-        <a class="btn primary" href="#request">Start Document Request →</a>
-        <a class="btn secondary" href="account.html#myRequestsList">📋 Track My Requests</a>
-        <a class="btn secondary" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp</a>
+        <a class="btn primary" href="#request" data-i18n="heroCtaPrimary">Start Document Request →</a>
+        <a class="btn secondary" href="account.html#myRequestsList" data-i18n="heroCtaTrack">📋 Track My Requests</a>
+        <a class="btn secondary" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer" data-i18n="heroCtaWa">◉ WhatsApp</a>
       </div>
       <div class="trust">
-        <span>✓ Transparent Fee Split</span>
-        <span>✓ Regular &amp; Fast Track</span>
-        <span>✓ Live Online Tracking</span>
+        <span data-i18n="trust1">✓ Transparent Fee Split</span>
+        <span data-i18n="trust2">✓ Regular &amp; Fast Track</span>
+        <span data-i18n="trust3">✓ Live Online Tracking</span>
       </div>
     </div>
 
@@ -304,86 +307,86 @@
     <div>
       <b>!</b>
       <div>
-        <strong>Don't have all the documents required by your bank or advocate?</strong>
-        <p>Tell us your village, owner name, or Khewat/Khasra number and we will coordinate retrieval from the concerned tehsil.</p>
+        <strong data-i18n="probTitle">Don't have all the documents required by your bank or advocate?</strong>
+        <p data-i18n="probDesc">Tell us your village, owner name, or Khewat/Khasra number and we will coordinate retrieval from the concerned tehsil.</p>
       </div>
     </div>
-    <a href="#chain-checker">Check 13-Year Chain →</a>
+    <a href="#chain-checker" data-i18n="probLink">Check 13-Year Chain →</a>
   </section>
 
   <!-- Services Grid -->
   <section id="services" class="section">
-    <div class="eyebrow center">OUR DOCUMENT SERVICES</div>
-    <h2>Property &amp; Revenue Documents We Assist With</h2>
-    <p class="intro">Choose an individual record or request a complete bank-loan property package. Turnaround time depends on record year and tehsil availability.</p>
+    <div class="eyebrow center" data-i18n="srvEyebrow">OUR DOCUMENT SERVICES</div>
+    <h2 data-i18n="srvTitle">Property &amp; Revenue Documents We Assist With</h2>
+    <p class="intro" data-i18n="srvIntro">Choose an individual record or request a complete bank-loan property package. Turnaround time depends on record year and tehsil availability.</p>
     <div class="cards">
       <article>
         <i>▤</i>
-        <h3>Certified Deed Copy</h3>
-        <p>Assistance with obtaining certified copies of registered Sale Deeds, Gift Deeds, GPA, or Relinquishment Deeds from Sub-Registrar records.</p>
+        <h3 data-i18n="srv1Title">Certified Deed Copy</h3>
+        <p data-i18n="srv1Desc">Assistance with obtaining certified copies of registered Sale Deeds, Gift Deeds, GPA, or Relinquishment Deeds from Sub-Registrar records.</p>
         <div class="service-price">
           <b id="price-deed_copy">Starting ₹499 + Govt Fee</b>
           <small id="tat-deed_copy">Est. 3–5 Working Days</small>
         </div>
-        <a href="#request" data-select-service="deed_copy">Request Certified Deed →</a>
+        <a href="#request" data-select-service="deed_copy" data-i18n="srvReq">Request Document →</a>
       </article>
 
       <article>
         <i>▣</i>
-        <h3>Jamabandi / Fard</h3>
-        <p>Assistance in obtaining current and historical Jamabandi / Nakal Fard ownership records for bank loans, sale, or personal verification.</p>
+        <h3 data-i18n="srv2Title">Jamabandi / Fard</h3>
+        <p data-i18n="srv2Desc">Assistance in obtaining current and historical Jamabandi / Nakal Fard ownership records for bank loans, sale, or personal verification.</p>
         <div class="service-price">
           <b id="price-jamabandi">Starting ₹299 + Govt Fee</b>
           <small id="tat-jamabandi">Est. 1–3 Working Days</small>
         </div>
-        <a href="#request" data-select-service="jamabandi">Request Jamabandi / Fard →</a>
+        <a href="#request" data-select-service="jamabandi" data-i18n="srvReq">Request Document →</a>
       </article>
 
       <article>
         <i>↻</i>
-        <h3>Mutation / Intkal</h3>
-        <p>Assistance with retrieving certified Mutation (Intkal) copies and tracking mutation entry status in revenue records.</p>
+        <h3 data-i18n="srv3Title">Mutation / Intkal</h3>
+        <p data-i18n="srv3Desc">Assistance with retrieving certified Mutation (Intkal) copies and tracking mutation entry status in revenue records.</p>
         <div class="service-price">
           <b id="price-mutation">Starting ₹349 + Govt Fee</b>
           <small id="tat-mutation">Est. 2–4 Working Days</small>
         </div>
-        <a href="#request" data-select-service="mutation">Request Mutation Copy →</a>
+        <a href="#request" data-select-service="mutation" data-i18n="srvReq">Request Document →</a>
       </article>
 
       <article>
         <i>⌖</i>
-        <h3>Khasra Girdawari</h3>
-        <p>Assistance with obtaining current or historical crop/possession inspection records (Khasra Girdawari) from revenue offices.</p>
+        <h3 data-i18n="srv4Title">Khasra Girdawari</h3>
+        <p data-i18n="srv4Desc">Assistance with obtaining current or historical crop/possession inspection records (Khasra Girdawari) from revenue offices.</p>
         <div class="service-price">
           <b id="price-girdawari">Starting ₹299 + Govt Fee</b>
           <small id="tat-girdawari">Est. 2–4 Working Days</small>
         </div>
-        <a href="#request" data-select-service="girdawari">Request Girdawari →</a>
+        <a href="#request" data-select-service="girdawari" data-i18n="srvReq">Request Document →</a>
       </article>
 
       <article>
         <i>13</i>
-        <h3>13-Year Title Chain Package</h3>
-        <p>Complete backward chain retrieval (13-year Jamabandi, Mutations, previous Certified Deeds &amp; NEC support) for LAP &amp; Home Loans.</p>
+        <h3 data-i18n="srv5Title">13-Year Title Chain Package</h3>
+        <p data-i18n="srv5Desc">Complete backward chain retrieval (13-year Jamabandi, Mutations, previous Certified Deeds &amp; NEC support) for LAP &amp; Home Loans.</p>
         <div class="service-price">
           <b id="price-property_search">Starting ₹1,499 + Govt Fee</b>
           <small id="tat-property_search">Est. 5–7 Working Days</small>
         </div>
-        <a href="#request" data-select-service="property_search">Request 13-Year Chain →</a>
+        <a href="#request" data-select-service="property_search" data-i18n="srvReq">Request Document →</a>
       </article>
 
       <article>
         <i>⌂</i>
-        <h3>Rent Agreement &amp; Other Services</h3>
-        <p>Drafting assistance for residential/commercial rent agreements, affidavits, and other permissible tehsil documentation.</p>
+        <h3 data-i18n="srv6Title">Rent Agreement &amp; Other Services</h3>
+        <p data-i18n="srv6Desc">Drafting assistance for residential/commercial rent agreements, affidavits, and other permissible tehsil documentation.</p>
         <div class="service-price">
           <b id="price-other_revenue">Starting ₹399 + Stamp Duty</b>
           <small id="tat-other_revenue">Est. 1–2 Working Days</small>
         </div>
-        <a href="#request" data-select-service="other_revenue">Request Assistance →</a>
+        <a href="#request" data-select-service="other_revenue" data-i18n="srvReq">Request Document →</a>
       </article>
     </div>
-    <div class="fee-disclaimer">
+    <div class="fee-disclaimer" data-i18n-html="feeDisclaimer">
       <b>Fee Transparency:</b> Government copying fees, e-Stamp duty, e-GRAS challans, and official search fees are billed strictly at actuals, separate from ApnaTehsil's private facilitation charge.
     </div>
   </section>
@@ -391,42 +394,42 @@
   <!-- Fast Track Section -->
   <section id="fast" class="fast">
     <div>
-      <div class="eyebrow">PREMIUM FAST TRACK</div>
-      <h2>Need Your Documents Urgently?</h2>
-      <p>Choose Fast Track when your bank sanction, disbursement, or registry date has a tight deadline.</p>
+      <div class="eyebrow" data-i18n="ftEyebrow">PREMIUM FAST TRACK</div>
+      <h2 data-i18n="ftTitle">Need Your Documents Urgently?</h2>
+      <p data-i18n="ftDesc">Choose Fast Track when your bank sanction, disbursement, or registry date has a tight deadline.</p>
       <div class="points">
-        <div>⚡ <b>Priority Queue Handling</b><small>Assigned immediately to our field executive for next-working-day tehsil submission.</small></div>
-        <div>📲 <b>Proactive Status Updates</b><small>Real-time dashboard updates and WhatsApp notifications at every stage.</small></div>
-        <div>🎯 <b>Dedicated Follow-Up</b><small>Targeted faster turnaround where official tehsil copying procedures permit.</small></div>
+        <div>⚡ <b data-i18n="ftP1Title">Priority Queue Handling</b><small data-i18n="ftP1Desc">Assigned immediately to our field executive for next-working-day tehsil submission.</small></div>
+        <div>📲 <b data-i18n="ftP2Title">Proactive Status Updates</b><small data-i18n="ftP2Desc">Real-time dashboard updates and WhatsApp notifications at every stage.</small></div>
+        <div>🎯 <b data-i18n="ftP3Title">Dedicated Follow-Up</b><small data-i18n="ftP3Desc">Targeted faster turnaround where official tehsil copying procedures permit.</small></div>
       </div>
     </div>
     <div class="pricecard">
-      <label>URGENT PROCESSING</label>
+      <label data-i18n="ftBadge">URGENT PROCESSING</label>
       <h3>Fast Track</h3>
       <strong id="price-fast_track">+ ₹499</strong>
-      <small>priority service premium</small>
-      <p>Added to the regular document facilitation charge.</p>
+      <small data-i18n="ftSub">priority service premium</small>
+      <p data-i18n="ftNote">Added to the regular document facilitation charge.</p>
       <ul>
-        <li>Same-day verification &amp; priority filing</li>
-        <li>Dedicated executive follow-up</li>
-        <li>Ideal for urgent bank loan disbursements</li>
+        <li data-i18n="ftLi1">Same-day verification &amp; priority filing</li>
+        <li data-i18n="ftLi2">Dedicated executive follow-up</li>
+        <li data-i18n="ftLi3">Ideal for urgent bank loan disbursements</li>
       </ul>
-      <a class="btn primary" href="#request" style="width:100%;">Choose Fast Track →</a>
+      <a class="btn primary" href="#request" style="width:100%;" data-i18n="ftCta">Choose Fast Track →</a>
     </div>
   </section>
 
   <!-- How It Works -->
   <section id="how" class="section light">
-    <div class="eyebrow center">HOW IT WORKS</div>
-    <h2>Simple Process. Clear Payment. Live Updates.</h2>
+    <div class="eyebrow center" data-i18n="howEyebrow">HOW IT WORKS</div>
+    <h2 data-i18n="howTitle">Simple Process. Clear Payment. Live Updates.</h2>
     <div class="steps">
-      <div><b>01</b><h3>Select Document</h3><p>Choose the record or 13-year package you need.</p></div>
-      <div><b>02</b><h3>Share Property Details</h3><p>Select District, Tehsil, Village, Owner &amp; Khewat/Khasra.</p></div>
-      <div><b>03</b><h3>Authorize &amp; Submit</h3><p>Confirm authorization so our team can represent your request.</p></div>
-      <div><b>04</b><h3>Confirm Fee &amp; Process</h3><p>We verify availability, confirm exact charges, and file at the tehsil.</p></div>
-      <div><b>05</b><h3>Track &amp; Download</h3><p>Check live status and download finished copies in My Requests.</p></div>
+      <div><b>01</b><h3 data-i18n="st1T">Select Document</h3><p data-i18n="st1D">Choose the record or 13-year package you need.</p></div>
+      <div><b>02</b><h3 data-i18n="st2T">Share Property Details</h3><p data-i18n="st2D">Select District, Tehsil, Village, Owner &amp; Khewat/Khasra.</p></div>
+      <div><b>03</b><h3 data-i18n="st3T">Authorize &amp; Submit</h3><p data-i18n="st3D">Confirm authorization so our team can represent your request.</p></div>
+      <div><b>04</b><h3 data-i18n="st4T">Confirm Fee &amp; Process</h3><p data-i18n="st4D">We verify availability, confirm exact charges, and file at the tehsil.</p></div>
+      <div><b>05</b><h3 data-i18n="st5T">Track &amp; Download</h3><p data-i18n="st5D">Check live status and download finished copies in My Requests.</p></div>
     </div>
-    <div class="notice">
+    <div class="notice" data-i18n-html="howNotice">
       ⚠ <b>Important Disclosure:</b> ApnaTehsil is an independent private document-facilitation service, not a government department or official government portal. Processing timelines depend on record availability and the concerned authority's official workflow.
     </div>
   </section>
@@ -434,9 +437,9 @@
   <!-- Bank Loan & B2B Section -->
   <section class="loan">
     <div>
-      <div class="eyebrow">FOR BANKERS, DSAs &amp; ADVOCATES</div>
-      <h2>Documents for Loan Processing or Title Search (TSR)?</h2>
-      <p>If your bank branch, DSA team, or empanelled advocate requires 13-year revenue chains, certified deeds, or mutation histories across Haryana, submit the file online and track every case under My Requests.</p>
+      <div class="eyebrow" data-i18n="b2bEyebrow">FOR BANKERS, DSAs &amp; ADVOCATES</div>
+      <h2 data-i18n="b2bTitle">Documents for Loan Processing or Title Search (TSR)?</h2>
+      <p data-i18n="b2bDesc">If your bank branch, DSA team, or empanelled advocate requires 13-year revenue chains, certified deeds, or mutation histories across Haryana, submit the file online and track every case under My Requests.</p>
     </div>
     <div class="checks">
       <span>✓ Certified Sale Deeds</span>
@@ -451,13 +454,13 @@
   <!-- 13-Year Checklist Tool -->
   <section id="chain-checker" class="chain-tool">
     <div class="tool-intro">
-      <div class="eyebrow center">INTERACTIVE PREPARATION TOOL</div>
-      <h2>Check Your 13-Year Property Document Chain</h2>
-      <p class="intro">Tick the documents you already have. We will show what is missing for a standard bank loan or legal due-diligence file.</p>
+      <div class="eyebrow center" data-i18n="chkEyebrow">INTERACTIVE PREPARATION TOOL</div>
+      <h2 data-i18n="chkTitle">Check Your 13-Year Property Document Chain</h2>
+      <p class="intro" data-i18n="chkIntro">Tick the documents you already have. We will show what is missing for a standard bank loan or legal due-diligence file.</p>
     </div>
     <div class="tool-card">
       <div class="tool-controls">
-        <label for="bankLoanPurpose">Bank Loan Purpose
+        <label for="bankLoanPurpose"><span data-i18n="chkBankLbl">Bank Loan Purpose</span>
           <select id="bankLoanPurpose">
             <option value="">Select bank loan purpose</option>
             <option>Loan Against Property (LAP)</option>
@@ -466,7 +469,7 @@
             <option>Other Bank Loan</option>
           </select>
         </label>
-        <label for="personalPurpose">Personal / Legal Purpose
+        <label for="personalPurpose"><span data-i18n="chkPersLbl">Personal / Legal Purpose</span>
           <select id="personalPurpose">
             <option value="">Select personal purpose</option>
             <option>Property Purchase / Sale</option>
@@ -476,7 +479,7 @@
           </select>
         </label>
       </div>
-      <h3 class="subhead">13-Year Property Document Checklist</h3>
+      <h3 class="subhead" data-i18n="chkSub">13-Year Property Document Checklist</h3>
       <div id="chainChecklist" class="checklist-grid">
         <label class="check-item"><input type="checkbox" id="chain-doc-0" value="Jamabandi (13 Years)"><span>JAMABANDI (13 YEARS)</span></label>
         <label class="check-item"><input type="checkbox" id="chain-doc-1" value="Khasra Girdawari"><span>KHASRA GIRDAWARI</span></label>
@@ -489,26 +492,26 @@
       </div>
       <div class="progress-wrap"><div id="chainProgress" class="progress-fill"></div></div>
       <p id="chainProgressText" class="tool-result">0 of 8 documents marked as available.</p>
-      <div class="tool-note">
+      <div class="tool-note" data-i18n-html="chkNote">
         <b>Note:</b> This is a general preparation checklist, not a legal title opinion. Final requirements depend on your bank's empanelled advocate and property category.
       </div>
       <div class="tool-actions">
-        <button type="button" class="btn primary" id="chainFillFormBtn">Pre-Fill Missing Docs in Request Form ↓</button>
-        <button type="button" class="btn secondary" id="chainWhatsAppBtn">Ask on WhatsApp →</button>
-        <button type="button" class="btn secondary" id="chainResetBtn">Reset</button>
+        <button type="button" class="btn primary" id="chainFillFormBtn" data-i18n="chkFillBtn">Pre-Fill Missing Docs in Request Form ↓</button>
+        <button type="button" class="btn secondary" id="chainWhatsAppBtn" data-i18n="chkWaBtn">Ask on WhatsApp →</button>
+        <button type="button" class="btn secondary" id="chainResetBtn" data-i18n="chkResetBtn">Reset</button>
       </div>
     </div>
   </section>
 
   <!-- Request Form Section -->
   <section id="request" class="section">
-    <div class="eyebrow center">START A REQUEST</div>
-    <h2>Tell Us What You Need</h2>
-    <p class="intro">Submit your requirement below. Our team will verify record availability, confirm total charges, and begin processing.</p>
+    <div class="eyebrow center" data-i18n="reqEyebrow">START A REQUEST</div>
+    <h2 data-i18n="reqTitle">Tell Us What You Need</h2>
+    <p class="intro" data-i18n="reqIntro">Submit your requirement below. Our team will verify record availability, confirm total charges, and begin processing.</p>
 
     <form id="requestForm" class="formbox" novalidate>
       <div class="formgrid">
-        <label>Service Required *
+        <label><span data-i18n="lblService">Service Required *</span>
           <select id="serviceSelect" name="service" required>
             <option value="">Select Document Service</option>
             <option value="jamabandi">Jamabandi / Fard</option>
@@ -520,52 +523,52 @@
           </select>
         </label>
 
-        <label>Processing Option *
+        <label><span data-i18n="lblProcessing">Processing Option *</span>
           <select id="processingSelect" name="processing" required>
             <option value="regular">Regular Assistance</option>
             <option value="fast_track">Fast Track — Premium</option>
           </select>
         </label>
 
-        <label>District *
+        <label><span data-i18n="lblDistrict">District *</span>
           <select id="districtSelect" name="district" required>
             <option value="">Select District</option>
           </select>
         </label>
 
-        <label>Tehsil *
+        <label><span data-i18n="lblTehsil">Tehsil *</span>
           <select id="tehsilSelect" name="tehsil" required>
             <option value="">Select District First</option>
           </select>
         </label>
 
-        <label>Sub-Tehsil
+        <label><span data-i18n="lblSubTehsil">Sub-Tehsil</span>
           <select id="subTehsilSelect" name="subTehsil">
             <option value="">Select Sub-Tehsil (if applicable)</option>
           </select>
         </label>
 
-        <label>Village / Property Location *
+        <label><span data-i18n="lblVillage">Village / Property Location *</span>
           <input type="text" name="village" required placeholder="Village / town / sector">
         </label>
 
-        <label>Owner Name (as per Revenue Record) *
+        <label><span data-i18n="lblOwner">Owner Name (as per Revenue Record) *</span>
           <input type="text" name="owner" required placeholder="Name on Jamabandi / Deed">
         </label>
 
-        <label>Khewat / Khatoni / Khasra / Deed No.
+        <label><span data-i18n="lblRecord">Khewat / Khatoni / Khasra / Deed No.</span>
           <input type="text" name="record" placeholder="If available">
         </label>
 
-        <label>Customer Name *
+        <label><span data-i18n="lblCustomer">Customer Name *</span>
           <input type="text" name="customer" required placeholder="Your full name">
         </label>
 
-        <label>Mobile Number (WhatsApp) *
+        <label><span data-i18n="lblMobile">Mobile Number (WhatsApp) *</span>
           <input type="tel" name="mobile" required placeholder="+91 98XXXXXXXX">
         </label>
 
-        <label>Purpose *
+        <label><span data-i18n="lblPurpose">Purpose *</span>
           <select id="purpose" name="purpose" required>
             <option value="Bank Loan">Bank Loan</option>
             <option value="Property Purchase / Sale">Property Purchase / Sale</option>
@@ -576,7 +579,7 @@
         </label>
 
         <div id="bank" class="bank">
-          <label>Bank Name
+          <label><span data-i18n="lblBank">Bank Name</span>
             <select name="bank">
               <option value="">Select Bank (if applicable)</option>
               <option>ICICI Bank</option>
@@ -589,23 +592,23 @@
               <option>Other</option>
             </select>
           </label>
-          <label>Bank Branch
+          <label><span data-i18n="lblBranch">Bank Branch</span>
             <input type="text" name="branch" placeholder="Branch name / city">
           </label>
         </div>
 
-        <label class="full">Upload Supporting Document (Old Fard / Registry / Bank Checklist — Optional, Max 8MB)
+        <label class="full"><span data-i18n="lblUpload">Upload Supporting Document (Old Fard / Registry / Bank Checklist — Optional, Max 8MB)</span>
           <input type="file" id="customerFileInput" name="customerFile" accept=".pdf,.jpg,.jpeg,.png,.zip">
         </label>
 
-        <label class="full">Additional Information
+        <label class="full"><span data-i18n="lblNotes">Additional Information</span>
           <textarea id="additionalInfoInput" name="additionalInfo" placeholder="Mention document year, previous registry details, or missing checklist documents"></textarea>
         </label>
       </div>
 
       <div id="liveFeeEstimate" class="fee-estimate-box" style="display:none;"></div>
 
-      <div class="paynote">
+      <div class="paynote" data-i18n-html="payNote">
         <b>Payment:</b> Final charges (government copying/challan fees at actuals + ApnaTehsil service fee) will be confirmed before processing begins.
       </div>
 
@@ -630,24 +633,24 @@
 
   <!-- FAQ Section -->
   <section id="faq" class="section light">
-    <div class="eyebrow center">FREQUENTLY ASKED QUESTIONS</div>
-    <h2>Common Questions About Tehsil Document Retrieval</h2>
+    <div class="eyebrow center" data-i18n="faqEyebrow">FREQUENTLY ASKED QUESTIONS</div>
+    <h2 data-i18n="faqTitle">Common Questions About Tehsil Document Retrieval</h2>
     <div class="faq-list">
       <details>
-        <summary>Is ApnaTehsil a government website?</summary>
-        <p>No. ApnaTehsil is an independent private assistance and facilitation platform. We help applicants prepare details, file copying applications, follow up at concerned Tehsil/Sub-Registrar offices, and deliver obtained copies.</p>
+        <summary data-i18n="faq1Q">Is ApnaTehsil a government website?</summary>
+        <p data-i18n="faq1A">No. ApnaTehsil is an independent private assistance and facilitation platform. We help applicants prepare details, file copying applications, follow up at concerned Tehsil/Sub-Registrar offices, and deliver obtained copies.</p>
       </details>
       <details>
-        <summary>How can I check the status of my submitted request and download finished documents?</summary>
-        <p>Click <b>My Requests</b> in the top menu (or sign in at <code>account.html</code>) to view all your submitted requests, Request IDs (e.g., AT-2026-0001), live tehsil status updates, confirmed charges, and downloadable finished documents.</p>
+        <summary data-i18n="faq2Q">How can I check the status of my submitted request and download finished documents?</summary>
+        <p data-i18n-html="faq2A">Click <b>My Requests</b> in the top menu (or sign in at <code>account.html</code>) to view all your submitted requests, Request IDs (e.g., AT-2026-0001), live tehsil status updates, confirmed charges, and downloadable finished documents.</p>
       </details>
       <details>
-        <summary>What if I don't know my Khewat, Khatoni, or Khasra number?</summary>
-        <p>You can still submit a request using the District, Tehsil, Village name, and Owner's full name (with father's/husband's name in Additional Information), or upload a photo of an old registry/Fard in the form above.</p>
+        <summary data-i18n="faq3Q">What if I don't know my Khewat, Khatoni, or Khasra number?</summary>
+        <p data-i18n="faq3A">You can still submit a request using the District, Tehsil, Village name, and Owner's full name (with father's/husband's name in Additional Information), or upload a photo of an old registry/Fard in the form above.</p>
       </details>
       <details>
-        <summary>Are certified copies obtained through ApnaTehsil valid for bank loans?</summary>
-        <p>Yes. All certified deeds, Jamabandi, and mutation copies are obtained directly from the concerned Sub-Registrar or revenue copying branch with official stamps/signatures required by banks and empanelled advocates.</p>
+        <summary data-i18n="faq4Q">Are certified copies obtained through ApnaTehsil valid for bank loans?</summary>
+        <p data-i18n="faq4A">Yes. All certified deeds, Jamabandi, and mutation copies are obtained directly from the concerned Sub-Registrar or revenue copying branch with official stamps/signatures required by banks and empanelled advocates.</p>
       </details>
     </div>
   </section>
@@ -655,13 +658,13 @@
   <!-- Contact Banner -->
   <section id="contact" class="cta">
     <div>
-      <div class="eyebrow">NEED HELP?</div>
-      <h2>Talk to ApnaTehsil</h2>
-      <p>Have a question about a specific tehsil record, bank TSR requirement, or urgent file?</p>
+      <div class="eyebrow" data-i18n="ctaEyebrow">NEED HELP?</div>
+      <h2 data-i18n="ctaTitle">Talk to ApnaTehsil</h2>
+      <p data-i18n="ctaDesc">Have a question about a specific tehsil record, bank TSR requirement, or urgent file?</p>
     </div>
     <div class="actions" style="margin:0;">
       <a class="btn white" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp</a>
-      <a class="btn outline" href="tel:+919540234567">☎ Call Now</a>
+      <a class="btn outline" href="tel:+919540234567" data-i18n="ctaCall">☎ Call Now</a>
     </div>
   </section>
 </main>
@@ -673,10 +676,10 @@
         <img src="logo.svg" width="44" height="44" alt="ApnaTehsil">
         <span><b>ApnaTehsil</b><small style="color:#bde3cb;">Aapka Tehsil Saathi</small></span>
       </a>
-      <p>Private property &amp; land-document facilitation across Haryana.</p>
+      <p data-i18n="footTag">Private property &amp; land-document facilitation across Haryana.</p>
     </div>
     <div>
-      <h4>Services</h4>
+      <h4 data-i18n="footSrv">Services</h4>
       <a href="#services">Certified Deed Copy</a>
       <a href="#services">Jamabandi / Fard</a>
       <a href="#services">Mutation / Intkal</a>
@@ -684,7 +687,7 @@
       <a href="#services">Rent Agreement</a>
     </div>
     <div>
-      <h4>Quick Links</h4>
+      <h4 data-i18n="footLinks">Quick Links</h4>
       <a href="account.html#myRequestsList">My Requests (Track &amp; Download)</a>
       <a href="account.html">Customer Login / Sign Up</a>
       <a href="#chain-checker">13-Year Checklist</a>
@@ -692,7 +695,7 @@
       <a href="admin.html">Staff Portal</a>
     </div>
     <div>
-      <h4>Contact</h4>
+      <h4 data-i18n="footContact">Contact</h4>
       <p>☎ +91 95402 34567</p>
       <p>✉ apnatehsil@gmail.com</p>
       <p>📍 Haryana, India</p>
@@ -703,8 +706,281 @@
 
 <a class="wa" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">◉</a>
 
-<!-- Haryana District -> Tehsil -> Sub-Tehsil Master Data & UI Logic -->
+<!-- Bilingual Dictionary, Haryana Locations & UI Logic -->
 <script>
+  const TRANSLATIONS = {
+    en: {
+      topbarLoc: "📍 Property Document Assistance Across Haryana",
+      navHome: "Home",
+      navDocs: "Documents",
+      navFast: "Fast Track",
+      navChecklist: "13-Year Checklist",
+      navMyRequests: "My Requests",
+      navAccount: "Account",
+      navStart: "Start Request",
+      heroEyebrow: "HARYANA PROPERTY DOCUMENT ASSISTANCE",
+      heroTitle: "Need Property Documents <em>for Your Loan?</em>",
+      heroSub: "जमीन और प्रॉपर्टी के दस्तावेज़ चाहिए? हम आपकी मदद करेंगे।",
+      heroDesc: "Get structured private assistance in obtaining certified deeds, Jamabandi, Mutation (Intkal), Fard, Khasra/Khatauni, and 13-year title-chain records from concerned revenue authorities across Haryana.",
+      heroCtaPrimary: "Start Document Request →",
+      heroCtaTrack: "📋 Track My Requests",
+      heroCtaWa: "◉ WhatsApp",
+      trust1: "✓ Transparent Fee Split",
+      trust2: "✓ Regular & Fast Track",
+      trust3: "✓ Live Online Tracking",
+      probTitle: "Don't have all the documents required by your bank or advocate?",
+      probDesc: "Tell us your village, owner name, or Khewat/Khasra number and we will coordinate retrieval from the concerned tehsil.",
+      probLink: "Check 13-Year Chain →",
+      srvEyebrow: "OUR DOCUMENT SERVICES",
+      srvTitle: "Property & Revenue Documents We Assist With",
+      srvIntro: "Choose an individual record or request a complete bank-loan property package. Turnaround time depends on record year and tehsil availability.",
+      srv1Title: "Certified Deed Copy",
+      srv1Desc: "Assistance with obtaining certified copies of registered Sale Deeds, Gift Deeds, GPA, or Relinquishment Deeds from Sub-Registrar records.",
+      srv2Title: "Jamabandi / Fard",
+      srv2Desc: "Assistance in obtaining current and historical Jamabandi / Nakal Fard ownership records for bank loans, sale, or personal verification.",
+      srv3Title: "Mutation / Intkal",
+      srv3Desc: "Assistance with retrieving certified Mutation (Intkal) copies and tracking mutation entry status in revenue records.",
+      srv4Title: "Khasra Girdawari",
+      srv4Desc: "Assistance with obtaining current or historical crop/possession inspection records (Khasra Girdawari) from revenue offices.",
+      srv5Title: "13-Year Title Chain Package",
+      srv5Desc: "Complete backward chain retrieval (13-year Jamabandi, Mutations, previous Certified Deeds & NEC support) for LAP & Home Loans.",
+      srv6Title: "Rent Agreement & Other Services",
+      srv6Desc: "Drafting assistance for residential/commercial rent agreements, affidavits, and other permissible tehsil documentation.",
+      srvReq: "Request Document →",
+      feeDisclaimer: "<b>Fee Transparency:</b> Government copying fees, e-Stamp duty, e-GRAS challans, and official search fees are billed strictly at actuals, separate from ApnaTehsil's private facilitation charge.",
+      ftEyebrow: "PREMIUM FAST TRACK",
+      ftTitle: "Need Your Documents Urgently?",
+      ftDesc: "Choose Fast Track when your bank sanction, disbursement, or registry date has a tight deadline.",
+      ftP1Title: "Priority Queue Handling",
+      ftP1Desc: "Assigned immediately to our field executive for next-working-day tehsil submission.",
+      ftP2Title: "Proactive Status Updates",
+      ftP2Desc: "Real-time dashboard updates and WhatsApp notifications at every stage.",
+      ftP3Title: "Dedicated Follow-Up",
+      ftP3Desc: "Targeted faster turnaround where official tehsil copying procedures permit.",
+      ftBadge: "URGENT PROCESSING",
+      ftSub: "priority service premium",
+      ftNote: "Added to the regular document facilitation charge.",
+      ftLi1: "Same-day verification & priority filing",
+      ftLi2: "Dedicated executive follow-up",
+      ftLi3: "Ideal for urgent bank loan disbursements",
+      ftCta: "Choose Fast Track →",
+      howEyebrow: "HOW IT WORKS",
+      howTitle: "Simple Process. Clear Payment. Live Updates.",
+      st1T: "Select Document",
+      st1D: "Choose the record or 13-year package you need.",
+      st2T: "Share Property Details",
+      st2D: "Select District, Tehsil, Village, Owner & Khewat/Khasra.",
+      st3T: "Authorize & Submit",
+      st3D: "Confirm authorization so our team can represent your request.",
+      st4T: "Confirm Fee & Process",
+      st4D: "We verify availability, confirm exact charges, and file at the tehsil.",
+      st5T: "Track & Download",
+      st5D: "Check live status and download finished copies in My Requests.",
+      howNotice: "⚠ <b>Important Disclosure:</b> ApnaTehsil is an independent private document-facilitation service, not a government department or official government portal. Processing timelines depend on record availability and the concerned authority's official workflow.",
+      b2bEyebrow: "FOR BANKERS, DSAs & ADVOCATES",
+      b2bTitle: "Documents for Loan Processing or Title Search (TSR)?",
+      b2bDesc: "If your bank branch, DSA team, or empanelled advocate requires 13-year revenue chains, certified deeds, or mutation histories across Haryana, submit the file online and track every case under My Requests.",
+      chkEyebrow: "INTERACTIVE PREPARATION TOOL",
+      chkTitle: "Check Your 13-Year Property Document Chain",
+      chkIntro: "Tick the documents you already have. We will show what is missing for a standard bank loan or legal due-diligence file.",
+      chkBankLbl: "Bank Loan Purpose",
+      chkPersLbl: "Personal / Legal Purpose",
+      chkSub: "13-Year Property Document Checklist",
+      chkNote: "<b>Note:</b> This is a general preparation checklist, not a legal title opinion. Final requirements depend on your bank's empanelled advocate and property category.",
+      chkFillBtn: "Pre-Fill Missing Docs in Request Form ↓",
+      chkWaBtn: "Ask on WhatsApp →",
+      chkResetBtn: "Reset",
+      reqEyebrow: "START A REQUEST",
+      reqTitle: "Tell Us What You Need",
+      reqIntro: "Submit your requirement below. Our team will verify record availability, confirm total charges, and begin processing.",
+      lblService: "Service Required *",
+      lblProcessing: "Processing Option *",
+      lblDistrict: "District *",
+      lblTehsil: "Tehsil *",
+      lblSubTehsil: "Sub-Tehsil",
+      lblVillage: "Village / Property Location *",
+      lblOwner: "Owner Name (as per Revenue Record) *",
+      lblRecord: "Khewat / Khatoni / Khasra / Deed No.",
+      lblCustomer: "Customer Name *",
+      lblMobile: "Mobile Number (WhatsApp) *",
+      lblPurpose: "Purpose *",
+      lblBank: "Bank Name",
+      lblBranch: "Bank Branch",
+      lblUpload: "Upload Supporting Document (Old Fard / Registry / Bank Checklist — Optional, Max 8MB)",
+      lblNotes: "Additional Information",
+      payNote: "<b>Payment:</b> Final charges (government copying/challan fees at actuals + ApnaTehsil service fee) will be confirmed before processing begins.",
+      faqEyebrow: "FREQUENTLY ASKED QUESTIONS",
+      faqTitle: "Common Questions About Tehsil Document Retrieval",
+      faq1Q: "Is ApnaTehsil a government website?",
+      faq1A: "No. ApnaTehsil is an independent private assistance and facilitation platform. We help applicants prepare details, file copying applications, follow up at concerned Tehsil/Sub-Registrar offices, and deliver obtained copies.",
+      faq2Q: "How can I check the status of my submitted request and download finished documents?",
+      faq2A: "Click <b>My Requests</b> in the top menu (or sign in at <code>account.html</code>) to view all your submitted requests, Request IDs (e.g., AT-2026-0001), live tehsil status updates, confirmed charges, and downloadable finished documents.",
+      faq3Q: "What if I don't know my Khewat, Khatoni, or Khasra number?",
+      faq3A: "You can still submit a request using the District, Tehsil, Village name, and Owner's full name (with father's/husband's name in Additional Information), or upload a photo of an old registry/Fard in the form above.",
+      faq4Q: "Are certified copies obtained through ApnaTehsil valid for bank loans?",
+      faq4A: "Yes. All certified deeds, Jamabandi, and mutation copies are obtained directly from the concerned Sub-Registrar or revenue copying branch with official stamps/signatures required by banks and empanelled advocates.",
+      ctaEyebrow: "NEED HELP?",
+      ctaTitle: "Talk to ApnaTehsil",
+      ctaDesc: "Have a question about a specific tehsil record, bank TSR requirement, or urgent file?",
+      ctaCall: "☎ Call Now",
+      footTag: "Private property & land-document facilitation across Haryana.",
+      footSrv: "Services",
+      footLinks: "Quick Links",
+      footContact: "Contact"
+    },
+    hi: {
+      topbarLoc: "📍 पूरे हरियाणा में प्रॉपर्टी दस्तावेज़ सहायता सेवा",
+      navHome: "होम",
+      navDocs: "दस्तावेज़ सेवाएं",
+      navFast: "फास्ट ट्रैक",
+      navChecklist: "13-साल चेकलिस्ट",
+      navMyRequests: "मेरे अनुरोध (My Requests)",
+      navAccount: "अकाउंट",
+      navStart: "अनुरोध शुरू करें",
+      heroEyebrow: "हरियाणा प्रॉपर्टी दस्तावेज़ सहायता",
+      heroTitle: "लोन या प्रॉपर्टी के लिए <em>दस्तावेज़ चाहिए?</em>",
+      heroSub: "प्रमाणित रजिस्ट्री, जमाबंदी, इंतकाल, फर्द और 13-साल की टाइटल चेन प्राप्त करने में हम आपकी मदद करेंगे।",
+      heroDesc: "हरियाणा की संबंधित तहसील और राजस्व कार्यालयों से प्रमाणित डीड, जमाबंदी, इंतकाल (Mutation), फर्द, खसरा/खतौनी और 13-वर्षीय रिकॉर्ड प्राप्त करने के लिए सरल निजी सहायता।",
+      heroCtaPrimary: "दस्तावेज़ अनुरोध करें →",
+      heroCtaTrack: "📋 मेरे अनुरोध ट्रैक करें",
+      heroCtaWa: "◉ व्हाट्सएप करें",
+      trust1: "✓ पारदर्शी सरकारी व सेवा शुल्क",
+      trust2: "✓ रेगुलर और फास्ट ट्रैक विकल्प",
+      trust3: "✓ लाइव ऑनलाइन स्टेटस ट्रैकिंग",
+      probTitle: "क्या आपके पास बैंक लोन या वकील द्वारा मांगे गए सभी दस्तावेज़ नहीं हैं?",
+      probDesc: "हमें अपना गांव, मालिक का नाम या खेवट/खसरा नंबर बताएं, हम संबंधित तहसील से रिकॉर्ड निकलवाने में सहायता करेंगे।",
+      probLink: "13-साल की चेन जांचें →",
+      srvEyebrow: "हमारी दस्तावेज़ सेवाएं",
+      srvTitle: "प्रॉपर्टी और राजस्व दस्तावेज़ जिनमें हम सहायता करते हैं",
+      srvIntro: "अपनी आवश्यकता अनुसार एक दस्तावेज़ या पूरा बैंक-लोन पैकेज चुनें। समय सीमा रिकॉर्ड के वर्ष और तहसील प्रक्रिया पर निर्भर करती है।",
+      srv1Title: "प्रमाणित रजिस्ट्री कॉपी (Certified Deed)",
+      srv1Desc: "सब-रजिस्ट्रार कार्यालय से पंजीकृत सेल डीड, गिफ्ट डीड, GPA या हक त्याग पत्र की प्रमाणित प्रति प्राप्त करने में सहायता।",
+      srv2Title: "जमाबंदी / फर्द (Jamabandi / Fard)",
+      srv2Desc: "बैंक लोन, खरीद-बिक्री या व्यक्तिगत जांच के लिए वर्तमान और पुरानी जमाबंदी / नकल फर्द प्राप्त करने में सहायता।",
+      srv3Title: "इंतकाल (Mutation / Intkal)",
+      srv3Desc: "राजस्व रिकॉर्ड से प्रमाणित इंतकाल (Mutation) की प्रति निकलवाने और स्थिति जांचने में सहायता।",
+      srv4Title: "खसरा गिरदावरी (Khasra Girdawari)",
+      srv4Desc: "राजस्व कार्यालय से वर्तमान या पिछली फसल और कब्ज़ा निरीक्षण रिकॉर्ड (गिरदावरी) प्राप्त करने में सहायता।",
+      srv5Title: "13-साल टाइटल चेन पैकेज",
+      srv5Desc: "LAP और होम लोन के लिए 13 साल की जमाबंदी, इंतकाल, पिछली रजिस्ट्री और NEC की संपूर्ण श्रृंखला प्राप्त करने में सहायता।",
+      srv6Title: "रेंट एग्रीमेंट और अन्य सेवाएं",
+      srv6Desc: "आवासीय/व्यावसायिक किरायानामा (Rent Agreement), शपथ पत्र और अन्य तहसील दस्तावेज़ तैयार करने में सहायता।",
+      srvReq: "अनुरोध करें →",
+      feeDisclaimer: "<b>शुल्क पारदर्शिता:</b> सरकारी नकल शुल्क, ई-स्टाम्प ड्यूटी और ई-ग्रास चालान वास्तविक दर पर अलग से देय होंगे, जो ApnaTehsil के निजी सुविधा शुल्क से अलग हैं।",
+      ftEyebrow: "प्रीमियम फास्ट ट्रैक",
+      ftTitle: "क्या आपको दस्तावेज़ तुरंत चाहिए?",
+      ftDesc: "जब आपके बैंक लोन अप्रूवल, डिस्बर्समेंट या रजिस्ट्री की तारीख नजदीक हो, तो फास्ट ट्रैक चुनें।",
+      ftP1Title: "प्राथमिकता के आधार पर कार्य",
+      ftP1Desc: "अगले कार्यदिवस में तहसील में आवेदन जमा करने के लिए तुरंत प्रतिनिधि को कार्य सौंपा जाता है।",
+      ftP2Title: "त्वरित अपडेट",
+      ftP2Desc: "हर चरण पर डैशबोर्ड और व्हाट्सएप के माध्यम से लाइव जानकारी।",
+      ftP3Title: "समर्पित फॉलो-अप",
+      ftP3Desc: "तहसील नियमों के अनुसार कम से कम समय में दस्तावेज़ उपलब्ध कराने का प्रयास।",
+      ftBadge: "अति आवश्यक सेवा",
+      ftSub: "प्राथमिकता सेवा शुल्क",
+      ftNote: "यह नियमित दस्तावेज़ सुविधा शुल्क के अतिरिक्त जोड़ा जाता है।",
+      ftLi1: "उसी दिन सत्यापन और प्राथमिकता आवेदन",
+      ftLi2: "समर्पित फील्ड प्रतिनिधि फॉलो-अप",
+      ftLi3: "अर्जेंट बैंक लोन फाइलों के लिए उपयुक्त",
+      ftCta: "फास्ट ट्रैक चुनें →",
+      howEyebrow: "कार्य प्रक्रिया",
+      howTitle: "सरल प्रक्रिया। स्पष्ट शुल्क। लाइव अपडेट।",
+      st1T: "दस्तावेज़ चुनें",
+      st1D: "अपनी जरूरत के अनुसार दस्तावेज़ या 13-साल का पैकेज चुनें।",
+      st2T: "प्रॉपर्टी विवरण भरें",
+      st2D: "जिला, तहसील, गांव, मालिक का नाम और खेवट/खसरा दर्ज करें।",
+      st3T: "अधिकृत करें व सबमिट करें",
+      st3D: "दस्तावेज़ प्राप्त करने हेतु सहमति देकर अनुरोध सबमिट करें।",
+      st4T: "शुल्क पुष्टि और प्रक्रिया",
+      st4D: "हम रिकॉर्ड की उपलब्धता जांचकर कुल शुल्क बताते हैं और तहसील में आवेदन करते हैं।",
+      st5T: "ट्रैक और डाउनलोड करें",
+      st5D: "My Requests में लाइव स्थिति देखें और तैयार दस्तावेज़ डाउनलोड करें।",
+      howNotice: "⚠ <b>महत्वपूर्ण सूचना:</b> ApnaTehsil एक स्वतंत्र निजी दस्तावेज़ सहायता सेवा है, यह कोई सरकारी विभाग या आधिकारिक सरकारी पोर्टल नहीं है। दस्तावेज़ मिलने का समय रिकॉर्ड की उपलब्धता और संबंधित कार्यालय की प्रक्रिया पर निर्भर करता है।",
+      b2bEyebrow: "बैंकर्स, DSA और वकीलों के लिए",
+      b2bTitle: "लोन प्रोसेसिंग या टाइटल सर्च (TSR) के लिए दस्तावेज़ चाहिए?",
+      b2bDesc: "यदि आपकी बैंक शाखा, DSA टीम या पैनल वकील को हरियाणा में 13-साल की राजस्व चेन, प्रमाणित डीड या इंतकाल चाहिए, तो ऑनलाइन फाइल सबमिट करें और My Requests में ट्रैक करें।",
+      chkEyebrow: "तैयारी टूल",
+      chkTitle: "अपनी 13-साल की प्रॉपर्टी दस्तावेज़ चेन जांचें",
+      chkIntro: "जो दस्तावेज़ आपके पास पहले से उपलब्ध हैं उन पर टिक करें। हम बताएंगे कि बैंक लोन या कानूनी जांच के लिए कौन से दस्तावेज़ बाकी हैं।",
+      chkBankLbl: "बैंक लोन का उद्देश्य",
+      chkPersLbl: "व्यक्तिगत / कानूनी उद्देश्य",
+      chkSub: "13-साल प्रॉपर्टी दस्तावेज़ चेकलिस्ट",
+      chkNote: "<b>नोट:</b> यह एक सामान्य तैयारी सूची है। अंतिम दस्तावेज़ आवश्यकता आपके बैंक के पैनल वकील और प्रॉपर्टी के प्रकार पर निर्भर करती है।",
+      chkFillBtn: "बाकी दस्तावेज़ नीचे फॉर्म में भरें ↓",
+      chkWaBtn: "व्हाट्सएप पर पूछें →",
+      chkResetBtn: "रीसेट करें",
+      reqEyebrow: "अनुरोध शुरू करें",
+      reqTitle: "हमें बताएं आपको क्या चाहिए",
+      reqIntro: "नीचे अपना विवरण भरें। हमारी टीम रिकॉर्ड की उपलब्धता जांचकर कुल शुल्क की पुष्टि करेगी।",
+      lblService: "आवश्यक सेवा *",
+      lblProcessing: "प्रोसेसिंग विकल्प *",
+      lblDistrict: "जिला (District) *",
+      lblTehsil: "तहसील (Tehsil) *",
+      lblSubTehsil: "उप-तहसील (Sub-Tehsil)",
+      lblVillage: "गांव / प्रॉपर्टी का स्थान *",
+      lblOwner: "मालिक का नाम (राजस्व रिकॉर्ड अनुसार) *",
+      lblRecord: "खेवट / खतौनी / खसरा / वसीका नंबर",
+      lblCustomer: "आवेदक का नाम *",
+      lblMobile: "मोबाइल नंबर (व्हाट्सएप) *",
+      lblPurpose: "उद्देश्य *",
+      lblBank: "बैंक का नाम",
+      lblBranch: "बैंक शाखा",
+      lblUpload: "सहायक दस्तावेज़ अपलोड करें (पुरानी फर्द / रजिस्ट्री / बैंक लिस्ट — वैकल्पिक, अधिकतम 8MB)",
+      lblNotes: "अतिरिक्त जानकारी",
+      payNote: "<b>भुगतान:</b> अंतिम शुल्क (सरकारी नकल शुल्क वास्तविक दर पर + ApnaTehsil सेवा शुल्क) की पुष्टि कार्य शुरू करने से पहले की जाएगी।",
+      faqEyebrow: "अक्सर पूछे जाने वाले प्रश्न",
+      faqTitle: "तहसील दस्तावेज़ प्राप्त करने से जुड़े सामान्य प्रश्न",
+      faq1Q: "क्या ApnaTehsil एक सरकारी वेबसाइट है?",
+      faq1A: "नहीं। ApnaTehsil एक स्वतंत्र निजी दस्तावेज़ सहायता प्लेटफॉर्म है। हम आवेदकों को विवरण तैयार करने, आवेदन करने और संबंधित तहसील/सब-रजिस्ट्रार कार्यालय से प्रमाणित प्रतियां प्राप्त करने में सहायता करते हैं।",
+      faq2Q: "मैं अपने अनुरोध की स्थिति कैसे देखूं और तैयार दस्तावेज़ कैसे डाउनलोड करूं?",
+      faq2A: "ऊपर दिए गए मेनू में <b>My Requests</b> पर क्लिक करें (या <code>account.html</code> पर साइन इन करें) और अपना Request ID (जैसे AT-2026-0001), लाइव स्टेटस, शुल्क विवरण और तैयार दस्तावेज़ डाउनलोड करें।",
+      faq3Q: "यदि मुझे अपना खेवट, खतौनी या खसरा नंबर नहीं पता तो क्या करें?",
+      faq3A: "आप जिला, तहसील, गांव का नाम और मालिक का पूरा नाम (पिता/पति के नाम सहित) भरकर अनुरोध सबमिट कर सकते हैं, या ऊपर फॉर्म में पुरानी रजिस्ट्री/फर्द की फोटो अपलोड कर सकते हैं।",
+      faq4Q: "क्या ApnaTehsil के माध्यम से प्राप्त प्रमाणित प्रतियां बैंक लोन के लिए मान्य हैं?",
+      faq4A: "हां। सभी प्रमाणित रजिस्ट्री, जमाबंदी और इंतकाल की प्रतियां सीधे संबंधित सब-रजिस्ट्रार या राजस्व नकल शाखा से आधिकारिक मुहर और हस्ताक्षर के साथ प्राप्त की जाती हैं।",
+      ctaEyebrow: "सहायता चाहिए?",
+      ctaTitle: "ApnaTehsil से बात करें",
+      ctaDesc: "किसी तहसील रिकॉर्ड, बैंक TSR या अर्जेंट फाइल के बारे में प्रश्न है?",
+      ctaCall: "☎ अभी कॉल करें",
+      footTag: "हरियाणा भर में निजी प्रॉपर्टी और भूमि-दस्तावेज़ सहायता सेवा।",
+      footSrv: "सेवाएं",
+      footLinks: "त्वरित लिंक",
+      footContact: "संपर्क करें"
+    }
+  };
+
+  let currentLang = localStorage.getItem("apnatehsil_lang") || "en";
+
+  function applyLanguage(lang) {
+    currentLang = lang === "hi" ? "hi" : "en";
+    localStorage.setItem("apnatehsil_lang", currentLang);
+    document.documentElement.lang = currentLang;
+
+    const dict = TRANSLATIONS[currentLang];
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.dataset.i18n;
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const key = el.dataset.i18nHtml;
+      if (dict[key]) el.innerHTML = dict[key];
+    });
+
+    const toggleBtn = document.getElementById("langToggleBtn");
+    if (toggleBtn) {
+      toggleBtn.textContent = currentLang === "en" ? "हिंदी" : "English";
+    }
+  }
+
+  const langBtn = document.getElementById("langToggleBtn");
+  if (langBtn) {
+    langBtn.addEventListener("click", () => {
+      applyLanguage(currentLang === "en" ? "hi" : "en");
+    });
+  }
+  applyLanguage(currentLang);
+
+  // Haryana District -> Tehsil -> Sub-Tehsil Master Data
   const HARYANA_LOCATIONS = {
     "Ambala": { tehsils: ["Ambala", "Ambala Cantt", "Barara", "Naraingarh"], subTehsils: ["Mullana", "Saha", "Shahzadpur"] },
     "Bhiwani": { tehsils: ["Bhiwani", "Bawani Khera", "Loharu", "Siwani", "Tosham"], subTehsils: ["Behal"] },
