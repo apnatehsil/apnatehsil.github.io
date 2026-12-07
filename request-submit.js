@@ -13,17 +13,15 @@ if (form && button && statusBox) {
     statusBox.setAttribute("role", kind === "error" ? "alert" : "status");
   };
 
-  // Initialize Firebase safely
   const app = getApps().length ? getApp() : initializeApp(window.APNA_FIREBASE_CONFIG);
   const auth = getAuth(app);
 
-  // Dynamically update button state based on Auth
   onAuthStateChanged(auth, (user) => {
     if (!user) {
       button.textContent = "Sign In to Submit Request";
       button.dataset.requiresAuth = "true";
     } else {
-      button.textContent = "Submit Request";
+      button.textContent = "Submit Request →";
       button.dataset.requiresAuth = "false";
     }
   });
@@ -31,19 +29,25 @@ if (form && button && statusBox) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    // Check if user is signed in before processing
     const currentUser = auth.currentUser;
     if (!currentUser || button.dataset.requiresAuth === "true") {
       setStatus("Please sign in to your ApnaTehsil account before submitting a request.", "error");
       setTimeout(() => {
-        window.location.href = "account.html"; // Optional: redirect to login
-      }, 2000);
+        window.location.href = "account.html";
+      }, 1500);
+      return;
+    }
+
+    const consentCheckbox = document.getElementById("authorizationConsent");
+    if (consentCheckbox && !consentCheckbox.checked) {
+      setStatus("Please tick the authorization checkbox confirming ApnaTehsil can collect documents on your behalf.", "error");
+      consentCheckbox.focus();
       return;
     }
 
     if (!form.reportValidity()) return;
 
-    const originalLabel = "Submit Request";
+    const originalLabel = "Submit Request →";
     button.disabled = true;
     button.textContent = "Submitting…";
     setStatus("Saving your request…");
@@ -53,8 +57,8 @@ if (form && button && statusBox) {
       const serviceSelect = document.getElementById("serviceSelect");
       const processingSelect = document.getElementById("processingSelect");
       const districtSelect = document.getElementById("districtSelect");
-      const tehsilSelect = document.getElementById("tehsilInput");
-      
+      const tehsilInput = document.getElementById("tehsilInput");
+
       const serviceNames = {
         jamabandi: "Jamabandi / Fard",
         mutation: "Mutation / Intkal",
@@ -76,7 +80,7 @@ if (form && button && statusBox) {
         processing: processingSelect?.value || "",
         processingName: processingNames[processingSelect?.value] || processingSelect?.value || "",
         district: districtSelect?.value || "",
-        tehsil: tehsilSelect?.value || "",
+        tehsil: tehsilInput?.value?.trim() || "",
         subTehsil: String(data.get("subTehsil") || "").trim(),
         village: String(data.get("village") || "").trim(),
         owner: String(data.get("owner") || "").trim(),
@@ -87,24 +91,40 @@ if (form && button && statusBox) {
         bank: String(data.get("bank") || "").trim(),
         branch: String(data.get("branch") || "").trim(),
         additionalInfo: String(data.get("additionalInfo") || "").trim(),
+        // Customer authorization audit trail
+        authorizationConsent: true,
+        consentVersion: "v1.0",
+        consentAt: serverTimestamp(),
+        // Operations & task assignment fields
         status: "Submitted",
-        createdAt: serverTimestamp()
+        assignedToUid: "",
+        assignedToName: "Unassigned",
+        assignedToPhone: "",
+        dueDate: "",
+        govtFee: 0,
+        serviceFee: 0,
+        paymentStatus: "Unpaid",
+        customerRemark: "",
+        internalNotes: "",
+        documentLink: "",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       };
 
       const db = getFirestore(app);
       const saved = await addDoc(collection(db, "requests"), requestData);
       const reference = "AT-" + saved.id.slice(-8).toUpperCase();
-      
-      setStatus(`Request submitted successfully! Your reference number is ${reference}. Our team will contact you soon.`, "success");
+
+      setStatus(`Request submitted successfully! Reference: ${reference}. Track status anytime in My Account.`, "success");
       form.reset();
-      
+
       if (districtSelect) {
         districtSelect.dispatchEvent(new Event("change", { bubbles: true }));
       }
     } catch (error) {
       console.error("ApnaTehsil request submission error:", error);
       if (error?.code === "permission-denied") {
-        setStatus("Firebase permission denied. Please check your Firestore security rules.", "error");
+        setStatus("Permission denied. Please verify your Firestore security rules.", "error");
       } else {
         setStatus(`Request was not saved: ${error?.message || "Unknown error"}. Please try again.`, "error");
       }
