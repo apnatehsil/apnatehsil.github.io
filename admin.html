@@ -336,7 +336,11 @@
           <textarea id="editAdditionalInfo" rows="2"></textarea>
         </div>
 
-        <div class="section-divider">3. Billing, Delivery Link &amp; Notes</div>
+        <div id="customerAttachmentBox" style="display:none;margin-bottom:12px;padding:10px 12px;background:#f2faf4;border:1px solid #cbe7d3;border-radius:8px;font-size:13px;">
+          📎 <b>Customer Uploaded File:</b> <a id="customerAttachmentLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#087443;font-weight:700;">View / Download</a>
+        </div>
+
+        <div class="section-divider">3. Billing, Finished Document Upload &amp; Notes</div>
         <div class="grid-3">
           <div class="field">
             <label>Govt / Challan Fee (₹)</label>
@@ -362,8 +366,10 @@
             <input type="text" id="editCustomerRemark" placeholder="e.g., Application filed at Tohana copying branch">
           </div>
           <div class="field">
-            <label>Scanned Document Link (Drive / Storage URL)</label>
-            <input type="url" id="editDocumentLink" placeholder="https://drive.google.com/...">
+            <label>Upload Finished Document to Drive (PDF / JPG / ZIP — Max 15MB)</label>
+            <input type="file" id="editFinishedFile" accept=".pdf,.jpg,.jpeg,.png,.zip">
+            <small id="currentFinishedFileLabel" style="display:block;margin-top:4px;color:#087443;font-weight:600;"></small>
+            <input type="hidden" id="editDocumentLink">
           </div>
         </div>
 
