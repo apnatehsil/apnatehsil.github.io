@@ -27,8 +27,8 @@
     .brand img { width: 48px; height: 48px; }
     .brand b { display: block; font-size: 25px; line-height: 1; }
     .brand small { display: block; color: #77857d; font-size: 10px; letter-spacing: .7px; margin-top: 4px; }
-    nav { display: flex; align-items: center; gap: 20px; }
-    nav a { font-size: 14px; text-decoration: none; color: #244236; font-weight: 500; }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { font-size: 14px; text-decoration: none; color: #244236; font-weight: 600; }
     nav a:hover { color: #087443; }
     .navbtn { background: #087443; color: #fff !important; padding: 11px 18px; border-radius: 8px; font-weight: 800; }
     .menu { display: none; border: 0; background: none; font-size: 26px; color: #087443; cursor: pointer; }
@@ -171,7 +171,8 @@
     .formgrid textarea { height: 96px; }
     .full, .bank { grid-column: 1 / -1; }
     .bank { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: #f2faf4; padding: 15px; border-radius: 10px; }
-    .paynote { margin-top: 18px; background: #fff8e7; border-left: 4px solid #e6a422; padding: 13px; font-size: 12px; color: #645a3b; }
+    .fee-estimate-box { margin-top: 16px; padding: 13px 15px; border-radius: 10px; background: #eff8f2; border: 1px solid #cce6d5; color: #075c35; font-size: 13px; }
+    .paynote { margin-top: 14px; background: #fff8e7; border-left: 4px solid #e6a422; padding: 13px; font-size: 12px; color: #645a3b; }
     .formbox .request-submit { display: block; width: 100%; min-height: 52px; margin: 14px 0 8px; font-size: 16px; font-weight: 800; }
     .request-save-status { display: none; margin: 12px 0; padding: 13px 15px; border-radius: 10px; font-size: 14px; line-height: 1.5; font-weight: 600; }
     .request-save-status.show { display: block; }
@@ -199,7 +200,7 @@
     .copy { border-top: 1px solid #2a4351; margin-top: 30px; padding-top: 15px; font-size: 11px; color: #8fa4ad; }
     .wa { position: fixed; right: 22px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%; background: #09a546; color: #fff; display: grid; place-items: center; text-decoration: none; font-size: 25px; z-index: 50; box-shadow: 0 8px 20px #064a2a40; }
 
-    @media (max-width: 960px) {
+    @media (max-width: 1040px) {
       .menu { display: block; }
       nav { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #fff; padding: 18px 6%; flex-direction: column; align-items: flex-start; gap: 14px; box-shadow: 0 12px 24px #0002; }
       nav.open { display: flex !important; }
@@ -236,10 +237,9 @@
     <a href="#home">Home</a>
     <a href="#services">Documents</a>
     <a href="#fast">Fast Track</a>
-    <a href="#how">How It Works</a>
     <a href="#chain-checker">13-Year Checklist</a>
-    <a href="#faq">FAQ</a>
-    <a href="account.html" id="navAccountLink">My Account</a>
+    <a href="account.html#myRequestsList" id="navMyRequestsLink">My Requests</a>
+    <a href="account.html" id="navAccountLink">Account</a>
     <a class="app-download-btn" href="https://github.com/apnatehsil/apnatehsil.github.io/releases/latest/download/ApnaTehsil.apk" title="Download ApnaTehsil Android App">⬇ <span>App</span></a>
     <a class="navbtn" href="#request">Start Request</a>
   </nav>
@@ -255,7 +255,8 @@
       <p>Get structured private assistance in obtaining certified deeds, Jamabandi, Mutation (Intkal), Fard, Khasra/Khatauni, and 13-year title-chain records from concerned revenue authorities across Haryana.</p>
       <div class="actions">
         <a class="btn primary" href="#request">Start Document Request →</a>
-        <a class="btn secondary" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp Us</a>
+        <a class="btn secondary" href="account.html#myRequestsList">📋 Track My Requests</a>
+        <a class="btn secondary" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer">◉ WhatsApp</a>
       </div>
       <div class="trust">
         <span>✓ Transparent Fee Split</span>
@@ -320,48 +321,66 @@
         <i>▤</i>
         <h3>Certified Deed Copy</h3>
         <p>Assistance with obtaining certified copies of registered Sale Deeds, Gift Deeds, GPA, or Relinquishment Deeds from Sub-Registrar records.</p>
-        <div class="service-price"><b>Starting ₹499 + Govt Fee</b><small>Est. 3–5 Working Days</small></div>
-        <a href="#request">Request Certified Deed →</a>
+        <div class="service-price">
+          <b id="price-deed_copy">Starting ₹499 + Govt Fee</b>
+          <small id="tat-deed_copy">Est. 3–5 Working Days</small>
+        </div>
+        <a href="#request" data-select-service="deed_copy">Request Certified Deed →</a>
       </article>
 
       <article>
         <i>▣</i>
         <h3>Jamabandi / Fard</h3>
         <p>Assistance in obtaining current and historical Jamabandi / Nakal Fard ownership records for bank loans, sale, or personal verification.</p>
-        <div class="service-price"><b>Starting ₹299 + Govt Fee</b><small>Est. 1–3 Working Days</small></div>
-        <a href="#request">Request Jamabandi / Fard →</a>
+        <div class="service-price">
+          <b id="price-jamabandi">Starting ₹299 + Govt Fee</b>
+          <small id="tat-jamabandi">Est. 1–3 Working Days</small>
+        </div>
+        <a href="#request" data-select-service="jamabandi">Request Jamabandi / Fard →</a>
       </article>
 
       <article>
         <i>↻</i>
         <h3>Mutation / Intkal</h3>
         <p>Assistance with retrieving certified Mutation (Intkal) copies and tracking mutation entry status in revenue records.</p>
-        <div class="service-price"><b>Starting ₹349 + Govt Fee</b><small>Est. 2–4 Working Days</small></div>
-        <a href="#request">Request Mutation Copy →</a>
+        <div class="service-price">
+          <b id="price-mutation">Starting ₹349 + Govt Fee</b>
+          <small id="tat-mutation">Est. 2–4 Working Days</small>
+        </div>
+        <a href="#request" data-select-service="mutation">Request Mutation Copy →</a>
       </article>
 
       <article>
         <i>⌖</i>
         <h3>Khasra Girdawari</h3>
         <p>Assistance with obtaining current or historical crop/possession inspection records (Khasra Girdawari) from revenue offices.</p>
-        <div class="service-price"><b>Starting ₹299 + Govt Fee</b><small>Est. 2–4 Working Days</small></div>
-        <a href="#request">Request Girdawari →</a>
+        <div class="service-price">
+          <b id="price-girdawari">Starting ₹299 + Govt Fee</b>
+          <small id="tat-girdawari">Est. 2–4 Working Days</small>
+        </div>
+        <a href="#request" data-select-service="girdawari">Request Girdawari →</a>
       </article>
 
       <article>
         <i>13</i>
         <h3>13-Year Title Chain Package</h3>
         <p>Complete backward chain retrieval (13-year Jamabandi, Mutations, previous Certified Deeds &amp; NEC support) for LAP &amp; Home Loans.</p>
-        <div class="service-price"><b>Starting ₹1,499 + Govt Fee</b><small>Est. 5–7 Working Days</small></div>
-        <a href="#request">Request 13-Year Chain →</a>
+        <div class="service-price">
+          <b id="price-property_search">Starting ₹1,499 + Govt Fee</b>
+          <small id="tat-property_search">Est. 5–7 Working Days</small>
+        </div>
+        <a href="#request" data-select-service="property_search">Request 13-Year Chain →</a>
       </article>
 
       <article>
         <i>⌂</i>
         <h3>Rent Agreement &amp; Other Services</h3>
         <p>Drafting assistance for residential/commercial rent agreements, affidavits, and other permissible tehsil documentation.</p>
-        <div class="service-price"><b>Starting ₹399 + Stamp Duty</b><small>Est. 1–2 Working Days</small></div>
-        <a href="#request">Request Assistance →</a>
+        <div class="service-price">
+          <b id="price-other_revenue">Starting ₹399 + Stamp Duty</b>
+          <small id="tat-other_revenue">Est. 1–2 Working Days</small>
+        </div>
+        <a href="#request" data-select-service="other_revenue">Request Assistance →</a>
       </article>
     </div>
     <div class="fee-disclaimer">
@@ -384,7 +403,7 @@
     <div class="pricecard">
       <label>URGENT PROCESSING</label>
       <h3>Fast Track</h3>
-      <strong>+ ₹499</strong>
+      <strong id="price-fast_track">+ ₹499</strong>
       <small>priority service premium</small>
       <p>Added to the regular document facilitation charge.</p>
       <ul>
@@ -402,10 +421,10 @@
     <h2>Simple Process. Clear Payment. Live Updates.</h2>
     <div class="steps">
       <div><b>01</b><h3>Select Document</h3><p>Choose the record or 13-year package you need.</p></div>
-      <div><b>02</b><h3>Share Property Details</h3><p>Provide District, Tehsil, Village, Owner &amp; Khewat/Khasra.</p></div>
+      <div><b>02</b><h3>Share Property Details</h3><p>Select District, Tehsil, Village, Owner &amp; Khewat/Khasra.</p></div>
       <div><b>03</b><h3>Authorize &amp; Submit</h3><p>Confirm authorization so our team can represent your request.</p></div>
       <div><b>04</b><h3>Confirm Fee &amp; Process</h3><p>We verify availability, confirm exact charges, and file at the tehsil.</p></div>
-      <div><b>05</b><h3>Receive Documents</h3><p>Download soft copies in My Account and receive certified originals.</p></div>
+      <div><b>05</b><h3>Track in My Requests</h3><p>Check live status and download soft copies anytime.</p></div>
     </div>
     <div class="notice">
       ⚠ <b>Important Disclosure:</b> ApnaTehsil is an independent private document-facilitation service, not a government department or official government portal. Processing timelines depend on record availability and the concerned authority's official workflow.
@@ -417,7 +436,7 @@
     <div>
       <div class="eyebrow">FOR BANKERS, DSAs &amp; ADVOCATES</div>
       <h2>Documents for Loan Processing or Title Search (TSR)?</h2>
-      <p>If your bank branch, DSA team, or empanelled advocate requires 13-year revenue chains, certified deeds, or mutation histories across Haryana, submit the file online and track every case in one place.</p>
+      <p>If your bank branch, DSA team, or empanelled advocate requires 13-year revenue chains, certified deeds, or mutation histories across Haryana, submit the file online and track every case under My Requests.</p>
     </div>
     <div class="checks">
       <span>✓ Certified Sale Deeds</span>
@@ -504,39 +523,26 @@
         <label>Processing Option *
           <select id="processingSelect" name="processing" required>
             <option value="regular">Regular Assistance</option>
-            <option value="fast_track">Fast Track — Premium (+ ₹499)</option>
+            <option value="fast_track">Fast Track — Premium</option>
           </select>
         </label>
 
         <label>District *
           <select id="districtSelect" name="district" required>
             <option value="">Select District</option>
-            <option>Ambala</option><option>Bhiwani</option><option>Charkhi Dadri</option>
-            <option>Faridabad</option><option>Fatehabad</option><option>Gurugram</option>
-            <option>Hisar</option><option>Jhajjar</option><option>Jind</option><option>Kaithal</option>
-            <option>Karnal</option><option>Kurukshetra</option><option>Mahendragarh</option>
-            <option>Nuh</option><option>Palwal</option><option>Panchkula</option><option>Panipat</option>
-            <option>Rewari</option><option>Rohtak</option><option>Sirsa</option><option>Sonipat</option>
-            <option>Yamunanagar</option>
           </select>
         </label>
 
         <label>Tehsil *
-          <input type="text" id="tehsilInput" name="tehsil" list="tehsilSuggestions" required placeholder="Enter or select Tehsil (e.g., Tohana, Fatehabad, Ratia)">
-          <datalist id="tehsilSuggestions">
-            <option value="Fatehabad">
-            <option value="Tohana">
-            <option value="Ratia">
-          </datalist>
+          <select id="tehsilSelect" name="tehsil" required>
+            <option value="">Select District First</option>
+          </select>
         </label>
 
         <label>Sub-Tehsil
-          <input type="text" id="subTehsilInput" name="subTehsil" list="subTehsilSuggestions" placeholder="Enter Sub-Tehsil (if applicable, e.g., Jakhal, Bhuna)">
-          <datalist id="subTehsilSuggestions">
-            <option value="Jakhal">
-            <option value="Bhuna">
-            <option value="Bhattu Kalan">
-          </datalist>
+          <select id="subTehsilSelect" name="subTehsil">
+            <option value="">Select Sub-Tehsil (if applicable)</option>
+          </select>
         </label>
 
         <label>Village / Property Location *
@@ -593,6 +599,8 @@
         </label>
       </div>
 
+      <div id="liveFeeEstimate" class="fee-estimate-box" style="display:none;"></div>
+
       <div class="paynote">
         <b>Payment:</b> Final charges (government copying/challan fees at actuals + ApnaTehsil service fee) will be confirmed before processing begins.
       </div>
@@ -612,7 +620,7 @@
 
       <button type="submit" id="requestSubmitBtn" class="btn primary request-submit">Submit Request →</button>
       <div id="requestSaveStatus" class="request-save-status" aria-live="polite"></div>
-      <small>After submitting, track live progress and download soft copies anytime in <a href="account.html" style="color:#087443;font-weight:700;">My Account</a>.</small>
+      <small>After submitting, track live progress and download soft copies anytime in <a href="account.html#myRequestsList" style="color:#087443;font-weight:700;">My Requests</a>.</small>
     </form>
   </section>
 
@@ -626,16 +634,16 @@
         <p>No. ApnaTehsil is an independent private assistance and facilitation platform. We help applicants prepare details, file copying applications, follow up at concerned Tehsil/Sub-Registrar offices, and deliver obtained copies.</p>
       </details>
       <details>
+        <summary>How can I check the status of my submitted request?</summary>
+        <p>Click <b>My Requests</b> in the top menu (or sign in at <code>account.html</code>) to view all your submitted requests, logical Reference IDs (e.g., AT-2026-0001), live tehsil status updates, confirmed charges, and downloadable soft copies.</p>
+      </details>
+      <details>
         <summary>What if I don't know my Khewat, Khatoni, or Khasra number?</summary>
-        <p>You can still submit a request using the Village name, Tehsil, and Owner's full name (with father's/husband's name in Additional Information), or share a photo of an old registry/Fard on WhatsApp.</p>
+        <p>You can still submit a request using the District, Tehsil, Village name, and Owner's full name (with father's/husband's name in Additional Information), or share a photo of an old registry/Fard on WhatsApp.</p>
       </details>
       <details>
         <summary>Are certified copies obtained through ApnaTehsil valid for bank loans?</summary>
         <p>Yes. All certified deeds, Jamabandi, and mutation copies are obtained directly from the concerned Sub-Registrar or revenue copying branch with official stamps/signatures required by banks and empanelled advocates.</p>
-      </details>
-      <details>
-        <summary>How are government fees and service charges billed?</summary>
-        <p>Official government copying fees, stamp papers, and e-GRAS challans are billed strictly at actuals, separate from ApnaTehsil's facilitation fee. You receive a clear cost confirmation before we proceed.</p>
       </details>
     </div>
   </section>
@@ -673,7 +681,8 @@
     </div>
     <div>
       <h4>Quick Links</h4>
-      <a href="account.html">Customer Login / My Requests</a>
+      <a href="account.html#myRequestsList">My Requests (Track Status)</a>
+      <a href="account.html">Customer Login / Sign Up</a>
       <a href="#chain-checker">13-Year Checklist</a>
       <a href="privacy-policy.html">Privacy Policy</a>
       <a href="admin.html">Staff Portal</a>
@@ -690,8 +699,74 @@
 
 <a class="wa" href="https://wa.me/919540234567" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">◉</a>
 
-<!-- Interactive UI Script (Mobile Menu, Checklist & District Suggestions) -->
+<!-- Haryana District -> Tehsil -> Sub-Tehsil Master Data & UI Logic -->
 <script>
+  const HARYANA_LOCATIONS = {
+    "Ambala": { tehsils: ["Ambala", "Ambala Cantt", "Barara", "Naraingarh"], subTehsils: ["Mullana", "Saha", "Shahzadpur"] },
+    "Bhiwani": { tehsils: ["Bhiwani", "Bawani Khera", "Loharu", "Siwani", "Tosham"], subTehsils: ["Behal"] },
+    "Charkhi Dadri": { tehsils: ["Charkhi Dadri", "Badhra"], subTehsils: ["Bond Kalan"] },
+    "Faridabad": { tehsils: ["Faridabad", "Ballabgarh", "Badkhal"], subTehsils: ["Mohna", "Tigaon", "Dhauj", "Dayalpur", "Gounchhi"] },
+    "Fatehabad": { tehsils: ["Fatehabad", "Tohana", "Ratia"], subTehsils: ["Jakhal", "Bhuna", "Bhattu Kalan", "Kullan"] },
+    "Gurugram": { tehsils: ["Gurugram", "Sohna", "Pataudi", "Manesar", "Farrukhnagar", "Wazirabad"], subTehsils: ["Badshahpur", "Kadipur", "Harsaru"] },
+    "Hisar": { tehsils: ["Hisar", "Hansi", "Narnaund", "Barwala", "Adampur", "Bass"], subTehsils: ["Uklana", "Balsamand", "Kheri Jalab"] },
+    "Jhajjar": { tehsils: ["Jhajjar", "Bahadurgarh", "Beri", "Matanhail", "Badli"], subTehsils: ["Salhawas"] },
+    "Jind": { tehsils: ["Jind", "Narwana", "Safidon", "Julana", "Uchana", "Alewa"], subTehsils: ["Pillukhera"] },
+    "Kaithal": { tehsils: ["Kaithal", "Guhla", "Fatehpur Pundri", "Kalayat"], subTehsils: ["Siwan", "Rajound", "Dhand"] },
+    "Karnal": { tehsils: ["Karnal", "Assandh", "Gharaunda", "Indri", "Nilokheri"], subTehsils: ["Nigdhu", "Nissing", "Ballah"] },
+    "Kurukshetra": { tehsils: ["Thanesar", "Pehowa", "Shahabad", "Ladwa"], subTehsils: ["Ismailabad", "Babain"] },
+    "Mahendragarh": { tehsils: ["Narnaul", "Mahendragarh", "Nangal Choudhary", "Ateli", "Kanina"], subTehsils: ["Satnali"] },
+    "Nuh": { tehsils: ["Nuh", "Ferozepur Jhirka", "Punahana", "Taoru"], subTehsils: ["Nagina", "Indri (Nuh)"] },
+    "Palwal": { tehsils: ["Palwal", "Hodal", "Hathin"], subTehsils: ["Hassanpur", "Bahin"] },
+    "Panchkula": { tehsils: ["Panchkula", "Kalka", "Raipur Rani"], subTehsils: ["Barwala (Panchkula)", "Morni"] },
+    "Panipat": { tehsils: ["Panipat", "Samalkha", "Israna", "Bapoli", "Madlauda"], subTehsils: [] },
+    "Rewari": { tehsils: ["Rewari", "Kosli", "Bawal"], subTehsils: ["Dharuhera", "Dahina", "Manethi", "Nahar", "Palhawas"] },
+    "Rohtak": { tehsils: ["Rohtak", "Meham", "Sampla", "Kalanaur"], subTehsils: ["Lakhan Majra"] },
+    "Sirsa": { tehsils: ["Sirsa", "Dabwali", "Ellenabad", "Rania", "Kalanwali"], subTehsils: ["Nathusari Chopta", "Goriwala"] },
+    "Sonipat": { tehsils: ["Sonipat", "Ganaur", "Gohana", "Kharkhoda"], subTehsils: ["Khanpur Kalan", "Rai"] },
+    "Yamunanagar": { tehsils: ["Jagadhri", "Chhachhrauli", "Radaur", "Bilaspur"], subTehsils: ["Sadhaura", "Saraswati Nagar", "Partap Nagar"] }
+  };
+
+  const districtSelect = document.getElementById("districtSelect");
+  const tehsilSelect = document.getElementById("tehsilSelect");
+  const subTehsilSelect = document.getElementById("subTehsilSelect");
+
+  if (districtSelect && tehsilSelect && subTehsilSelect) {
+    Object.keys(HARYANA_LOCATIONS).sort().forEach((dist) => {
+      const opt = document.createElement("option");
+      opt.value = dist;
+      opt.textContent = dist;
+      districtSelect.appendChild(opt);
+    });
+
+    districtSelect.addEventListener("change", () => {
+      const dist = districtSelect.value;
+      const loc = HARYANA_LOCATIONS[dist];
+
+      tehsilSelect.innerHTML = "";
+      subTehsilSelect.innerHTML = `<option value="">Select Sub-Tehsil (if applicable)</option>`;
+
+      if (!loc) {
+        tehsilSelect.innerHTML = `<option value="">Select District First</option>`;
+        return;
+      }
+
+      tehsilSelect.innerHTML = `<option value="">Select Tehsil</option>`;
+      loc.tehsils.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        tehsilSelect.appendChild(opt);
+      });
+
+      loc.subTehsils.forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        subTehsilSelect.appendChild(opt);
+      });
+    });
+  }
+
   // Mobile menu toggle
   const menuBtn = document.getElementById("mobileMenuBtn");
   const mainNav = document.getElementById("mainNav");
@@ -701,6 +776,17 @@
       link.addEventListener("click", () => mainNav.classList.remove("open"));
     });
   }
+
+  // Service card quick-select buttons
+  document.querySelectorAll("[data-select-service]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const srv = document.getElementById("serviceSelect");
+      if (srv) {
+        srv.value = link.dataset.selectService;
+        srv.dispatchEvent(new Event("change"));
+      }
+    });
+  });
 
   // Show/hide Bank fields based on Purpose
   const purposeSel = document.getElementById("purpose");
@@ -743,7 +829,10 @@
       const serviceSel = document.getElementById("serviceSelect");
       const infoBox = document.getElementById("additionalInfoInput");
 
-      if (serviceSel) serviceSel.value = "property_search";
+      if (serviceSel) {
+        serviceSel.value = "property_search";
+        serviceSel.dispatchEvent(new Event("change"));
+      }
       if (infoBox) {
         const lines = [];
         if (loanType) lines.push(`Loan Purpose: ${loanType}`);
