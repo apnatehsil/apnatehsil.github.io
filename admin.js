@@ -1,0 +1,368 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+  query, where, orderBy, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const app = initializeApp(window.APNA_FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+
+// Bootstrap super-admin email(s) so you can log in immediately
+const BOOTSTRAP_ADMINS = ["apnatehsil@gmail.com"];
+
+let currentStaff = null;
+let allRequests = [];
+let staffList = [];
+let unsubscribeRequests = null;
+
+function showLoginAlert(msg, type = "error") {
+  const el = $("loginAlert");
+  el.textContent = msg;
+  el.className = `alert show ${type}`;
+}
+
+$("adminLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginAlert").className = "alert";
+  try {
+    await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
+  } catch (err) {
+    showLoginAlert(err.message || "Sign-in failed.");
+  }
+});
+
+$("adminLogoutBtn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async (user) => {
+  if (unsubscribeRequests) {
+    unsubscribeRequests();
+    unsubscribeRequests = null;
+  }
+
+  if (!user) {
+    $("loginGate").style.display = "block";
+    $("opsApp").style.display = "none";
+    $("staffHeaderInfo").style.display = "none";
+    return;
+  }
+
+  try {
+    const staffSnap = await getDoc(doc(db, "staff", user.uid));
+    if (staffSnap.exists()) {
+      currentStaff = { uid: user.uid, ...staffSnap.data() };
+    } else if (BOOTSTRAP_ADMINS.includes((user.email || "").toLowerCase())) {
+      currentStaff = {
+        uid: user.uid,
+        name: user.displayName || "Super Admin",
+        email: user.email,
+        role: "admin",
+        phone: "919540234567"
+      };
+      await setDoc(doc(db, "staff", user.uid), currentStaff, { merge: true });
+    } else {
+      await signOut(auth);
+      showLoginAlert("Access denied: Your account is not registered as ApnaTehsil staff.");
+      return;
+    }
+
+    $("loginGate").style.display = "none";
+    $("opsApp").style.display = "block";
+    $("staffHeaderInfo").style.display = "flex";
+    $("staffNameDisplay").textContent = currentStaff.name || currentStaff.email;
+    $("staffRoleBadge").textContent = currentStaff.role;
+
+    const isAdmin = currentStaff.role === "admin";
+    $("teamTabBtn").style.display = isAdmin ? "inline-flex" : "none";
+    $("editAssignee").disabled = !isAdmin;
+
+    if (isAdmin) {
+      await loadStaffList();
+    }
+    subscribeToRequests(isAdmin, user.uid);
+  } catch (err) {
+    console.error(err);
+    showLoginAlert("Permission error loading staff profile. Check Firestore rules.");
+  }
+});
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("requestsTab").style.display = btn.dataset.tab === "requestsTab" ? "block" : "none";
+    $("teamTab").style.display = btn.dataset.tab === "teamTab" ? "block" : "none";
+  });
+});
+
+async function loadStaffList() {
+  const snap = await getDocs(collection(db, "staff"));
+  staffList = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+
+  const filterSel = $("filterAssignee");
+  const editSel = $("editAssignee");
+  filterSel.innerHTML = `<option value="">All Team Members</option><option value="UNASSIGNED">Unassigned Only</option>`;
+  editSel.innerHTML = `<option value="">-- Unassigned --</option>`;
+
+  staffList.forEach((s) => {
+    const label = `${s.name} (${s.role})`;
+    filterSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
+    editSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
+  });
+
+  $("teamTableBody").innerHTML = staffList.map((s) => `
+    <tr>
+      <td><b>${escapeHtml(s.name || "")}</b></td>
+      <td>${escapeHtml(s.email || "")}</td>
+      <td>${escapeHtml(s.phone || "")}</td>
+      <td><span class="pill st-Verified">${escapeHtml(s.role || "executive")}</span></td>
+      <td style="font-family:monospace;font-size:11px;">${escapeHtml(s.uid)}</td>
+      <td><button class="btn btn-danger" onclick="removeStaff('${s.uid}')">Remove</button></td>
+    </tr>
+  `).join("");
+}
+
+window.removeStaff = async (uid) => {
+  if (!confirm("Remove this team member's portal access?")) return;
+  await deleteDoc(doc(db, "staff", uid));
+  await loadStaffList();
+};
+
+$("staffForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const uid = $("staffUid").value.trim();
+  await setDoc(doc(db, "staff", uid), {
+    uid,
+    name: $("staffName").value.trim(),
+    phone: $("staffPhone").value.trim(),
+    email: $("staffEmail").value.trim(),
+    role: $("staffRole").value,
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  $("staffForm").reset();
+  await loadStaffList();
+  alert("Team member saved.");
+});
+
+function subscribeToRequests(isAdmin, uid) {
+  const reqRef = collection(db, "requests");
+  const q = isAdmin
+    ? query(reqRef, orderBy("createdAt", "desc"))
+    : query(reqRef, where("assignedToUid", "==", uid), orderBy("createdAt", "desc"));
+
+  unsubscribeRequests = onSnapshot(q, (snapshot) => {
+    allRequests = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    populateDistrictFilter();
+    updateKPIs();
+    renderRequestsTable();
+  });
+}
+
+function populateDistrictFilter() {
+  const currentVal = $("filterDistrict").value;
+  const districts = [...new Set(allRequests.map((r) => r.district).filter(Boolean))].sort();
+  $("filterDistrict").innerHTML = `<option value="">All Districts</option>` +
+    districts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+  $("filterDistrict").value = currentVal;
+}
+
+function updateKPIs() {
+  $("kpiTotal").textContent = allRequests.length;
+  $("kpiUnassigned").textContent = allRequests.filter((r) => !r.assignedToUid).length;
+  $("kpiProgress").textContent = allRequests.filter((r) =>
+    ["Docs Verified", "Applied at Tehsil", "Ready for Delivery"].includes(r.status)
+  ).length;
+  $("kpiCompleted").textContent = allRequests.filter((r) => r.status === "Completed").length;
+  $("kpiUnpaid").textContent = allRequests.filter((r) => r.paymentStatus !== "Paid").length;
+}
+
+function renderRequestsTable() {
+  const term = $("searchInput").value.trim().toLowerCase();
+  const st = $("filterStatus").value;
+  const dist = $("filterDistrict").value;
+  const assignee = $("filterAssignee").value;
+  const prio = $("filterPriority").value;
+
+  const filtered = allRequests.filter((r) => {
+    const ref = ("AT-" + r.id.slice(-8)).toLowerCase();
+    const hay = `${ref} ${r.customer} ${r.mobile} ${r.owner} ${r.record} ${r.village} ${r.tehsil}`.toLowerCase();
+    if (term && !hay.includes(term)) return false;
+    if (st && r.status !== st) return false;
+    if (dist && r.district !== dist) return false;
+    if (assignee === "UNASSIGNED" && r.assignedToUid) return false;
+    if (assignee && assignee !== "UNASSIGNED" && r.assignedToUid !== assignee) return false;
+    if (prio && r.processing !== prio) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    $("requestsTableBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#5c7065;">No matching requests found.</td></tr>`;
+    return;
+  }
+
+  $("requestsTableBody").innerHTML = filtered.map((r) => {
+    const ref = "AT-" + r.id.slice(-8).toUpperCase();
+    const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "Just now";
+    const statusClass = "st-" + (r.status || "Submitted").split(" ")[0];
+    const totalFee = (Number(r.govtFee) || 0) + (Number(r.serviceFee) || 0);
+    const cleanPhone = String(r.mobile || "").replace(/\D/g, "");
+    const custWaPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+    const custMsg = encodeURIComponent(
+      `Hello ${r.customer || ""}, update on your ApnaTehsil request *${ref}* (${r.serviceName || r.service}): Status is *${r.status}*. ${r.customerRemark ? "Note: " + r.customerRemark : ""}`
+    );
+
+    let staffWaBtn = "";
+    if (r.assignedToPhone) {
+      const staffMsg = encodeURIComponent(
+        `*ApnaTehsil Task Assigned*\nRef: ${ref}\nService: ${r.serviceName}\nLocation: ${r.village}, ${r.tehsil} (${r.district})\nOwner: ${r.owner}\nKhewat/Khasra: ${r.record || "N/A"}\nDue: ${r.dueDate || "ASAP"}`
+      );
+      staffWaBtn = `<a class="btn btn-outline" style="padding:5px 8px;font-size:11px;" target="_blank" href="https://wa.me/${r.assignedToPhone}?text=${staffMsg}">📲 Exec WA</a>`;
+    }
+
+    return `
+      <tr>
+        <td>
+          <b>${ref}</b><br>
+          <small style="color:#5c7065;">${dateStr}</small><br>
+          ${r.processing === "fast_track" ? `<span class="fast-tag">⚡ FAST TRACK</span>` : `<small>Regular</small>`}
+        </td>
+        <td>
+          <b>${escapeHtml(r.customer || "-")}</b><br>
+          <small>${escapeHtml(r.mobile || "-")}</small><br>
+          <small style="color:${r.authorizationConsent ? "#087443" : "#a61b1b"};font-weight:700;">
+            ${r.authorizationConsent ? "✓ Auth Consent Signed" : "⚠ No Consent"}
+          </small>
+        </td>
+        <td>
+          <b>${escapeHtml(r.serviceName || r.service || "-")}</b><br>
+          <small>${escapeHtml(r.village || "")}, ${escapeHtml(r.tehsil || "")} (${escapeHtml(r.district || "")})</small><br>
+          <small>Owner: <b>${escapeHtml(r.owner || "-")}</b> | Rec: ${escapeHtml(r.record || "-")}</small>
+        </td>
+        <td>
+          <b>${escapeHtml(r.assignedToName || "Unassigned")}</b><br>
+          ${r.dueDate ? `<small>Due: ${escapeHtml(r.dueDate)}</small><br>` : ""}
+          ${staffWaBtn}
+        </td>
+        <td>
+          <b>₹${totalFee}</b> <small>(G:₹${r.govtFee || 0} + S:₹${r.serviceFee || 0})</small><br>
+          <small style="font-weight:700;color:${r.paymentStatus === "Paid" ? "#087443" : "#9a6000"};">${escapeHtml(r.paymentStatus || "Unpaid")}</small>
+        </td>
+        <td>
+          <span class="pill ${statusClass}">${escapeHtml(r.status || "Submitted")}</span>
+          ${r.customerRemark ? `<br><small style="color:#5c7065;">${escapeHtml(r.customerRemark)}</small>` : ""}
+        </td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" onclick="openEditModal('${r.id}')">Edit / Assign</button>
+            ${custWaPhone ? `<a class="btn btn-wa" style="padding:6px 10px;font-size:12px;" target="_blank" href="https://wa.me/${custWaPhone}?text=${custMsg}">WhatsApp Client</a>` : ""}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+["searchInput", "filterStatus", "filterDistrict", "filterAssignee", "filterPriority"].forEach((id) => {
+  $(id).addEventListener("input", renderRequestsTable);
+  $(id).addEventListener("change", renderRequestsTable);
+});
+
+window.openEditModal = (docId) => {
+  const r = allRequests.find((item) => item.id === docId);
+  if (!r) return;
+
+  $("editDocId").value = r.id;
+  $("modalTitle").textContent = `Manage Request AT-${r.id.slice(-8).toUpperCase()}`;
+  $("editStatus").value = r.status || "Submitted";
+  $("editAssignee").value = r.assignedToUid || "";
+  $("editDueDate").value = r.dueDate || "";
+
+  $("editService").value = r.service || "jamabandi";
+  $("editProcessing").value = r.processing || "regular";
+  $("editDistrict").value = r.district || "";
+  $("editTehsil").value = r.tehsil || "";
+  $("editSubTehsil").value = r.subTehsil || "";
+  $("editVillage").value = r.village || "";
+  $("editOwner").value = r.owner || "";
+  $("editRecord").value = r.record || "";
+  $("editPurposeBank").value = [r.purpose, r.bank, r.branch].filter(Boolean).join(" - ");
+  $("editCustomer").value = r.customer || "";
+  $("editMobile").value = r.mobile || "";
+  $("editAdditionalInfo").value = r.additionalInfo || "";
+
+  $("editGovtFee").value = r.govtFee || 0;
+  $("editServiceFee").value = r.serviceFee || 0;
+  $("editPaymentStatus").value = r.paymentStatus || "Unpaid";
+  $("editCustomerRemark").value = r.customerRemark || "";
+  $("editDocumentLink").value = r.documentLink || "";
+  $("editInternalNotes").value = r.internalNotes || "";
+
+  $("editModal").classList.add("open");
+};
+
+const closeModal = () => $("editModal").classList.remove("open");
+$("closeModalBtn").addEventListener("click", closeModal);
+$("cancelEditBtn").addEventListener("click", closeModal);
+
+$("editRequestForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const docId = $("editDocId").value;
+  const btn = $("saveEditBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+
+  try {
+    const selectedUid = $("editAssignee").value;
+    const assignedStaff = staffList.find((s) => s.uid === selectedUid);
+    const serviceSel = $("editService");
+
+    const updates = {
+      status: $("editStatus").value,
+      dueDate: $("editDueDate").value,
+      service: serviceSel.value,
+      serviceName: serviceSel.options[serviceSel.selectedIndex].text,
+      processing: $("editProcessing").value,
+      processingName: $("editProcessing").value === "fast_track" ? "Fast Track" : "Regular Assistance",
+      district: $("editDistrict").value.trim(),
+      tehsil: $("editTehsil").value.trim(),
+      subTehsil: $("editSubTehsil").value.trim(),
+      village: $("editVillage").value.trim(),
+      owner: $("editOwner").value.trim(),
+      record: $("editRecord").value.trim(),
+      customer: $("editCustomer").value.trim(),
+      mobile: $("editMobile").value.trim(),
+      additionalInfo: $("editAdditionalInfo").value.trim(),
+      govtFee: Number($("editGovtFee").value) || 0,
+      serviceFee: Number($("editServiceFee").value) || 0,
+      paymentStatus: $("editPaymentStatus").value,
+      customerRemark: $("editCustomerRemark").value.trim(),
+      documentLink: $("editDocumentLink").value.trim(),
+      internalNotes: $("editInternalNotes").value.trim(),
+      updatedAt: serverTimestamp()
+    };
+
+    if (currentStaff.role === "admin") {
+      updates.assignedToUid = selectedUid || "";
+      updates.assignedToName = assignedStaff ? assignedStaff.name : "Unassigned";
+      updates.assignedToPhone = assignedStaff ? assignedStaff.phone : "";
+    }
+
+    await updateDoc(doc(db, "requests", docId), updates);
+    closeModal();
+  } catch (err) {
+    console.error(err);
+    alert("Error saving changes: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save Changes";
+  }
+});
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
