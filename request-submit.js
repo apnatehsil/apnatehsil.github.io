@@ -10,11 +10,13 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+const DRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyDF6Nz3DWzrcz0DkXcVFw11kqSv3hGm2DBxAEaJUpaVmP5cfgTXtVkmSMWfXMPq_HSvg/exec";
+const DRIVE_UPLOAD_SECRET = "ApnaTehsil2026SecureKey";
+
 const app = getApps().length ? getApp() : initializeApp(window.APNA_FIREBASE_CONFIG);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// Default pricing fallback (overridden automatically when Admin updates charges in admin.html)
 let livePricing = {
   deed_copy: { fee: 499, govtNote: "Govt Fee", tat: "Est. 3–5 Working Days" },
   jamabandi: { fee: 299, govtNote: "Govt Fee", tat: "Est. 1–3 Working Days" },
@@ -62,7 +64,6 @@ function updateFormFeeEstimate() {
   } + Official ${livePricing[srv].govtNote || "Govt Fee"} at actuals.`;
 }
 
-// Subscribe to live Admin-updated service charges
 onSnapshot(
   doc(db, "settings", "pricing"),
   (snap) => {
@@ -77,7 +78,6 @@ onSnapshot(
 document.getElementById("serviceSelect")?.addEventListener("change", updateFormFeeEstimate);
 document.getElementById("processingSelect")?.addEventListener("change", updateFormFeeEstimate);
 
-// Generate logical sequential Request ID: AT-YYYY-0001
 async function generateLogicalRequestId() {
   const year = new Date().getFullYear();
   const counterRef = doc(db, "counters", "requests");
@@ -86,14 +86,41 @@ async function generateLogicalRequestId() {
     const snap = await transaction.get(counterRef);
     let seq = 1;
     if (snap.exists()) {
-      const data = snap.data();
-      seq = (Number(data.lastSeq) || 0) + 1;
+      seq = (Number(snap.data().lastSeq) || 0) + 1;
     }
     transaction.set(counterRef, { lastSeq: seq, updatedAt: serverTimestamp() }, { merge: true });
     return seq;
   });
 
   return `AT-${year}-${String(nextSeq).padStart(4, "0")}`;
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadToGoogleDrive(file, prefixName, category) {
+  const base64 = await fileToBase64(file);
+  const response = await fetch(DRIVE_WEBAPP_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      secret: DRIVE_UPLOAD_SECRET,
+      category,
+      fileName: `${prefixName}_${file.name}`,
+      mimeType: file.type || "application/octet-stream",
+      base64
+    })
+  });
+  const result = await response.json();
+  if (!result.ok) {
+    throw new Error(result.error || "Drive upload failed.");
+  }
+  return result;
 }
 
 const form = document.getElementById("requestForm");
@@ -141,7 +168,7 @@ if (form && button && statusBox) {
     const originalLabel = "Submit Request →";
     button.disabled = true;
     button.textContent = "Submitting…";
-    setStatus("Generating Request ID and saving your request…");
+    setStatus("Generating Request ID…");
 
     try {
       const data = new FormData(form);
@@ -172,6 +199,21 @@ if (form && button && statusBox) {
 
       const logicalRequestId = await generateLogicalRequestId();
 
+      let customerFileUrl = "";
+      let customerFileName = "";
+      const selectedFile = document.getElementById("customerFileInput")?.files?.[0];
+      if (selectedFile) {
+        if (selectedFile.size > 8 * 1024 * 1024) {
+          throw new Error("Please select a supporting file smaller than 8 MB.");
+        }
+        setStatus("Uploading your supporting document to Google Drive…");
+        const uploaded = await uploadToGoogleDrive(selectedFile, logicalRequestId, "customer");
+        customerFileUrl = uploaded.viewUrl;
+        customerFileName = selectedFile.name;
+      }
+
+      setStatus("Saving your request…");
+
       const requestData = {
         requestId: logicalRequestId,
         userId: currentUser.uid,
@@ -192,11 +234,11 @@ if (form && button && statusBox) {
         bank: String(data.get("bank") || "").trim(),
         branch: String(data.get("branch") || "").trim(),
         additionalInfo: String(data.get("additionalInfo") || "").trim(),
-        // Customer authorization audit trail
+        customerFileUrl,
+        customerFileName,
         authorizationConsent: true,
         consentVersion: "v1.0",
         consentAt: serverTimestamp(),
-        // Operations & task assignment fields
         status: "Submitted",
         assignedToUid: "",
         assignedToName: "Unassigned",
@@ -226,11 +268,7 @@ if (form && button && statusBox) {
       updateFormFeeEstimate();
     } catch (error) {
       console.error("ApnaTehsil request submission error:", error);
-      if (error?.code === "permission-denied") {
-        setStatus("Permission denied. Please update your Firestore security rules.", "error");
-      } else {
-        setStatus(`Request was not saved: ${error?.message || "Unknown error"}. Please try again.`, "error");
-      }
+      setStatus(`Request was not saved: ${error?.message || "Unknown error"}. Please try again.`, "error");
     } finally {
       button.disabled = false;
       button.textContent = originalLabel;
