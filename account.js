@@ -15,7 +15,6 @@ import {
   collection,
   query,
   where,
-  orderBy,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -169,75 +168,88 @@ onAuthStateChanged(auth, (user) => {
     }
 
     if (!listEl) return;
+    listEl.innerHTML = `<p style="color:#5c7065;font-size:14px;">Loading your requests…</p>`;
 
-    const q = query(
-      collection(db, "requests"),
-      where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
-    );
+    // Query without orderBy so no composite index is required
+    const q = query(collection(db, "requests"), where("userId", "==", user.uid));
 
-    unsubscribeMyRequests = onSnapshot(q, (snap) => {
-      if (snap.empty) {
-        listEl.innerHTML = `
-          <div style="padding:18px;border:1px dashed #c8ded0;border-radius:12px;background:#f8fbf9;text-align:center;">
-            <p style="margin:0 0 10px;color:#5c7065;font-size:14px;">You haven't submitted any document requests yet.</p>
-            <a href="index.html#request" style="display:inline-block;background:#087443;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700;">+ Submit New Request</a>
-          </div>`;
-        return;
-      }
+    unsubscribeMyRequests = onSnapshot(
+      q,
+      (snap) => {
+        if (snap.empty) {
+          listEl.innerHTML = `
+            <div style="padding:18px;border:1px dashed #c8ded0;border-radius:12px;background:#f8fbf9;text-align:center;">
+              <p style="margin:0 0 10px;color:#5c7065;font-size:14px;">You haven't submitted any document requests yet.</p>
+              <a href="index.html#request" style="display:inline-block;background:#087443;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700;">+ Submit New Request</a>
+            </div>`;
+          return;
+        }
 
-      listEl.innerHTML =
-        `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;font-size:17px;color:#163d2b;">My Submitted Requests (${snap.size})</h3>
-          <a href="index.html#request" style="color:#087443;font-size:13px;font-weight:700;text-decoration:none;">+ New Request</a>
-        </div>` +
-        snap.docs
-          .map((d) => {
-            const r = d.data();
-            const ref = r.requestId || "AT-" + d.id.slice(-8).toUpperCase();
-            const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "Just now";
-            const govt = Number(r.govtFee) || 0;
-            const srv = Number(r.serviceFee) || 0;
-            const total = govt + srv;
+        // Sort newest first in browser
+        const docs = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
 
-            return `
-              <div style="border:1px solid #d8e5dd;border-radius:12px;padding:15px;margin-top:12px;background:#fff;box-shadow:0 4px 14px rgba(20,61,36,0.04);">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <div>
-                    <span style="font-family:monospace;font-size:12px;background:#f0f6f2;padding:2px 7px;border-radius:5px;color:#087443;font-weight:700;">${escapeHtml(ref)}</span>
-                    <strong style="margin-left:6px;font-size:15px;">${escapeHtml(r.serviceName || r.service || "")}</strong>
+        listEl.innerHTML =
+          `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:17px;color:#163d2b;">My Submitted Requests (${docs.length})</h3>
+            <a href="index.html#request" style="color:#087443;font-size:13px;font-weight:700;text-decoration:none;">+ New Request</a>
+          </div>` +
+          docs
+            .map((r) => {
+              const ref = r.requestId || "AT-" + r.id.slice(-8).toUpperCase();
+              const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "Just now";
+              const govt = Number(r.govtFee) || 0;
+              const srv = Number(r.serviceFee) || 0;
+              const total = govt + srv;
+
+              return `
+                <div style="border:1px solid #d8e5dd;border-radius:12px;padding:15px;margin-top:12px;background:#fff;box-shadow:0 4px 14px rgba(20,61,36,0.04);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div>
+                      <span style="font-family:monospace;font-size:12px;background:#f0f6f2;padding:2px 7px;border-radius:5px;color:#087443;font-weight:700;">${escapeHtml(ref)}</span>
+                      <strong style="margin-left:6px;font-size:15px;">${escapeHtml(r.serviceName || r.service || "")}</strong>
+                    </div>
+                    <span style="background:#e3f7e9;color:#087443;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800;">${escapeHtml(r.status || "Submitted")}</span>
                   </div>
-                  <span style="background:#e3f7e9;color:#087443;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800;">${escapeHtml(r.status || "Submitted")}</span>
+                  <p style="margin:8px 0 4px;font-size:13px;color:#486455;">
+                    📍 ${escapeHtml(r.village || "")}, Tehsil ${escapeHtml(r.tehsil || "")}, ${escapeHtml(r.district || "")} • Submitted: ${dateStr}
+                  </p>
+                  <p style="margin:4px 0;font-size:13px;color:#486455;">
+                    Owner: <b>${escapeHtml(r.owner || "-")}</b> ${r.record ? `• Record: ${escapeHtml(r.record)}` : ""}
+                  </p>
+                  ${
+                    total > 0
+                      ? `<p style="margin:6px 0 0;font-size:13px;color:#16271f;">
+                          Charges: <b>₹${total}</b> (Service: ₹${srv}${govt > 0 ? ` + Govt: ₹${govt}` : ""}) — 
+                          <span style="font-weight:700;color:${r.paymentStatus === "Paid" ? "#087443" : "#9a6000"};">${escapeHtml(r.paymentStatus || "Unpaid")}</span>
+                         </p>`
+                      : ""
+                  }
+                  ${
+                    r.customerRemark
+                      ? `<div style="margin-top:8px;padding:8px 11px;background:#eef6ff;border-radius:8px;font-size:13px;color:#1d4e89;"><b>Update:</b> ${escapeHtml(r.customerRemark)}</div>`
+                      : ""
+                  }
+                  ${
+                    r.documentLink
+                      ? `<a href="${escapeHtml(r.documentLink)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px;background:#087443;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">⬇ Download Document</a>`
+                      : ""
+                  }
                 </div>
-                <p style="margin:8px 0 4px;font-size:13px;color:#486455;">
-                  📍 ${escapeHtml(r.village || "")}, Tehsil ${escapeHtml(r.tehsil || "")}, ${escapeHtml(r.district || "")} • Submitted: ${dateStr}
-                </p>
-                <p style="margin:4px 0;font-size:13px;color:#486455;">
-                  Owner: <b>${escapeHtml(r.owner || "-")}</b> ${r.record ? `• Record: ${escapeHtml(r.record)}` : ""}
-                </p>
-                ${
-                  total > 0
-                    ? `<p style="margin:6px 0 0;font-size:13px;color:#16271f;">
-                        Charges: <b>₹${total}</b> (Service: ₹${srv}${govt > 0 ? ` + Govt: ₹${govt}` : ""}) — 
-                        <span style="font-weight:700;color:${r.paymentStatus === "Paid" ? "#087443" : "#9a6000"};">${escapeHtml(r.paymentStatus || "Unpaid")}</span>
-                       </p>`
-                    : ""
-                }
-                ${
-                  r.customerRemark
-                    ? `<div style="margin-top:8px;padding:8px 11px;background:#eef6ff;border-radius:8px;font-size:13px;color:#1d4e89;"><b>Update:</b> ${escapeHtml(r.customerRemark)}</div>`
-                    : ""
-                }
-                ${
-                  r.documentLink
-                    ? `<a href="${escapeHtml(r.documentLink)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px;background:#087443;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">⬇ Download Document</a>`
-                    : ""
-                }
-              </div>
-            `;
-          })
-          .join("");
-    });
+              `;
+            })
+            .join("");
+
+        if (window.location.hash === "#myRequestsList") {
+          listEl.scrollIntoView({ behavior: "smooth" });
+        }
+      },
+      (error) => {
+        console.error("My Requests load error:", error);
+        listEl.innerHTML = `<p style="color:#a61b1b;background:#fff0f0;padding:12px;border-radius:8px;font-size:13px;">Could not load requests: ${escapeHtml(error.message)}</p>`;
+      }
+    );
   } else {
     if ($("authPanel")) $("authPanel").style.display = "block";
     if ($("signedPanel")) $("signedPanel").style.display = "none";
