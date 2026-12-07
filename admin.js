@@ -12,6 +12,8 @@ const db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
 
 const BOOTSTRAP_ADMINS = ["apnatehsil@gmail.com"];
+const DRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyDF6Nz3DWzrcz0DkXcVFw11kqSv3hGm2DBxAEaJUpaVmP5cfgTXtVkmSMWfXMPq_HSvg/exec";
+const DRIVE_UPLOAD_SECRET = "ApnaTehsil2026SecureKey";
 
 const SERVICE_CATALOG = [
   { key: "deed_copy", label: "Certified Deed Copy", defaultFee: 499, defaultGovt: "Govt Fee", defaultTat: "Est. 3–5 Working Days" },
@@ -26,6 +28,32 @@ let currentStaff = null;
 let allRequests = [];
 let staffList = [];
 let unsubscribeRequests = null;
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadToGoogleDrive(file, prefixName, category) {
+  const base64 = await fileToBase64(file);
+  const response = await fetch(DRIVE_WEBAPP_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      secret: DRIVE_UPLOAD_SECRET,
+      category,
+      fileName: `${prefixName}_${file.name}`,
+      mimeType: file.type || "application/octet-stream",
+      base64
+    })
+  });
+  const result = await response.json();
+  if (!result.ok) throw new Error(result.error || "Drive upload failed.");
+  return result;
+}
 
 function showLoginAlert(msg, type = "error") {
   const el = $("loginAlert");
@@ -325,6 +353,7 @@ function renderRequestsTable() {
           <small style="color:${r.authorizationConsent ? "#087443" : "#a61b1b"};font-weight:700;">
             ${r.authorizationConsent ? "✓ Auth Consent Signed" : "⚠ No Consent"}
           </small>
+          ${r.customerFileUrl ? `<br><a href="${escapeHtml(r.customerFileUrl)}" target="_blank" style="font-size:11px;color:#1d4e89;font-weight:700;">📎 Client File</a>` : ""}
         </td>
         <td>
           <b>${escapeHtml(r.serviceName || r.service || "-")}</b><br>
@@ -342,11 +371,12 @@ function renderRequestsTable() {
         </td>
         <td>
           <span class="pill ${statusClass}">${escapeHtml(r.status || "Submitted")}</span>
+          ${r.documentLink ? `<br><a href="${escapeHtml(r.documentLink)}" target="_blank" style="font-size:11px;color:#087443;font-weight:700;">✓ Finished Doc</a>` : ""}
           ${r.customerRemark ? `<br><small style="color:#5c7065;">${escapeHtml(r.customerRemark)}</small>` : ""}
         </td>
         <td>
           <div style="display:flex;flex-direction:column;gap:5px;">
-            <button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" onclick="openEditModal('${r.id}')">Edit / Assign</button>
+            <button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" onclick="openEditModal('${r.id}')">Edit / Upload</button>
             ${custWaPhone ? `<a class="btn btn-wa" style="padding:6px 10px;font-size:12px;" target="_blank" href="https://wa.me/${custWaPhone}?text=${custMsg}">WhatsApp Client</a>` : ""}
           </div>
         </td>
@@ -383,11 +413,23 @@ window.openEditModal = (docId) => {
   $("editMobile").value = r.mobile || "";
   $("editAdditionalInfo").value = r.additionalInfo || "";
 
+  if (r.customerFileUrl) {
+    $("customerAttachmentBox").style.display = "block";
+    $("customerAttachmentLink").href = r.customerFileUrl;
+    $("customerAttachmentLink").textContent = r.customerFileName || "Open Customer File";
+  } else {
+    $("customerAttachmentBox").style.display = "none";
+  }
+
   $("editGovtFee").value = r.govtFee || 0;
   $("editServiceFee").value = r.serviceFee || 0;
   $("editPaymentStatus").value = r.paymentStatus || "Unpaid";
   $("editCustomerRemark").value = r.customerRemark || "";
+  $("editFinishedFile").value = "";
   $("editDocumentLink").value = r.documentLink || "";
+  $("currentFinishedFileLabel").innerHTML = r.documentLink
+    ? `✓ Finished file ready: <a href="${escapeHtml(r.documentLink)}" target="_blank">View / Download</a>`
+    : "No finished document uploaded yet.";
   $("editInternalNotes").value = r.internalNotes || "";
 
   $("editModal").classList.add("open");
@@ -405,6 +447,19 @@ $("editRequestForm").addEventListener("submit", async (e) => {
   btn.textContent = "Saving…";
 
   try {
+    let finalDocumentLink = $("editDocumentLink").value.trim();
+    const finishedFile = $("editFinishedFile")?.files?.[0];
+    if (finishedFile) {
+      if (finishedFile.size > 15 * 1024 * 1024) {
+        throw new Error("Finished file must be smaller than 15 MB.");
+      }
+      btn.textContent = "Uploading to Drive…";
+      const reqObj = allRequests.find((item) => item.id === docId);
+      const reqCode = getLogicalRef(reqObj || { id: docId });
+      const uploaded = await uploadToGoogleDrive(finishedFile, `${reqCode}_FINAL`, "finished");
+      finalDocumentLink = uploaded.downloadUrl;
+    }
+
     const selectedUid = $("editAssignee").value;
     const assignedStaff = staffList.find((s) => s.uid === selectedUid);
     const serviceSel = $("editService");
@@ -429,7 +484,7 @@ $("editRequestForm").addEventListener("submit", async (e) => {
       serviceFee: Number($("editServiceFee").value) || 0,
       paymentStatus: $("editPaymentStatus").value,
       customerRemark: $("editCustomerRemark").value.trim(),
-      documentLink: $("editDocumentLink").value.trim(),
+      documentLink: finalDocumentLink,
       internalNotes: $("editInternalNotes").value.trim(),
       updatedAt: serverTimestamp()
     };
