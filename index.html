@@ -503,7 +503,7 @@
     }
     .formgrid textarea { height: 96px; }
     .full, .bank { grid-column: 1 / -1; }
-    .bank { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: #f2faf4; padding: 15px; border-radius: 12px; border: 1px solid #d5e8dc; }
+    .bank { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; background: #f2faf4; padding: 16px; border-radius: 12px; border: 1px solid #d5e8dc; }
     .fee-estimate-box { margin-top: 16px; padding: 13px 15px; border-radius: 11px; background: #eff8f2; border: 1px solid #cce6d5; color: #075c35; font-size: 13px; }
     .paynote { margin-top: 14px; background: #fff8e7; border-left: 4px solid #e6a422; padding: 13px; font-size: 12.5px; color: #5e5435; border-radius: 8px; }
     .formbox .request-submit { display: flex; width: 100%; min-height: 54px; margin: 16px 0 10px; font-size: 16px; font-weight: 800; }
@@ -808,22 +808,23 @@
     </div>
     <div class="tool-card">
       <div class="tool-controls">
-        <label for="bankLoanPurpose"><span data-i18n="chkBankLbl">Bank Loan Purpose</span>
-          <select id="bankLoanPurpose">
-            <option value="">Select bank loan purpose</option>
-            <option>Loan Against Property (LAP)</option>
-            <option>Home Loan</option>
-            <option>Business / CC Limit Collateral</option>
-            <option>Other Bank Loan</option>
+        <label for="docPurposeSelect"><span data-i18n="chkPurposeLbl">Purpose of Documents</span>
+          <select id="docPurposeSelect">
+            <option value="">Select purpose of documents</option>
+            <option value="Bank Loan">Bank Loan</option>
+            <option value="Property Sale / Purchase">Property Sale / Purchase</option>
+            <option value="Personal Record Update">Personal Record Update</option>
+            <option value="Other Purpose">Other Purpose</option>
           </select>
         </label>
-        <label for="personalPurpose"><span data-i18n="chkPersLbl">Personal / Legal Purpose</span>
-          <select id="personalPurpose">
-            <option value="">Select personal purpose</option>
-            <option>Property Purchase / Sale</option>
-            <option>Advocate Title Search (TSR)</option>
-            <option>Personal Record Update</option>
-            <option>Other Purpose</option>
+        <label id="chkLoanKindWrap" for="loanKindSelect" style="display:none;"><span data-i18n="chkLoanKindLbl">Kind of Loan</span>
+          <select id="loanKindSelect">
+            <option value="">Select kind of loan</option>
+            <option value="Business Loan CC/OD">Business Loan CC/OD</option>
+            <option value="Loan Against Property (LAP)">Loan Against Property (LAP)</option>
+            <option value="Home Loan">Home Loan</option>
+            <option value="KCC Loan">KCC Loan</option>
+            <option value="Other Loan">Other Loan</option>
           </select>
         </label>
       </div>
@@ -916,20 +917,29 @@
           <input type="tel" name="mobile" required placeholder="+91 98XXXXXXXX">
         </label>
 
-        <label><span data-i18n="lblPurpose">Purpose *</span>
+        <label class="full"><span data-i18n="lblPurpose">Purpose of Documents *</span>
           <select id="purpose" name="purpose" required>
             <option value="Bank Loan">Bank Loan</option>
-            <option value="Property Purchase / Sale">Property Purchase / Sale</option>
-            <option value="Legal / TSR">Legal / TSR</option>
-            <option value="Personal">Personal</option>
-            <option value="Other">Other</option>
+            <option value="Property Sale / Purchase">Property Sale / Purchase</option>
+            <option value="Personal Record Update">Personal Record Update</option>
+            <option value="Other Purpose">Other Purpose</option>
           </select>
         </label>
 
         <div id="bank" class="bank">
+          <label><span data-i18n="lblLoanKind">Kind of Loan *</span>
+            <select id="formLoanKind" name="loanType">
+              <option value="">Select Kind of Loan</option>
+              <option value="Business Loan CC/OD">Business Loan CC/OD</option>
+              <option value="Loan Against Property (LAP)">Loan Against Property (LAP)</option>
+              <option value="Home Loan">Home Loan</option>
+              <option value="KCC Loan">KCC Loan</option>
+              <option value="Other Loan">Other Loan</option>
+            </select>
+          </label>
           <label><span data-i18n="lblBank">Bank Name</span>
-            <select name="bank">
-              <option value="">Select Bank (if applicable)</option>
+            <select id="formBankName" name="bank">
+              <option value="">Select Bank</option>
               <option>ICICI Bank</option>
               <option>HDFC Bank</option>
               <option>Axis Bank</option>
@@ -941,7 +951,7 @@
             </select>
           </label>
           <label><span data-i18n="lblBranch">Bank Branch</span>
-            <input type="text" name="branch" placeholder="Branch name / city">
+            <input type="text" id="formBankBranch" name="branch" placeholder="Branch name / city">
           </label>
         </div>
 
@@ -1133,8 +1143,8 @@
       chkEyebrow: "INTERACTIVE PREPARATION TOOL",
       chkTitle: "Check Your 13-Year Property Document Chain",
       chkIntro: "Tick the documents you already have. We will show what is missing for a standard bank loan or legal due-diligence file.",
-      chkBankLbl: "Bank Loan Purpose",
-      chkPersLbl: "Personal / Legal Purpose",
+      chkPurposeLbl: "Purpose of Documents",
+      chkLoanKindLbl: "Kind of Loan",
       chkSub: "13-Year Property Document Checklist",
       chkNote: "<b>Note:</b> This is a general preparation checklist, not a legal title opinion. Final requirements depend on your bank's empanelled advocate and property category.",
       chkFillBtn: "Pre-Fill Missing Docs in Request Form ↓",
@@ -1153,7 +1163,8 @@
       lblRecord: "Khewat / Khatoni / Khasra / Deed No.",
       lblCustomer: "Customer Name *",
       lblMobile: "Mobile Number (WhatsApp) *",
-      lblPurpose: "Purpose *",
+      lblPurpose: "Purpose of Documents *",
+      lblLoanKind: "Kind of Loan *",
       lblBank: "Bank Name",
       lblBranch: "Bank Branch",
       lblUpload: "Upload Supporting Document (Old Fard / Registry / Bank Checklist — Optional, Max 8MB)",
@@ -1252,8 +1263,8 @@
       chkEyebrow: "तैयारी टूल",
       chkTitle: "अपनी 13-साल की प्रॉपर्टी दस्तावेज़ चेन जांचें",
       chkIntro: "जो दस्तावेज़ आपके पास पहले से उपलब्ध हैं उन पर टिक करें। हम बताएंगे कि बैंक लोन या कानूनी जांच के लिए कौन से दस्तावेज़ बाकी हैं।",
-      chkBankLbl: "बैंक लोन का उद्देश्य",
-      chkPersLbl: "व्यक्तिगत / कानूनी उद्देश्य",
+      chkPurposeLbl: "दस्तावेज़ों का उद्देश्य (Purpose of Documents)",
+      chkLoanKindLbl: "लोन का प्रकार (Kind of Loan)",
       chkSub: "13-साल प्रॉपर्टी दस्तावेज़ चेकलिस्ट",
       chkNote: "<b>नोट:</b> यह एक सामान्य तैयारी सूची है। अंतिम दस्तावेज़ आवश्यकता आपके बैंक के पैनल वकील और प्रॉपर्टी के प्रकार पर निर्भर करती है।",
       chkFillBtn: "बाकी दस्तावेज़ नीचे फॉर्म में भरें ↓",
@@ -1272,7 +1283,8 @@
       lblRecord: "खेवट / खतौनी / खसरा / वसीका नंबर",
       lblCustomer: "आवेदक का नाम *",
       lblMobile: "मोबाइल नंबर (व्हाट्सएप) *",
-      lblPurpose: "उद्देश्य *",
+      lblPurpose: "दस्तावेज़ों का उद्देश्य (Purpose of Documents) *",
+      lblLoanKind: "लोन का प्रकार (Kind of Loan) *",
       lblBank: "बैंक का नाम",
       lblBranch: "बैंक शाखा",
       lblUpload: "सहायक दस्तावेज़ अपलोड करें (पुरानी फर्द / रजिस्ट्री / बैंक लिस्ट — वैकल्पिक, अधिकतम 8MB)",
@@ -1460,12 +1472,36 @@
     });
   });
 
-  // Show/hide Bank fields based on Purpose
+  // Conditional "Kind of Loan" in 13-Year Checklist Tool
+  const docPurposeSelect = document.getElementById("docPurposeSelect");
+  const chkLoanKindWrap = document.getElementById("chkLoanKindWrap");
+  const loanKindSelect = document.getElementById("loanKindSelect");
+  if (docPurposeSelect && chkLoanKindWrap) {
+    docPurposeSelect.addEventListener("change", () => {
+      const isBankLoan = docPurposeSelect.value === "Bank Loan";
+      chkLoanKindWrap.style.display = isBankLoan ? "block" : "none";
+      if (!isBankLoan && loanKindSelect) {
+        loanKindSelect.value = "";
+      }
+    });
+  }
+
+  // Conditional "Kind of Loan", "Bank Name", and "Bank Branch" in Main Request Form
   const purposeSel = document.getElementById("purpose");
   const bankBox = document.getElementById("bank");
+  const formLoanKind = document.getElementById("formLoanKind");
+  const formBankName = document.getElementById("formBankName");
+  const formBankBranch = document.getElementById("formBankBranch");
+
   if (purposeSel && bankBox) {
     const toggleBank = () => {
-      bankBox.style.display = purposeSel.value === "Bank Loan" ? "grid" : "none";
+      const isBankLoan = purposeSel.value === "Bank Loan";
+      bankBox.style.display = isBankLoan ? "grid" : "none";
+      if (!isBankLoan) {
+        if (formLoanKind) formLoanKind.value = "";
+        if (formBankName) formBankName.value = "";
+        if (formBankBranch) formBankBranch.value = "";
+      }
     };
     purposeSel.addEventListener("change", toggleBank);
     toggleBank();
@@ -1488,6 +1524,10 @@
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
       checks.forEach((c) => (c.checked = false));
+      if (docPurposeSelect) {
+        docPurposeSelect.value = "";
+        docPurposeSelect.dispatchEvent(new Event("change"));
+      }
       updateChecklist();
     });
   }
@@ -1496,8 +1536,8 @@
   if (fillFormBtn) {
     fillFormBtn.addEventListener("click", () => {
       const missing = checks.filter((c) => !c.checked).map((c) => c.value);
-      const loanType = document.getElementById("bankLoanPurpose")?.value;
-      const persType = document.getElementById("personalPurpose")?.value;
+      const selectedPurpose = docPurposeSelect?.value;
+      const selectedLoanKind = loanKindSelect?.value;
       const serviceSel = document.getElementById("serviceSelect");
       const infoBox = document.getElementById("additionalInfoInput");
 
@@ -1505,10 +1545,19 @@
         serviceSel.value = "property_search";
         serviceSel.dispatchEvent(new Event("change"));
       }
+      if (selectedPurpose && purposeSel) {
+        purposeSel.value = selectedPurpose;
+        purposeSel.dispatchEvent(new Event("change"));
+        if (selectedPurpose === "Bank Loan" && selectedLoanKind && formLoanKind) {
+          formLoanKind.value = selectedLoanKind;
+        }
+      }
       if (infoBox) {
         const lines = [];
-        if (loanType) lines.push(`Loan Purpose: ${loanType}`);
-        if (persType) lines.push(`Purpose: ${persType}`);
+        if (selectedPurpose) lines.push(`Purpose of Documents: ${selectedPurpose}`);
+        if (selectedPurpose === "Bank Loan" && selectedLoanKind) {
+          lines.push(`Kind of Loan: ${selectedLoanKind}`);
+        }
         lines.push(
           missing.length
             ? `Missing documents needed: ${missing.join(", ")}`
@@ -1524,8 +1573,14 @@
   if (waChainBtn) {
     waChainBtn.addEventListener("click", () => {
       const missing = checks.filter((c) => !c.checked).map((c) => c.value);
+      const selectedPurpose = docPurposeSelect?.value;
+      const selectedLoanKind = loanKindSelect?.value;
+      const contextParts = [];
+      if (selectedPurpose) contextParts.push(`Purpose: ${selectedPurpose}`);
+      if (selectedPurpose === "Bank Loan" && selectedLoanKind) contextParts.push(`Loan Type: ${selectedLoanKind}`);
+      const contextStr = contextParts.length ? ` (${contextParts.join(", ")})` : "";
       const msg = encodeURIComponent(
-        `Hello ApnaTehsil, I checked my 13-year property document checklist. I need assistance with: ${missing.length ? missing.join(", ") : "Complete 13-Year Title Chain"}.`
+        `Hello ApnaTehsil, I checked my 13-year property document checklist${contextStr}. I need assistance with: ${missing.length ? missing.join(", ") : "Complete 13-Year Title Chain"}.`
       );
       window.open(`https://wa.me/919540234567?text=${msg}`, "_blank", "noopener");
     });
