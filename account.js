@@ -13,12 +13,9 @@ import {
 import {
   getFirestore,
   collection,
-  doc,
   query,
   where,
-  onSnapshot,
-  updateDoc,
-  serverTimestamp
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const UPI_PAYEE_ID = "keshavmehta2020.1-2@okhdfcbank";
@@ -210,36 +207,6 @@ window.copyRequestPayLink = async (refId, btnEl) => {
   }
 };
 
-window.submitRequestUtr = async (docId) => {
-  const input = document.getElementById(`utrInput_${docId}`);
-  const msgEl = document.getElementById(`utrMsg_${docId}`);
-  const utr = (input?.value || "").trim();
-  if (!utr || utr.length < 6) {
-    if (msgEl) {
-      msgEl.style.color = "#a61b1b";
-      msgEl.textContent = "Enter a valid 12-digit UPI UTR / Transaction ID.";
-    }
-    return;
-  }
-  try {
-    await updateDoc(doc(db, "requests", docId), {
-      utrNumber: utr,
-      paymentStatus: "Verification Pending",
-      paymentSubmittedAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-    if (msgEl) {
-      msgEl.style.color = "#087443";
-      msgEl.textContent = `✓ UTR ${utr} saved! Admin will verify shortly.`;
-    }
-  } catch (err) {
-    if (msgEl) {
-      msgEl.style.color = "#a61b1b";
-      msgEl.textContent = "Error: " + err.message;
-    }
-  }
-};
-
 function renderRequests(docsMap, listEl) {
   const docs = Array.from(docsMap.values()).sort(
     (a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
@@ -266,7 +233,6 @@ function renderRequests(docsMap, listEl) {
         const srv = Number(r.serviceFee) || 0;
         const total = govt + srv;
         const isPaid = r.paymentStatus === "Paid";
-        const isVerifying = r.paymentStatus === "Verification Pending";
         const shouldAutoOpen = autoOpenPayRef && ref.toUpperCase() === autoOpenPayRef && !isPaid;
         const upiLink = buildUpiDeepLink(total, ref);
         const qrUrl = buildQrImageUrl(upiLink);
@@ -292,14 +258,13 @@ function renderRequests(docsMap, listEl) {
               total > 0
                 ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#f8fbf9;border:1px solid #dceae1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <div style="font-size:13px;color:#16271f;">
-                      Advance / Total Fee: <b>₹${total}</b> <small>(Service: ₹${srv}${govt > 0 ? ` + Govt: ₹${govt}` : ""})</small><br>
-                      Payment Status: <span style="font-weight:800;color:${isPaid ? "#087443" : isVerifying ? "#1d4e89" : "#a61b1b"};">${escapeHtml(r.paymentStatus || "Unpaid")}</span>
-                      ${r.utrNumber ? ` <small style="font-family:monospace;color:#3d5c4b;">(UTR: ${escapeHtml(r.utrNumber)})</small>` : ""}
+                      Payable Amount: <b>₹${total}</b><br>
+                      Payment Status: <span style="font-weight:800;color:${isPaid ? "#087443" : "#a61b1b"};">${escapeHtml(r.paymentStatus || "Unpaid")}</span>
                     </div>
                     ${
                       !isPaid
                         ? `<button type="button" onclick="togglePayDrawer('${r.id}')" style="background:#087443;color:#fff;border:0;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;">
-                            💳 ${isVerifying ? "View QR / Update UTR" : `Pay ₹${total} (QR / UPI)`}
+                            💳 Pay ₹${total} (QR / UPI)
                           </button>`
                         : ""
                     }
@@ -316,21 +281,17 @@ function renderRequests(docsMap, listEl) {
                         <div style="font-size:11px;font-weight:700;color:#2f523f;margin-top:4px;">Scan with any UPI App</div>
                         <div style="font-family:monospace;font-size:11px;color:#087443;font-weight:800;">${UPI_PAYEE_ID}</div>
                       </div>
-                      <div style="display:flex;flex-direction:column;gap:8px;">
-                        <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:10px 12px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:800;">
+                      <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="padding:10px 12px;border-radius:9px;background:#fff;border:1px solid #cde4d5;">
+                          <span style="font-size:11px;color:#4a6757;display:block;font-weight:700;">Payable Amount</span>
+                          <strong style="font-size:20px;color:#087443;">₹${total}</strong>
+                        </div>
+                        <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:11px 12px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:800;">
                           📲 Pay ₹${total} via UPI App
                         </a>
-                        <button type="button" onclick="copyRequestPayLink('${escapeHtml(ref)}', this)" style="border:1px solid #087443;background:#fff;color:#087443;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;">
+                        <button type="button" onclick="copyRequestPayLink('${escapeHtml(ref)}', this)" style="border:1px solid #087443;background:#fff;color:#087443;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;">
                           🔗 Copy Payment Link
                         </button>
-                        <div style="margin-top:4px;">
-                          <label style="font-size:11px;font-weight:800;color:#163d2b;display:block;margin-bottom:4px;">Enter 12-Digit UPI UTR / Ref No.:</label>
-                          <div style="display:flex;gap:6px;">
-                            <input type="text" id="utrInput_${r.id}" value="${escapeHtml(r.utrNumber || "")}" maxlength="24" placeholder="e.g. 432198765432" style="flex:1;padding:8px;border:1px solid #c5ddd0;border-radius:8px;font-family:monospace;font-size:12.5px;">
-                            <button type="button" onclick="submitRequestUtr('${r.id}')" style="background:#087443;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">Save UTR</button>
-                          </div>
-                          <div id="utrMsg_${r.id}" style="font-size:11.5px;font-weight:700;margin-top:4px;"></div>
-                        </div>
                       </div>
                     </div>
                   </div>`
