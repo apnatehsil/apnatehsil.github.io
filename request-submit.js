@@ -7,8 +7,7 @@ import {
   getFirestore,
   onSnapshot,
   runTransaction,
-  serverTimestamp,
-  updateDoc
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const UPI_PAYEE_ID = "keshavmehta2020.1-2@okhdfcbank";
@@ -22,12 +21,12 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let livePricing = {
-  deed_copy: { fee: 499, govtNote: "Govt Fee", tat: "Est. 3–5 Working Days" },
-  jamabandi: { fee: 299, govtNote: "Govt Fee", tat: "Est. 1–3 Working Days" },
-  mutation: { fee: 349, govtNote: "Govt Fee", tat: "Est. 2–4 Working Days" },
-  girdawari: { fee: 299, govtNote: "Govt Fee", tat: "Est. 2–4 Working Days" },
-  property_search: { fee: 1499, govtNote: "Govt Fee", tat: "Est. 5–7 Working Days" },
-  other_revenue: { fee: 399, govtNote: "Stamp Duty", tat: "Est. 1–2 Working Days" },
+  deed_copy: { fee: 450, tat: "Est. 3–5 Working Days" },
+  jamabandi: { fee: 150, tat: "Est. 1–3 Working Days" },
+  mutation: { fee: 250, tat: "Est. 2–4 Working Days" },
+  girdawari: { fee: 750, tat: "Est. 2–4 Working Days" },
+  property_search: { fee: 2500, tat: "Est. 5–7 Working Days" },
+  other_revenue: { fee: 500, tat: "Est. 1–2 Working Days" },
   fast_track: { fee: 499 }
 };
 
@@ -52,7 +51,7 @@ function applyPricingToUI() {
     const item = livePricing[key];
     const pEl = document.getElementById(`price-${key}`);
     const tEl = document.getElementById(`tat-${key}`);
-    if (pEl) pEl.textContent = `Starting ₹${item.fee} + ${item.govtNote || "Govt Fee"}`;
+    if (pEl) pEl.textContent = `Starting ₹${item.fee}`;
     if (tEl && item.tat) tEl.textContent = item.tat;
   });
   updateFormFeeEstimate();
@@ -74,9 +73,9 @@ function updateFormFeeEstimate() {
   const totalEst = baseFee + fastFee;
 
   box.style.display = "block";
-  box.innerHTML = `Advance ApnaTehsil Facilitation Fee: <strong>₹${totalEst}</strong>${
+  box.innerHTML = `Payable Facilitation Charge: <strong>₹${totalEst}</strong>${
     fastFee > 0 ? ` (Includes ₹${fastFee} Fast Track priority)` : ""
-  } + Official ${livePricing[srv].govtNote || "Govt Fee"} at actuals.`;
+  }`;
 }
 
 onSnapshot(
@@ -140,7 +139,7 @@ async function uploadToGoogleDrive(file, prefixName, category) {
   return result;
 }
 
-function renderAdvancePaymentBox(container, docId, refId, amount, serviceLabel) {
+function renderPaymentBox(container, refId, amount, serviceLabel) {
   const upiLink = buildUpiDeepLink(amount, refId);
   const qrUrl = buildQrImageUrl(upiLink);
   const shareablePayUrl = `${window.location.origin}/account.html?pay=${encodeURIComponent(refId)}`;
@@ -153,7 +152,7 @@ function renderAdvancePaymentBox(container, docId, refId, amount, serviceLabel) 
           ✅ Request ${refId} Created (${serviceLabel})
         </div>
         <p style="margin:4px 0 0;font-size:13px;color:#1e4a34;font-weight:500;">
-          Complete your advance facilitation payment of <strong>₹${amount}</strong> via UPI QR or UPI App to start immediate Tehsil verification.
+          Complete your payment of <strong>₹${amount}</strong> via UPI QR or UPI App to start immediate Tehsil verification.
         </p>
       </div>
 
@@ -168,33 +167,20 @@ function renderAdvancePaymentBox(container, docId, refId, amount, serviceLabel) 
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="padding:10px 12px;border-radius:10px;background:#f2faf4;border:1px solid #cde4d5;">
-            <span style="font-size:11px;color:#4a6757;display:block;">Payable Advance Amount</span>
-            <strong style="font-size:22px;color:#087443;">₹${amount}</strong>
-            <span style="font-size:11px;color:#5c7065;display:block;">Ref: ${refId}</span>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="padding:12px 14px;border-radius:10px;background:#f2faf4;border:1px solid #cde4d5;">
+            <span style="font-size:11.5px;color:#4a6757;display:block;font-weight:700;">Payable Amount</span>
+            <strong style="font-size:26px;color:#087443;">₹${amount}</strong>
+            <span style="font-size:11.5px;color:#5c7065;display:block;margin-top:2px;">Ref: ${refId}</span>
           </div>
 
-          <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:11px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800;">
+          <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:12px 14px;border-radius:10px;text-decoration:none;font-size:13.5px;font-weight:800;">
             📲 Pay ₹${amount} via UPI App
           </a>
 
-          <button type="button" id="copyPayLinkBtn" style="border:1px solid #087443;background:#fff;color:#087443;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">
+          <button type="button" id="copyPayLinkBtn" style="border:1px solid #087443;background:#fff;color:#087443;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;">
             🔗 Copy Payment Link (${refId})
           </button>
-
-          <div style="border-top:1px dashed #cfe0d6;padding-top:10px;">
-            <label style="font-size:11.5px;font-weight:800;color:#163d2b;display:block;margin-bottom:5px;">
-              Already Paid? Enter 12-Digit UPI UTR / Ref No.:
-            </label>
-            <div style="display:flex;gap:6px;">
-              <input type="text" id="inlineUtrInput" maxlength="24" placeholder="e.g. 432198765432" style="flex:1;padding:9px 10px;border:1.5px solid #c5ddd0;border-radius:8px;font-family:monospace;font-size:13px;">
-              <button type="button" id="inlineSaveUtrBtn" style="background:#087443;color:#fff;border:0;padding:9px 13px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">
-                Verify
-              </button>
-            </div>
-            <div id="inlineUtrStatus" style="font-size:12px;margin-top:5px;font-weight:700;"></div>
-          </div>
         </div>
       </div>
 
@@ -215,40 +201,6 @@ function renderAdvancePaymentBox(container, docId, refId, amount, serviceLabel) 
       window.prompt("Copy this payment link:", shareablePayUrl);
     }
   });
-
-  document.getElementById("inlineSaveUtrBtn")?.addEventListener("click", async (e) => {
-    const utrVal = document.getElementById("inlineUtrInput")?.value.trim();
-    const utrStatusEl = document.getElementById("inlineUtrStatus");
-    if (!utrVal || utrVal.length < 6) {
-      if (utrStatusEl) {
-        utrStatusEl.style.color = "#a61b1b";
-        utrStatusEl.textContent = "Please enter a valid UPI Transaction ID / 12-digit UTR.";
-      }
-      return;
-    }
-    e.target.disabled = true;
-    e.target.textContent = "Saving…";
-    try {
-      await updateDoc(doc(db, "requests", docId), {
-        utrNumber: utrVal,
-        paymentStatus: "Verification Pending",
-        paymentSubmittedAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      if (utrStatusEl) {
-        utrStatusEl.style.color = "#087443";
-        utrStatusEl.textContent = `✓ UTR ${utrVal} submitted! Our team will verify and start processing.`;
-      }
-    } catch (err) {
-      if (utrStatusEl) {
-        utrStatusEl.style.color = "#a61b1b";
-        utrStatusEl.textContent = "Could not save UTR: " + err.message;
-      }
-    } finally {
-      e.target.disabled = false;
-      e.target.textContent = "Verify";
-    }
-  });
 }
 
 const form = document.getElementById("requestForm");
@@ -267,7 +219,7 @@ if (form && button && statusBox) {
       button.textContent = "Sign In to Submit Request";
       button.dataset.requiresAuth = "true";
     } else {
-      button.textContent = "Submit & Proceed to Advance Payment →";
+      button.textContent = "Submit & Proceed for Payment →";
       button.dataset.requiresAuth = "false";
     }
   });
@@ -293,7 +245,7 @@ if (form && button && statusBox) {
 
     if (!form.reportValidity()) return;
 
-    const originalLabel = "Submit & Proceed to Advance Payment →";
+    const originalLabel = "Submit & Proceed for Payment →";
     button.disabled = true;
     button.textContent = "Submitting…";
     setStatus("Generating Request ID…");
@@ -376,7 +328,6 @@ if (form && button && statusBox) {
         govtFee: 0,
         serviceFee: estServiceFee,
         paymentStatus: "Unpaid",
-        utrNumber: "",
         customerRemark: "",
         internalNotes: "",
         documentLink: "",
@@ -384,7 +335,7 @@ if (form && button && statusBox) {
         updatedAt: serverTimestamp()
       };
 
-      const docRef = await addDoc(collection(db, "requests"), requestData);
+      await addDoc(collection(db, "requests"), requestData);
 
       form.reset();
       if (districtSelect) {
@@ -392,9 +343,8 @@ if (form && button && statusBox) {
       }
       updateFormFeeEstimate();
 
-      renderAdvancePaymentBox(
+      renderPaymentBox(
         statusBox,
-        docRef.id,
         logicalRequestId,
         estServiceFee,
         serviceNames[srvVal] || srvVal
