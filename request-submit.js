@@ -26,7 +26,7 @@ let livePricing = {
   jamabandi: { fee: 150, tat: "Est. 1–3 Working Days" },
   mutation: { fee: 250, tat: "Est. 2–4 Working Days" },
   girdawari: { fee: 750, tat: "Est. 2–4 Working Days" },
-  property_search: { fee: 2500, tat: "Est. 5–7 Working Days" },
+  property_search: { fee: 4250, tat: "Est. 5–7 Working Days" },
   other_revenue: { fee: 500, tat: "Est. 1–2 Working Days" },
   fast_track: { fee: 499 }
 };
@@ -215,7 +215,7 @@ function renderPaymentBox(container, refId, feeSummary, serviceLabel) {
       e.target.textContent = "✓ Payment Link Copied!";
       setTimeout(() => {
         e.target.textContent = `🔗 Copy Payment Link (${refId})`;
-      }, 2500);
+      }, 4250);
     } catch {
       window.prompt("Copy this payment link:", shareablePayUrl);
     }
