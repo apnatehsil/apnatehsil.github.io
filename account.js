@@ -13,10 +13,16 @@ import {
 import {
   getFirestore,
   collection,
+  doc,
   query,
   where,
-  onSnapshot
+  onSnapshot,
+  updateDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const UPI_PAYEE_ID = "keshavmehta2020.1-2@okhdfcbank";
+const UPI_PAYEE_NAME = "ApnaTehsil";
 
 const FALLBACK_CFG = {
   apiKey: "AIzaSyBsEZ3sfWBxptfpCeiTmaCGA78H2w9ZVAQ",
@@ -34,10 +40,22 @@ const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 const $ = (id) => document.getElementById(id);
 
+const urlParams = new URLSearchParams(window.location.search);
+const autoOpenPayRef = (urlParams.get("pay") || "").trim().toUpperCase();
+
 let mode = "login";
 let activeUid = null;
 let unsubByUid = null;
 let unsubByEmail = null;
+
+function buildUpiDeepLink(amount, refId) {
+  const amtStr = Number(amount || 0).toFixed(2);
+  return `upi://pay?pa=${encodeURIComponent(UPI_PAYEE_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent("ApnaTehsil " + refId)}`;
+}
+
+function buildQrImageUrl(upiUri) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(upiUri)}`;
+}
 
 function stopListeners() {
   if (unsubByUid) {
@@ -171,6 +189,57 @@ function escapeHtml(str) {
   }[m]));
 }
 
+window.togglePayDrawer = (docId) => {
+  const drawer = document.getElementById(`payDrawer_${docId}`);
+  if (!drawer) return;
+  drawer.style.display = drawer.style.display === "none" ? "block" : "none";
+};
+
+window.copyRequestPayLink = async (refId, btnEl) => {
+  const shareUrl = `${window.location.origin}/account.html?pay=${encodeURIComponent(refId)}`;
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    if (btnEl) {
+      btnEl.textContent = "✓ Link Copied!";
+      setTimeout(() => {
+        btnEl.textContent = "🔗 Copy Payment Link";
+      }, 2500);
+    }
+  } catch {
+    window.prompt("Copy this payment link:", shareUrl);
+  }
+};
+
+window.submitRequestUtr = async (docId) => {
+  const input = document.getElementById(`utrInput_${docId}`);
+  const msgEl = document.getElementById(`utrMsg_${docId}`);
+  const utr = (input?.value || "").trim();
+  if (!utr || utr.length < 6) {
+    if (msgEl) {
+      msgEl.style.color = "#a61b1b";
+      msgEl.textContent = "Enter a valid 12-digit UPI UTR / Transaction ID.";
+    }
+    return;
+  }
+  try {
+    await updateDoc(doc(db, "requests", docId), {
+      utrNumber: utr,
+      paymentStatus: "Verification Pending",
+      paymentSubmittedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    if (msgEl) {
+      msgEl.style.color = "#087443";
+      msgEl.textContent = `✓ UTR ${utr} saved! Admin will verify shortly.`;
+    }
+  } catch (err) {
+    if (msgEl) {
+      msgEl.style.color = "#a61b1b";
+      msgEl.textContent = "Error: " + err.message;
+    }
+  }
+};
+
 function renderRequests(docsMap, listEl) {
   const docs = Array.from(docsMap.values()).sort(
     (a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
@@ -196,6 +265,11 @@ function renderRequests(docsMap, listEl) {
         const govt = Number(r.govtFee) || 0;
         const srv = Number(r.serviceFee) || 0;
         const total = govt + srv;
+        const isPaid = r.paymentStatus === "Paid";
+        const isVerifying = r.paymentStatus === "Verification Pending";
+        const shouldAutoOpen = autoOpenPayRef && ref.toUpperCase() === autoOpenPayRef && !isPaid;
+        const upiLink = buildUpiDeepLink(total, ref);
+        const qrUrl = buildQrImageUrl(upiLink);
 
         return `
           <div style="border:1.5px solid #d5e6dc;border-radius:14px;padding:16px;margin-top:12px;background:#fff;box-shadow:0 5px 0 #dceae1, 0 10px 20px rgba(20,61,36,0.06);">
@@ -206,20 +280,63 @@ function renderRequests(docsMap, listEl) {
               </div>
               <span style="background:#e3f7e9;color:#087443;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;">${escapeHtml(r.status || "Submitted")}</span>
             </div>
+
             <p style="margin:9px 0 4px;font-size:13px;color:#486455;">
               📍 ${escapeHtml(r.village || "")}, Tehsil ${escapeHtml(r.tehsil || "")}, ${escapeHtml(r.district || "")} • Submitted: ${dateStr}
             </p>
             <p style="margin:4px 0;font-size:13px;color:#486455;">
               Owner: <b>${escapeHtml(r.owner || "-")}</b> ${r.record ? `• Record: ${escapeHtml(r.record)}` : ""}
             </p>
+
             ${
               total > 0
-                ? `<p style="margin:6px 0 0;font-size:13px;color:#16271f;">
-                    Charges: <b>₹${total}</b> (Service: ₹${srv}${govt > 0 ? ` + Govt: ₹${govt}` : ""}) — 
-                    <span style="font-weight:800;color:${r.paymentStatus === "Paid" ? "#087443" : "#9a6000"};">${escapeHtml(r.paymentStatus || "Unpaid")}</span>
-                   </p>`
+                ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#f8fbf9;border:1px solid #dceae1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <div style="font-size:13px;color:#16271f;">
+                      Advance / Total Fee: <b>₹${total}</b> <small>(Service: ₹${srv}${govt > 0 ? ` + Govt: ₹${govt}` : ""})</small><br>
+                      Payment Status: <span style="font-weight:800;color:${isPaid ? "#087443" : isVerifying ? "#1d4e89" : "#a61b1b"};">${escapeHtml(r.paymentStatus || "Unpaid")}</span>
+                      ${r.utrNumber ? ` <small style="font-family:monospace;color:#3d5c4b;">(UTR: ${escapeHtml(r.utrNumber)})</small>` : ""}
+                    </div>
+                    ${
+                      !isPaid
+                        ? `<button type="button" onclick="togglePayDrawer('${r.id}')" style="background:#087443;color:#fff;border:0;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;">
+                            💳 ${isVerifying ? "View QR / Update UTR" : `Pay ₹${total} (QR / UPI)`}
+                          </button>`
+                        : ""
+                    }
+                  </div>`
                 : ""
             }
+
+            ${
+              total > 0 && !isPaid
+                ? `<div id="payDrawer_${r.id}" style="display:${shouldAutoOpen ? "block" : "none"};margin-top:10px;padding:14px;border-radius:12px;background:#f2faf4;border:1.5px solid #b8dfc4;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:center;">
+                      <div style="text-align:center;">
+                        <img src="${qrUrl}" alt="UPI QR for ${escapeHtml(ref)}" width="180" height="180" style="border-radius:10px;background:#fff;padding:6px;border:1px solid #cde4d5;">
+                        <div style="font-size:11px;font-weight:700;color:#2f523f;margin-top:4px;">Scan with any UPI App</div>
+                        <div style="font-family:monospace;font-size:11px;color:#087443;font-weight:800;">${UPI_PAYEE_ID}</div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:8px;">
+                        <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:10px 12px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:800;">
+                          📲 Pay ₹${total} via UPI App
+                        </a>
+                        <button type="button" onclick="copyRequestPayLink('${escapeHtml(ref)}', this)" style="border:1px solid #087443;background:#fff;color:#087443;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;">
+                          🔗 Copy Payment Link
+                        </button>
+                        <div style="margin-top:4px;">
+                          <label style="font-size:11px;font-weight:800;color:#163d2b;display:block;margin-bottom:4px;">Enter 12-Digit UPI UTR / Ref No.:</label>
+                          <div style="display:flex;gap:6px;">
+                            <input type="text" id="utrInput_${r.id}" value="${escapeHtml(r.utrNumber || "")}" maxlength="24" placeholder="e.g. 432198765432" style="flex:1;padding:8px;border:1px solid #c5ddd0;border-radius:8px;font-family:monospace;font-size:12.5px;">
+                            <button type="button" onclick="submitRequestUtr('${r.id}')" style="background:#087443;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">Save UTR</button>
+                          </div>
+                          <div id="utrMsg_${r.id}" style="font-size:11.5px;font-weight:700;margin-top:4px;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>`
+                : ""
+            }
+
             ${
               r.customerRemark
                 ? `<div style="margin-top:9px;padding:9px 12px;background:#eff8f2;border:1px solid #cbe4d4;border-radius:9px;font-size:13px;color:#123d28;"><b>Coordinator Update:</b> ${escapeHtml(r.customerRemark)}</div>`
@@ -247,14 +364,12 @@ onAuthStateChanged(auth, (user) => {
     return;
   }
 
-  // Always keep only My Requests screen visible when signed in
   if ($("authPanel")) $("authPanel").style.display = "none";
   if ($("signedPanel")) $("signedPanel").style.display = "block";
   if ($("signedEmail")) {
     $("signedEmail").textContent = user.email || user.displayName || user.uid;
   }
 
-  // Avoid tearing down and re-subscribing if the same user's token refreshed
   if (activeUid === user.uid && unsubByUid) {
     return;
   }
@@ -285,7 +400,6 @@ onAuthStateChanged(auth, (user) => {
     }
   );
 
-  // Also match requests submitted with the same email address
   if (user.email) {
     const qEmail = query(collection(db, "requests"), where("userEmail", "==", user.email));
     unsubByEmail = onSnapshot(
@@ -296,9 +410,7 @@ onAuthStateChanged(auth, (user) => {
           renderRequests(mergedDocs, listEl);
         }
       },
-      () => {
-        // Ignore if Firestore rules restrict email-based query
-      }
+      () => {}
     );
   }
 });
