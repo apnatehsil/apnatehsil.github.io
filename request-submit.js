@@ -12,6 +12,7 @@ import {
 
 const UPI_PAYEE_ID = "keshavmehta2020.1-2@okhdfcbank";
 const UPI_PAYEE_NAME = "ApnaTehsil";
+const GST_RATE = 0.18;
 
 const DRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyDF6Nz3DWzrcz0DkXcVFw11kqSv3hGm2DBxAEaJUpaVmP5cfgTXtVkmSMWfXMPq_HSvg/exec";
 const DRIVE_UPLOAD_SECRET = "ApnaTehsil2026SecureKey";
@@ -30,9 +31,16 @@ let livePricing = {
   fast_track: { fee: 499 }
 };
 
+function calculateFeeWithGst(baseFee) {
+  const cleanBase = Math.max(0, Math.round(Number(baseFee) || 0));
+  const gstAmount = Math.round(cleanBase * GST_RATE);
+  const totalWithGst = cleanBase + gstAmount;
+  return { baseFee: cleanBase, gstAmount, totalWithGst };
+}
+
 function buildUpiDeepLink(amount, refId) {
   const amtStr = Number(amount || 0).toFixed(2);
-  const note = encodeURIComponent(`ApnaTehsil ${refId}`);
+  const note = encodeURIComponent(`ApnaTehsil ${refId} Incl GST`);
   const pn = encodeURIComponent(UPI_PAYEE_NAME);
   return `upi://pay?pa=${encodeURIComponent(UPI_PAYEE_ID)}&pn=${pn}&am=${amtStr}&cu=INR&tn=${note}`;
 }
@@ -45,13 +53,13 @@ function applyPricingToUI() {
   Object.keys(livePricing).forEach((key) => {
     if (key === "fast_track") {
       const ftEl = document.getElementById("price-fast_track");
-      if (ftEl) ftEl.textContent = `+ ₹${livePricing.fast_track.fee}`;
+      if (ftEl) ftEl.textContent = `+ ₹${livePricing.fast_track.fee} (+ 18% GST)`;
       return;
     }
     const item = livePricing[key];
     const pEl = document.getElementById(`price-${key}`);
     const tEl = document.getElementById(`tat-${key}`);
-    if (pEl) pEl.textContent = `Starting ₹${item.fee}`;
+    if (pEl) pEl.textContent = `Starting ₹${item.fee} (+ 18% GST)`;
     if (tEl && item.tat) tEl.textContent = item.tat;
   });
   updateFormFeeEstimate();
@@ -68,14 +76,21 @@ function updateFormFeeEstimate() {
     return;
   }
 
-  const baseFee = Number(livePricing[srv].fee) || 0;
+  const serviceBase = Number(livePricing[srv].fee) || 0;
   const fastFee = proc === "fast_track" ? Number(livePricing.fast_track?.fee) || 499 : 0;
-  const totalEst = baseFee + fastFee;
+  const { baseFee, gstAmount, totalWithGst } = calculateFeeWithGst(serviceBase + fastFee);
 
   box.style.display = "block";
-  box.innerHTML = `Payable Facilitation Charge: <strong>₹${totalEst}</strong>${
-    fastFee > 0 ? ` (Includes ₹${fastFee} Fast Track priority)` : ""
-  }`;
+  box.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <span>
+        Service Charge: <strong>₹${baseFee}</strong>${fastFee > 0 ? ` (incl. ₹${fastFee} Fast Track)` : ""} + 18% GST: <strong>₹${gstAmount}</strong>
+      </span>
+      <span style="font-size:15px;">
+        Payable Amount: <strong>₹${totalWithGst}</strong> (Incl. 18% GST)
+      </span>
+    </div>
+  `;
 }
 
 onSnapshot(
@@ -139,8 +154,9 @@ async function uploadToGoogleDrive(file, prefixName, category) {
   return result;
 }
 
-function renderPaymentBox(container, refId, amount, serviceLabel) {
-  const upiLink = buildUpiDeepLink(amount, refId);
+function renderPaymentBox(container, refId, feeSummary, serviceLabel) {
+  const { baseFee, gstAmount, totalWithGst } = feeSummary;
+  const upiLink = buildUpiDeepLink(totalWithGst, refId);
   const qrUrl = buildQrImageUrl(upiLink);
   const shareablePayUrl = `${window.location.origin}/account.html?pay=${encodeURIComponent(refId)}`;
 
@@ -152,13 +168,13 @@ function renderPaymentBox(container, refId, amount, serviceLabel) {
           ✅ Request ${refId} Created (${serviceLabel})
         </div>
         <p style="margin:4px 0 0;font-size:13px;color:#1e4a34;font-weight:500;">
-          Complete your payment of <strong>₹${amount}</strong> via UPI QR or UPI App to start immediate Tehsil verification.
+          Complete your payment of <strong>₹${totalWithGst}</strong> (₹${baseFee} + ₹${gstAmount} GST @ 18%) via UPI QR or UPI App to start Tehsil verification.
         </p>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:center;background:#fff;padding:16px;border-radius:14px;border:1.5px solid #bfe0cc;">
         <div style="text-align:center;">
-          <img src="${qrUrl}" alt="Scan UPI QR to Pay ₹${amount}" width="200" height="200" style="border-radius:12px;border:1px solid #d5e6dc;padding:6px;background:#fff;">
+          <img src="${qrUrl}" alt="Scan UPI QR to Pay ₹${totalWithGst}" width="200" height="200" style="border-radius:12px;border:1px solid #d5e6dc;padding:6px;background:#fff;">
           <div style="margin-top:6px;font-size:11px;font-weight:700;color:#3d5c4b;">
             Scan with GPay / PhonePe / Paytm / BHIM
           </div>
@@ -169,13 +185,16 @@ function renderPaymentBox(container, refId, amount, serviceLabel) {
 
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div style="padding:12px 14px;border-radius:10px;background:#f2faf4;border:1px solid #cde4d5;">
-            <span style="font-size:11.5px;color:#4a6757;display:block;font-weight:700;">Payable Amount</span>
-            <strong style="font-size:26px;color:#087443;">₹${amount}</strong>
-            <span style="font-size:11.5px;color:#5c7065;display:block;margin-top:2px;">Ref: ${refId}</span>
+            <span style="font-size:11.5px;color:#4a6757;display:block;font-weight:700;">Payable Amount (Incl. 18% GST)</span>
+            <strong style="font-size:26px;color:#087443;">₹${totalWithGst}</strong>
+            <span style="font-size:11.5px;color:#3f5e4d;display:block;margin-top:3px;">
+              Base Charge: ₹${baseFee} + 18% GST: ₹${gstAmount}
+            </span>
+            <span style="font-size:11px;color:#5c7065;display:block;margin-top:2px;">Ref: ${refId}</span>
           </div>
 
           <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:12px 14px;border-radius:10px;text-decoration:none;font-size:13.5px;font-weight:800;">
-            📲 Pay ₹${amount} via UPI App
+            📲 Pay ₹${totalWithGst} via UPI App
           </a>
 
           <button type="button" id="copyPayLinkBtn" style="border:1px solid #087443;background:#fff;color:#087443;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;">
@@ -273,9 +292,10 @@ if (form && button && statusBox) {
 
       const srvVal = serviceSelect?.value || "";
       const procVal = processingSelect?.value || "regular";
-      const estServiceFee =
+      const rawBaseFee =
         (Number(livePricing[srvVal]?.fee) || 0) +
         (procVal === "fast_track" ? Number(livePricing.fast_track?.fee) || 499 : 0);
+      const feeSummary = calculateFeeWithGst(rawBaseFee);
 
       const logicalRequestId = await generateLogicalRequestId();
 
@@ -326,7 +346,10 @@ if (form && button && statusBox) {
         assignedToPhone: "",
         dueDate: "",
         govtFee: 0,
-        serviceFee: estServiceFee,
+        baseServiceFee: feeSummary.baseFee,
+        gstRate: 18,
+        gstAmount: feeSummary.gstAmount,
+        serviceFee: feeSummary.totalWithGst,
         paymentStatus: "Unpaid",
         customerRemark: "",
         internalNotes: "",
@@ -346,7 +369,7 @@ if (form && button && statusBox) {
       renderPaymentBox(
         statusBox,
         logicalRequestId,
-        estServiceFee,
+        feeSummary,
         serviceNames[srvVal] || srvVal
       );
       statusBox.scrollIntoView({ behavior: "smooth", block: "center" });
