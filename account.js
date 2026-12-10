@@ -47,7 +47,7 @@ let unsubByEmail = null;
 
 function buildUpiDeepLink(amount, refId) {
   const amtStr = Number(amount || 0).toFixed(2);
-  return `upi://pay?pa=${encodeURIComponent(UPI_PAYEE_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent("ApnaTehsil " + refId)}`;
+  return `upi://pay?pa=${encodeURIComponent(UPI_PAYEE_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent("ApnaTehsil " + refId + " Incl GST")}`;
 }
 
 function buildQrImageUrl(upiUri) {
@@ -231,6 +231,8 @@ function renderRequests(docsMap, listEl) {
         const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "Just now";
         const govt = Number(r.govtFee) || 0;
         const srv = Number(r.serviceFee) || 0;
+        const gstAmt = Number(r.gstAmount) || 0;
+        const baseAmt = Number(r.baseServiceFee) || Math.max(0, srv - gstAmt);
         const total = govt + srv;
         const isPaid = r.paymentStatus === "Paid";
         const shouldAutoOpen = autoOpenPayRef && ref.toUpperCase() === autoOpenPayRef && !isPaid;
@@ -258,7 +260,7 @@ function renderRequests(docsMap, listEl) {
               total > 0
                 ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#f8fbf9;border:1px solid #dceae1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <div style="font-size:13px;color:#16271f;">
-                      Payable Amount: <b>₹${total}</b><br>
+                      Payable Amount: <b>₹${total}</b> <small style="color:#486455;">(Incl. 18% GST${gstAmt > 0 ? `: ₹${baseAmt} + ₹${gstAmt} GST` : ""})</small><br>
                       Payment Status: <span style="font-weight:800;color:${isPaid ? "#087443" : "#a61b1b"};">${escapeHtml(r.paymentStatus || "Unpaid")}</span>
                     </div>
                     ${
@@ -283,8 +285,9 @@ function renderRequests(docsMap, listEl) {
                       </div>
                       <div style="display:flex;flex-direction:column;gap:10px;">
                         <div style="padding:10px 12px;border-radius:9px;background:#fff;border:1px solid #cde4d5;">
-                          <span style="font-size:11px;color:#4a6757;display:block;font-weight:700;">Payable Amount</span>
+                          <span style="font-size:11px;color:#4a6757;display:block;font-weight:700;">Payable Amount (Incl. 18% GST)</span>
                           <strong style="font-size:20px;color:#087443;">₹${total}</strong>
+                          ${gstAmt > 0 ? `<span style="font-size:11px;color:#5c7065;display:block;">Base: ₹${baseAmt} + 18% GST: ₹${gstAmt}</span>` : ""}
                         </div>
                         <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:11px 12px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:800;">
                           📲 Pay ₹${total} via UPI App
