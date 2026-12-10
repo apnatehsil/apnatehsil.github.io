@@ -111,7 +111,7 @@
     <h2>Team &amp; Admin Login</h2>
     <p>Sign in with your authorized ApnaTehsil staff credentials.</p>
     <div id="loginAlert" class="alert"></div>
-    <form id="adminLoginForm">
+    <form id="adminLoginForm" onsubmit="return false;">
       <div class="field">
         <label>Staff Email *</label>
         <input type="email" id="adminEmail" required placeholder="name@apnatehsil.com">
@@ -120,7 +120,7 @@
         <label>Password *</label>
         <input type="password" id="adminPassword" required placeholder="••••••••">
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In to Portal</button>
+      <button type="submit" id="adminSignInBtn" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In to Portal</button>
     </form>
   </section>
 
@@ -194,4 +194,847 @@
         <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Changes saved here immediately update the prices shown on <b>index.html</b> and auto-calculate default service fees for new requests.</p>
         <form id="pricingForm">
           <div class="pricing-grid" id="pricingFieldsContainer"></div>
-          <div style="margin-top:18px;display:flex;align-
+          <div style="margin-top:18px;display:flex;align-items:center;gap:14px;">
+            <button type="submit" class="btn btn-primary" id="savePricingBtn">Save All Charges</button>
+            <span id="pricingSaveStatus" style="font-size:13px;font-weight:700;color:var(--primary);"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TEAM MANAGEMENT TAB (Admin Only) -->
+    <div id="teamTab" style="display:none;">
+      <div class="card-panel">
+        <h3 style="margin:0 0 6px;">Register / Update Team Member Role</h3>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">First create the user in Firebase Authentication (or have them sign up on account.html), copy their Firebase <b>User UID</b>, and register them here so they can log into admin.html.</p>
+        <form id="staffForm" class="grid-3">
+          <div class="field"><label>Firebase User UID *</label><input type="text" id="staffUid" required placeholder="Paste UID from Firebase Auth"></div>
+          <div class="field"><label>Full Name *</label><input type="text" id="staffName" required placeholder="e.g., Subhash Kumar"></div>
+          <div class="field"><label>WhatsApp Mobile *</label><input type="text" id="staffPhone" required placeholder="9198xxxxxxxx"></div>
+          <div class="field"><label>Email *</label><input type="email" id="staffEmail" required placeholder="staff@apnatehsil.com"></div>
+          <div class="field">
+            <label>Role *</label>
+            <select id="staffRole">
+              <option value="executive">Field Executive (Assigned Tasks Only)</option>
+              <option value="admin">Admin (Full Access &amp; Assignment)</option>
+            </select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Save Team Member</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Role</th><th>UID</th><th>Action</th></tr>
+          </thead>
+          <tbody id="teamTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- EDIT & ASSIGN REQUEST MODAL -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="modalTitle">Manage Request</h3>
+        <button type="button" class="btn btn-outline" id="closeModalBtn">✕ Close</button>
+      </div>
+      <form id="editRequestForm">
+        <input type="hidden" id="editDocId">
+
+        <div class="section-divider">1. Task Assignment &amp; Workflow Status</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Status *</label>
+            <select id="editStatus">
+              <option value="Submitted">Submitted</option>
+              <option value="Docs Verified">Docs Verified</option>
+              <option value="Applied at Tehsil">Applied at Tehsil</option>
+              <option value="Ready for Delivery">Ready for Delivery</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Assign To Team Member</label>
+            <select id="editAssignee">
+              <option value="">-- Unassigned --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target Due Date</label>
+            <input type="date" id="editDueDate">
+          </div>
+        </div>
+
+        <div class="section-divider">2. Edit Request &amp; Revenue Record Details</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Service Type</label>
+            <select id="editService">
+              <option value="jamabandi">Jamabandi / Fard</option>
+              <option value="mutation">Mutation / Intkal</option>
+              <option value="deed_copy">Certified Deed Copy</option>
+              <option value="girdawari">Khasra Girdawari Record</option>
+              <option value="property_search">13-Year Title Chain Package</option>
+              <option value="other_revenue">Rent Agreement / Other Revenue Service</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Processing Speed</label>
+            <select id="editProcessing">
+              <option value="regular">Regular Assistance</option>
+              <option value="fast_track">Fast Track</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>District</label>
+            <input type="text" id="editDistrict">
+          </div>
+          <div class="field">
+            <label>Tehsil</label>
+            <input type="text" id="editTehsil">
+          </div>
+          <div class="field">
+            <label>Sub-Tehsil</label>
+            <input type="text" id="editSubTehsil">
+          </div>
+          <div class="field">
+            <label>Village / Location</label>
+            <input type="text" id="editVillage">
+          </div>
+          <div class="field">
+            <label>Owner Name (on Record)</label>
+            <input type="text" id="editOwner">
+          </div>
+          <div class="field">
+            <label>Khewat / Khatoni / Khasra</label>
+            <input type="text" id="editRecord">
+          </div>
+          <div class="field">
+            <label>Purpose / Bank</label>
+            <input type="text" id="editPurposeBank">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Customer Name</label>
+            <input type="text" id="editCustomer">
+          </div>
+          <div class="field">
+            <label>Customer Mobile</label>
+            <input type="text" id="editMobile">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Customer Additional Info (Submitted by Client)</label>
+          <textarea id="editAdditionalInfo" rows="2"></textarea>
+        </div>
+
+        <div id="customerAttachmentBox" style="display:none;margin-bottom:12px;padding:10px 12px;background:#f2faf4;border:1px solid #cbe7d3;border-radius:8px;font-size:13px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              📎 <b>Customer Uploaded File:</b> <a id="customerAttachmentLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#087443;font-weight:700;">View / Download</a>
+            </div>
+            <button type="button" id="deleteCustomerDocBtn" class="btn btn-danger" style="padding:4px 10px;font-size:11px;">🗑 Remove Client File</button>
+          </div>
+        </div>
+
+        <div class="section-divider">3. Billing, Finished Document Upload &amp; Notes</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Govt / Challan Fee (₹)</label>
+            <input type="number" id="editGovtFee" min="0" step="1">
+          </div>
+          <div class="field">
+            <label>ApnaTehsil Service Fee (₹)</label>
+            <input type="number" id="editServiceFee" min="0" step="1">
+          </div>
+          <div class="field">
+            <label>Payment Status</label>
+            <select id="editPaymentStatus">
+              <option value="Unpaid">Unpaid</option>
+              <option value="Advance Paid">Advance Paid</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label style="color:#087443;">Customer Status Remark (Shown Live on App &amp; Website)</label>
+            <input type="text" id="editCustomerRemark" placeholder="e.g., On hold due to wrong Khewat number provided">
+          </div>
+          <div class="field">
+            <label>Upload Finished Document to Drive (PDF / JPG / ZIP — Max 15MB)</label>
+            <input type="file" id="editFinishedFile" accept=".pdf,.jpg,.jpeg,.png,.zip">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              <small id="currentFinishedFileLabel" style="color:#087443;font-weight:600;"></small>
+              <button type="button" id="deleteFinishedDocBtn" class="btn btn-danger" style="display:none;padding:4px 10px;font-size:11px;">🗑 Delete Finished Doc</button>
+            </div>
+            <input type="hidden" id="editDocumentLink">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Internal Staff Notes (Hidden from Customer)</label>
+          <textarea id="editInternalNotes" rows="2" placeholder="Patwari name, challan receipt number, field remarks…"></textarea>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-danger" id="deleteRequestModalBtn" style="display:none;">🗑 Delete Request</button>
+          <div style="display:flex;gap:10px;margin-left:auto;">
+            <button type="button" class="btn btn-outline" id="cancelEditBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+      query, where, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    function showLoginAlert(msg, type = "error") {
+      const el = $("loginAlert");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `alert show ${type}`;
+    }
+
+    window.addEventListener("error", (ev) => {
+      showLoginAlert("Portal error: " + (ev.message || "Script failed to load."));
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      showLoginAlert("Error: " + (ev.reason?.message || ev.reason || "Unknown failure."));
+    });
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBsEZ3sfWBxptfpCeiTmaCGA78H2w9ZVAQ",
+      authDomain: "apnatehsil-50b30.firebaseapp.com",
+      projectId: "apnatehsil-50b30",
+      storageBucket: "apnatehsil-50b30.firebasestorage.app",
+      messagingSenderId: "139849611787",
+      appId: "1:139849611787:web:2403699794e1a54efd250e",
+      measurementId: "G-YEKRJ61977"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const BOOTSTRAP_ADMINS = ["apnatehsil@gmail.com"];
+    const DRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyDF6Nz3DWzrcz0DkXcVFw11kqSv3hGm2DBxAEaJUpaVmP5cfgTXtVkmSMWfXMPq_HSvg/exec";
+    const DRIVE_UPLOAD_SECRET = "ApnaTehsil2026SecureKey";
+
+    const SERVICE_CATALOG = [
+      { key: "deed_copy", label: "Certified Deed Copy", defaultFee: 499, defaultGovt: "Govt Fee", defaultTat: "Est. 3–5 Working Days" },
+      { key: "jamabandi", label: "Jamabandi / Fard", defaultFee: 299, defaultGovt: "Govt Fee", defaultTat: "Est. 1–3 Working Days" },
+      { key: "mutation", label: "Mutation / Intkal", defaultFee: 349, defaultGovt: "Govt Fee", defaultTat: "Est. 2–4 Working Days" },
+      { key: "girdawari", label: "Khasra Girdawari", defaultFee: 299, defaultGovt: "Govt Fee", defaultTat: "Est. 2–4 Working Days" },
+      { key: "property_search", label: "13-Year Title Chain Package", defaultFee: 1499, defaultGovt: "Govt Fee", defaultTat: "Est. 5–7 Working Days" },
+      { key: "other_revenue", label: "Rent Agreement & Other Services", defaultFee: 399, defaultGovt: "Stamp Duty", defaultTat: "Est. 1–2 Working Days" }
+    ];
+
+    let currentStaff = null;
+    let allRequests = [];
+    let staffList = [];
+    let unsubscribeRequests = null;
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadToGoogleDrive(file, prefixName, category) {
+      const base64 = await fileToBase64(file);
+      const response = await fetch(DRIVE_WEBAPP_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          secret: DRIVE_UPLOAD_SECRET,
+          category,
+          fileName: `${prefixName}_${file.name}`,
+          mimeType: file.type || "application/octet-stream",
+          base64
+        })
+      });
+      const result = await response.json();
+      if (!result.ok) throw new Error(result.error || "Drive upload failed.");
+      return result;
+    }
+
+    async function handleAdminSignIn(e) {
+      if (e) e.preventDefault();
+      $("loginAlert").className = "alert";
+      const email = $("adminEmail").value.trim();
+      const pass = $("adminPassword").value;
+      if (!email || !pass) {
+        showLoginAlert("Please enter both email and password.");
+        return;
+      }
+      const btn = $("adminSignInBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing In…";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        console.error(err);
+        showLoginAlert(err.message || "Sign-in failed.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Portal";
+      }
+    }
+
+    $("adminLoginForm").addEventListener("submit", handleAdminSignIn);
+    $("adminSignInBtn").addEventListener("click", handleAdminSignIn);
+    $("adminLogoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubscribeRequests) {
+        unsubscribeRequests();
+        unsubscribeRequests = null;
+      }
+
+      if (!user) {
+        $("loginGate").style.display = "block";
+        $("opsApp").style.display = "none";
+        $("staffHeaderInfo").style.display = "none";
+        return;
+      }
+
+      try {
+        let staffData = null;
+        try {
+          const staffSnap = await getDoc(doc(db, "staff", user.uid));
+          if (staffSnap.exists()) staffData = staffSnap.data();
+        } catch (readErr) {
+          console.warn("Staff read note:", readErr);
+        }
+
+        if (staffData) {
+          currentStaff = { uid: user.uid, ...staffData };
+        } else if (BOOTSTRAP_ADMINS.includes((user.email || "").toLowerCase())) {
+          currentStaff = {
+            uid: user.uid,
+            name: user.displayName || "Super Admin",
+            email: user.email,
+            role: "admin",
+            phone: "919540234567"
+          };
+          try {
+            await setDoc(doc(db, "staff", user.uid), currentStaff, { merge: true });
+          } catch (writeErr) {
+            console.warn("Staff write note:", writeErr);
+          }
+        } else {
+          await signOut(auth);
+          showLoginAlert("Access denied: Your account is not registered as ApnaTehsil staff.");
+          return;
+        }
+
+        $("loginGate").style.display = "none";
+        $("opsApp").style.display = "block";
+        $("staffHeaderInfo").style.display = "flex";
+        $("staffNameDisplay").textContent = currentStaff.name || currentStaff.email;
+        $("staffRoleBadge").textContent = currentStaff.role;
+
+        const isAdmin = currentStaff.role === "admin";
+        $("teamTabBtn").style.display = isAdmin ? "inline-flex" : "none";
+        $("pricingTabBtn").style.display = isAdmin ? "inline-flex" : "none";
+        $("editAssignee").disabled = !isAdmin;
+        $("deleteRequestModalBtn").style.display = isAdmin ? "inline-flex" : "none";
+
+        if (isAdmin) {
+          await loadStaffList();
+          await loadPricingSettings();
+        }
+        subscribeToRequests(isAdmin, user.uid);
+      } catch (err) {
+        console.error(err);
+        showLoginAlert("Error loading portal: " + (err.message || "Check Firestore rules."));
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        $("requestsTab").style.display = btn.dataset.tab === "requestsTab" ? "block" : "none";
+        $("pricingTab").style.display = btn.dataset.tab === "pricingTab" ? "block" : "none";
+        $("teamTab").style.display = btn.dataset.tab === "teamTab" ? "block" : "none";
+      });
+    });
+
+    async function loadPricingSettings() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "pricing"));
+        const saved = snap.exists() ? snap.data() : {};
+        const container = $("pricingFieldsContainer");
+
+        container.innerHTML =
+          SERVICE_CATALOG.map((item) => {
+            const cur = saved[item.key] || {};
+            const fee = cur.fee ?? item.defaultFee;
+            const govtNote = cur.govtNote ?? item.defaultGovt;
+            const tat = cur.tat ?? item.defaultTat;
+            return `
+              <div class="price-item">
+                <h4>${escapeHtml(item.label)}</h4>
+                <div class="field">
+                  <label>ApnaTehsil Starting Fee (₹)</label>
+                  <input type="number" id="cfg_fee_${item.key}" min="0" step="1" value="${fee}" required>
+                </div>
+                <div class="field">
+                  <label>Govt Fee / Duty Label</label>
+                  <input type="text" id="cfg_govt_${item.key}" value="${escapeHtml(govtNote)}" placeholder="e.g., Govt Fee">
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Estimated Turnaround Text</label>
+                  <input type="text" id="cfg_tat_${item.key}" value="${escapeHtml(tat)}" placeholder="e.g., Est. 1–3 Working Days">
+                </div>
+              </div>
+            `;
+          }).join("") +
+          `
+            <div class="price-item" style="background:#fffdf6;border-color:#e5d29c;">
+              <h4>⚡ Fast Track Priority Premium</h4>
+              <div class="field" style="margin-bottom:0;">
+                <label>Additional Fast Track Charge (₹)</label>
+                <input type="number" id="cfg_fee_fast_track" min="0" step="1" value="${saved.fast_track?.fee ?? 499}" required>
+              </div>
+            </div>
+          `;
+      } catch (err) {
+        console.warn("Could not load pricing settings:", err);
+      }
+    }
+
+    $("pricingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("savePricingBtn");
+      const statusEl = $("pricingSaveStatus");
+      btn.disabled = true;
+      statusEl.textContent = "Saving…";
+
+      try {
+        const payload = {
+          fast_track: { fee: Number($("cfg_fee_fast_track").value) || 0 },
+          updatedAt: serverTimestamp()
+        };
+        SERVICE_CATALOG.forEach((item) => {
+          payload[item.key] = {
+            fee: Number($(`cfg_fee_${item.key}`).value) || 0,
+            govtNote: $(`cfg_govt_${item.key}`).value.trim() || "Govt Fee",
+            tat: $(`cfg_tat_${item.key}`).value.trim() || ""
+          };
+        });
+
+        await setDoc(doc(db, "settings", "pricing"), payload, { merge: true });
+        statusEl.textContent = "✓ Charges updated live on website!";
+        setTimeout(() => (statusEl.textContent = ""), 4000);
+      } catch (err) {
+        console.error(err);
+        alert("Could not save charges: " + err.message);
+        statusEl.textContent = "";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function loadStaffList() {
+      try {
+        const snap = await getDocs(collection(db, "staff"));
+        staffList = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+
+        const filterSel = $("filterAssignee");
+        const editSel = $("editAssignee");
+        filterSel.innerHTML = `<option value="">All Team Members</option><option value="UNASSIGNED">Unassigned Only</option>`;
+        editSel.innerHTML = `<option value="">-- Unassigned --</option>`;
+
+        staffList.forEach((s) => {
+          const label = `${s.name} (${s.role})`;
+          filterSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
+          editSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
+        });
+
+        $("teamTableBody").innerHTML = staffList.map((s) => `
+          <tr>
+            <td><b>${escapeHtml(s.name || "")}</b></td>
+            <td>${escapeHtml(s.email || "")}</td>
+            <td>${escapeHtml(s.phone || "")}</td>
+            <td><span class="pill st-Docs">${escapeHtml(s.role || "executive")}</span></td>
+            <td style="font-family:monospace;font-size:11px;">${escapeHtml(s.uid)}</td>
+            <td><button class="btn btn-danger" onclick="removeStaff('${s.uid}')">Remove</button></td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        console.warn("Could not load staff list:", err);
+      }
+    }
+
+    window.removeStaff = async (uid) => {
+      if (!confirm("Remove this team member's portal access?")) return;
+      await deleteDoc(doc(db, "staff", uid));
+      await loadStaffList();
+    };
+
+    $("staffForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uid = $("staffUid").value.trim();
+      await setDoc(doc(db, "staff", uid), {
+        uid,
+        name: $("staffName").value.trim(),
+        phone: $("staffPhone").value.trim(),
+        email: $("staffEmail").value.trim(),
+        role: $("staffRole").value,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      $("staffForm").reset();
+      await loadStaffList();
+      alert("Team member saved.");
+    });
+
+    function subscribeToRequests(isAdmin, uid) {
+      const reqRef = collection(db, "requests");
+      const q = isAdmin
+        ? query(reqRef, orderBy("createdAt", "desc"))
+        : query(reqRef, where("assignedToUid", "==", uid), orderBy("createdAt", "desc"));
+
+      unsubscribeRequests = onSnapshot(q, (snapshot) => {
+        allRequests = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        populateDistrictFilter();
+        updateKPIs();
+        renderRequestsTable();
+      });
+    }
+
+    function populateDistrictFilter() {
+      const currentVal = $("filterDistrict").value;
+      const districts = [...new Set(allRequests.map((r) => r.district).filter(Boolean))].sort();
+      $("filterDistrict").innerHTML = `<option value="">All Districts</option>` +
+        districts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      $("filterDistrict").value = currentVal;
+    }
+
+    function updateKPIs() {
+      $("kpiTotal").textContent = allRequests.length;
+      $("kpiUnassigned").textContent = allRequests.filter((r) => !r.assignedToUid).length;
+      $("kpiProgress").textContent = allRequests.filter((r) =>
+        ["Docs Verified", "Applied at Tehsil", "Ready for Delivery"].includes(r.status)
+      ).length;
+      $("kpiCompleted").textContent = allRequests.filter((r) => r.status === "Completed").length;
+      $("kpiUnpaid").textContent = allRequests.filter((r) => r.paymentStatus !== "Paid").length;
+    }
+
+    function getLogicalRef(r) {
+      return r.requestId || "AT-" + r.id.slice(-8).toUpperCase();
+    }
+
+    window.deleteRequestRecord = async (docId) => {
+      if (currentStaff?.role !== "admin") return;
+      const r = allRequests.find((item) => item.id === docId);
+      const label = r ? getLogicalRef(r) : docId;
+      if (!confirm(`Permanently delete request ${label}? This cannot be undone.`)) return;
+
+      try {
+        await deleteDoc(doc(db, "requests", docId));
+        try {
+          await deleteDoc(doc(db, "applications", docId));
+        } catch {
+          // Ignore if not in applications
+        }
+        if ($("editDocId").value === docId) {
+          closeModal();
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Could not delete request: " + err.message);
+      }
+    };
+
+    function renderRequestsTable() {
+      const term = $("searchInput").value.trim().toLowerCase();
+      const st = $("filterStatus").value;
+      const dist = $("filterDistrict").value;
+      const assignee = $("filterAssignee").value;
+      const prio = $("filterPriority").value;
+      const isAdmin = currentStaff?.role === "admin";
+
+      const filtered = allRequests.filter((r) => {
+        const ref = getLogicalRef(r).toLowerCase();
+        const hay = `${ref} ${r.customer} ${r.mobile} ${r.owner} ${r.record} ${r.village} ${r.tehsil}`.toLowerCase();
+        if (term && !hay.includes(term)) return false;
+        if (st && r.status !== st) return false;
+        if (dist && r.district !== dist) return false;
+        if (assignee === "UNASSIGNED" && r.assignedToUid) return false;
+        if (assignee && assignee !== "UNASSIGNED" && r.assignedToUid !== assignee) return false;
+        if (prio && r.processing !== prio) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        $("requestsTableBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#5c7065;">No matching requests found.</td></tr>`;
+        return;
+      }
+
+      $("requestsTableBody").innerHTML = filtered.map((r) => {
+        const ref = getLogicalRef(r);
+        const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "Just now";
+        const statusClass = "st-" + (r.status || "Submitted").split(" ")[0];
+        const totalFee = (Number(r.govtFee) || 0) + (Number(r.serviceFee) || 0);
+        const cleanPhone = String(r.mobile || "").replace(/\D/g, "");
+        const custWaPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+        const custMsg = encodeURIComponent(
+          `Hello ${r.customer || ""}, update on your ApnaTehsil request *${ref}* (${r.serviceName || r.service}): Status is *${r.status}*. ${r.customerRemark ? "Note: " + r.customerRemark : ""}`
+        );
+
+        let staffWaBtn = "";
+        if (r.assignedToPhone) {
+          const staffMsg = encodeURIComponent(
+            `*ApnaTehsil Task Assigned*\nRequest ID: ${ref}\nService: ${r.serviceName}\nLocation: ${r.village}, ${r.tehsil} (${r.district})\nOwner: ${r.owner}\nKhewat/Khasra: ${r.record || "N/A"}\nDue: ${r.dueDate || "ASAP"}`
+          );
+          staffWaBtn = `<a class="btn btn-outline" style="padding:5px 8px;font-size:11px;" target="_blank" href="https://wa.me/${r.assignedToPhone}?text=${staffMsg}">📲 Exec WA</a>`;
+        }
+
+        return `
+          <tr>
+            <td>
+              <b style="font-family:monospace;color:#087443;">${escapeHtml(ref)}</b><br>
+              <small style="color:#5c7065;">${dateStr}</small><br>
+              ${r.processing === "fast_track" ? `<span class="fast-tag">⚡ FAST TRACK</span>` : `<small>Regular</small>`}
+            </td>
+            <td>
+              <b>${escapeHtml(r.customer || "-")}</b><br>
+              <small>${escapeHtml(r.mobile || "-")}</small><br>
+              <small style="color:${r.authorizationConsent ? "#087443" : "#a61b1b"};font-weight:700;">
+                ${r.authorizationConsent ? "✓ Auth Consent Signed" : "⚠ No Consent"}
+              </small>
+              ${r.customerFileUrl ? `<br><a href="${escapeHtml(r.customerFileUrl)}" target="_blank" style="font-size:11px;color:#1d4e89;font-weight:700;">📎 Client File</a>` : ""}
+            </td>
+            <td>
+              <b>${escapeHtml(r.serviceName || r.service || "-")}</b><br>
+              <small>${escapeHtml(r.village || "")}, ${escapeHtml(r.tehsil || "")} (${escapeHtml(r.district || "")})</small><br>
+              <small>Owner: <b>${escapeHtml(r.owner || "-")}</b> | Rec: ${escapeHtml(r.record || "-")}</small>
+            </td>
+            <td>
+              <b>${escapeHtml(r.assignedToName || "Unassigned")}</b><br>
+              ${r.dueDate ? `<small>Due: ${escapeHtml(r.dueDate)}</small><br>` : ""}
+              ${staffWaBtn}
+            </td>
+            <td>
+              <b>₹${totalFee}</b> <small>(G:₹${r.govtFee || 0} + S:₹${r.serviceFee || 0})</small><br>
+              <small style="font-weight:700;color:${r.paymentStatus === "Paid" ? "#087443" : "#9a6000"};">${escapeHtml(r.paymentStatus || "Unpaid")}</small>
+            </td>
+            <td>
+              <span class="pill ${statusClass}">${escapeHtml(r.status || "Submitted")}</span>
+              ${r.documentLink ? `<br><a href="${escapeHtml(r.documentLink)}" target="_blank" style="font-size:11px;color:#087443;font-weight:700;">✓ Finished Doc</a>` : ""}
+              ${r.customerRemark ? `<br><small style="color:#5c7065;">${escapeHtml(r.customerRemark)}</small>` : ""}
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" onclick="openEditModal('${r.id}')">Edit / Upload</button>
+                ${custWaPhone ? `<a class="btn btn-wa" style="padding:6px 10px;font-size:12px;" target="_blank" href="https://wa.me/${custWaPhone}?text=${custMsg}">WhatsApp Client</a>` : ""}
+                ${isAdmin ? `<button class="btn btn-danger" style="padding:5px 10px;font-size:11px;" onclick="deleteRequestRecord('${r.id}')">🗑 Delete</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    ["searchInput", "filterStatus", "filterDistrict", "filterAssignee", "filterPriority"].forEach((id) => {
+      $(id).addEventListener("input", renderRequestsTable);
+      $(id).addEventListener("change", renderRequestsTable);
+    });
+
+    function refreshFinishedFileUI(link) {
+      $("editDocumentLink").value = link || "";
+      if (link) {
+        $("currentFinishedFileLabel").innerHTML = `✓ Finished file ready: <a href="${escapeHtml(link)}" target="_blank">View / Download</a>`;
+        $("deleteFinishedDocBtn").style.display = "inline-flex";
+      } else {
+        $("currentFinishedFileLabel").textContent = "No finished document uploaded yet.";
+        $("deleteFinishedDocBtn").style.display = "none";
+      }
+    }
+
+    window.openEditModal = (docId) => {
+      const r = allRequests.find((item) => item.id === docId);
+      if (!r) return;
+
+      $("editDocId").value = r.id;
+      $("modalTitle").textContent = `Manage Request ${getLogicalRef(r)}`;
+      $("editStatus").value = r.status || "Submitted";
+      $("editAssignee").value = r.assignedToUid || "";
+      $("editDueDate").value = r.dueDate || "";
+
+      $("editService").value = r.service || "jamabandi";
+      $("editProcessing").value = r.processing || "regular";
+      $("editDistrict").value = r.district || "";
+      $("editTehsil").value = r.tehsil || "";
+      $("editSubTehsil").value = r.subTehsil || "";
+      $("editVillage").value = r.village || "";
+      $("editOwner").value = r.owner || "";
+      $("editRecord").value = r.record || "";
+      $("editPurposeBank").value = [r.purpose, r.bank, r.branch].filter(Boolean).join(" - ");
+      $("editCustomer").value = r.customer || "";
+      $("editMobile").value = r.mobile || "";
+      $("editAdditionalInfo").value = r.additionalInfo || "";
+
+      if (r.customerFileUrl) {
+        $("customerAttachmentBox").style.display = "block";
+        $("customerAttachmentLink").href = r.customerFileUrl;
+        $("customerAttachmentLink").textContent = r.customerFileName || "Open Customer File";
+      } else {
+        $("customerAttachmentBox").style.display = "none";
+      }
+
+      $("editGovtFee").value = r.govtFee || 0;
+      $("editServiceFee").value = r.serviceFee || 0;
+      $("editPaymentStatus").value = r.paymentStatus || "Unpaid";
+      $("editCustomerRemark").value = r.customerRemark || "";
+      $("editFinishedFile").value = "";
+      refreshFinishedFileUI(r.documentLink || "");
+      $("editInternalNotes").value = r.internalNotes || "";
+
+      $("editModal").classList.add("open");
+    };
+
+    $("deleteFinishedDocBtn").addEventListener("click", async () => {
+      const docId = $("editDocId").value;
+      if (!docId) return;
+      if (!confirm("Remove the uploaded finished document from this request?")) return;
+
+      try {
+        await updateDoc(doc(db, "requests", docId), {
+          documentLink: "",
+          updatedAt: serverTimestamp()
+        });
+        $("editFinishedFile").value = "";
+        refreshFinishedFileUI("");
+      } catch (err) {
+        alert("Error removing finished document: " + err.message);
+      }
+    });
+
+    $("deleteCustomerDocBtn").addEventListener("click", async () => {
+      const docId = $("editDocId").value;
+      if (!docId) return;
+      if (!confirm("Remove the customer's attached file link from this request?")) return;
+
+      try {
+        await updateDoc(doc(db, "requests", docId), {
+          customerFileUrl: "",
+          customerFileName: "",
+          updatedAt: serverTimestamp()
+        });
+        $("customerAttachmentBox").style.display = "none";
+      } catch (err) {
+        alert("Error removing client file: " + err.message);
+      }
+    });
+
+    $("deleteRequestModalBtn").addEventListener("click", () => {
+      const docId = $("editDocId").value;
+      if (docId) window.deleteRequestRecord(docId);
+    });
+
+    const closeModal = () => $("editModal").classList.remove("open");
+    $("closeModalBtn").addEventListener("click", closeModal);
+    $("cancelEditBtn").addEventListener("click", closeModal);
+
+    $("editRequestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const docId = $("editDocId").value;
+      const btn = $("saveEditBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving…";
+
+      try {
+        let finalDocumentLink = $("editDocumentLink").value.trim();
+        const finishedFile = $("editFinishedFile")?.files?.[0];
+        if (finishedFile) {
+          if (finishedFile.size > 15 * 1024 * 1024) {
+            throw new Error("Finished file must be smaller than 15 MB.");
+          }
+          btn.textContent = "Uploading to Drive…";
+          const reqObj = allRequests.find((item) => item.id === docId);
+          const reqCode = getLogicalRef(reqObj || { id: docId });
+          const uploaded = await uploadToGoogleDrive(finishedFile, `${reqCode}_FINAL`, "finished");
+          finalDocumentLink = uploaded.downloadUrl;
+        }
+
+        const selectedUid = $("editAssignee").value;
+        const assignedStaff = staffList.find((s) => s.uid === selectedUid);
+        const serviceSel = $("editService");
+
+        const updates = {
+          status: $("editStatus").value,
+          dueDate: $("editDueDate").value,
+          service: serviceSel.value,
+          serviceName: serviceSel.options[serviceSel.selectedIndex].text,
+          processing: $("editProcessing").value,
+          processingName: $("editProcessing").value === "fast_track" ? "Fast Track" : "Regular Assistance",
+          district: $("editDistrict").value.trim(),
+          tehsil: $("editTehsil").value.trim(),
+          subTehsil: $("editSubTehsil").value.trim(),
+          village: $("editVillage").value.trim(),
+          owner: $("editOwner").value.trim(),
+          record: $("editRecord").value.trim(),
+          customer: $("editCustomer").value.trim(),
+          mobile: $("editMobile").value.trim(),
+          additionalInfo: $("editAdditionalInfo").value.trim(),
+          govtFee: Number($("editGovtFee").value) || 0,
+          serviceFee: Number($("editServiceFee").value) || 0,
+          paymentStatus: $("editPaymentStatus").value,
+          customerRemark: $("editCustomerRemark").value.trim(),
+          documentLink: finalDocumentLink,
+          internalNotes: $("editInternalNotes").value.trim(),
+          updatedAt: serverTimestamp()
+        };
+
+        if (currentStaff.role === "admin") {
+          updates.assignedToUid = selectedUid || "";
+          updates.assignedToName = assignedStaff ? assignedStaff.name : "Unassigned";
+          updates.assignedToPhone = assignedStaff ? assignedStaff.phone : "";
+        }
+
+        await updateDoc(doc(db, "requests", docId), updates);
+        closeModal();
+      } catch (err) {
+        console.error(err);
+        alert("Error saving changes: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
