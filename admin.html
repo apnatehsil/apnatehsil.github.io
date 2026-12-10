@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>ApnaTehsil | Operations &amp; Team Portal</title>
-  <link rel="icon" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png">
   <style>
     :root {
       --primary: #087443;
@@ -20,6 +20,7 @@
     body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header { background: #064f30; color: #fff; padding: 14px 4%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 30; }
     .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 18px; }
+    .brand img { border-radius: 9px; background: #fff; padding: 2px; }
     .brand small { display: block; font-size: 11px; font-weight: 500; color: #bde3cb; }
     .hdr-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
     .badge-role { background: #dba52a; color: #1a241e; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 11px; text-transform: uppercase; }
@@ -27,6 +28,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
     .btn-wa { background: #128c7e; color: #fff; }
     .btn-danger { background: #fff0f0; color: #a61b1b; border-color: #f3caca; }
     .btn-danger:hover { background: #fee2e2; }
@@ -50,11 +52,12 @@
     .kpi span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
     .kpi b { display: block; font-size: 26px; margin-top: 4px; color: var(--primary); }
 
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn { background: #fff; border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .filters { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .filters { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 2fr repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
     .filters input, .filters select { padding: 9px 11px; border: 1px solid #c9d8cf; border-radius: 8px; font: inherit; font-size: 13px; }
 
     .table-wrap { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
@@ -71,6 +74,7 @@
     .st-Completed { background: #087443; color: #fff; }
     .st-On { background: #fee2e2; color: #991b1b; }
     .fast-tag { background: #fff2d7; color: #9a6000; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+    .utr-badge { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 11px; background: #eef6ff; color: #1d4e89; border: 1px solid #c7dffb; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
 
     .card-panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
     .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
@@ -87,7 +91,7 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     .section-divider { margin: 16px 0 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--primary); border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 1024px) {
       .filters { grid-template-columns: 1fr 1fr; }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
@@ -96,7 +100,7 @@
 <body>
   <header>
     <a class="brand" href="index.html">
-      <img src="logo.svg" width="36" height="36" alt="ApnaTehsil">
+      <img src="pwa-192x192.png" onerror="this.onerror=null;this.src='logo.svg';" width="36" height="36" alt="ApnaTehsil">
       <span>ApnaTehsil Ops<small>Internal Request &amp; Team Management</small></span>
     </a>
     <div class="hdr-right" id="staffHeaderInfo" style="display:none;">
@@ -131,19 +135,22 @@
       <div class="kpi"><span>Unassigned</span><b id="kpiUnassigned">0</b></div>
       <div class="kpi"><span>In Progress</span><b id="kpiProgress">0</b></div>
       <div class="kpi"><span>Completed</span><b id="kpiCompleted">0</b></div>
-      <div class="kpi"><span>Pending Payment</span><b id="kpiUnpaid">0</b></div>
+      <div class="kpi"><span>Pending / Verify Pay</span><b id="kpiUnpaid">0</b></div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="requestsTab">📋 Property Requests</button>
-      <button class="tab-btn" data-tab="pricingTab" id="pricingTabBtn" style="display:none;">💰 Service Charges</button>
-      <button class="tab-btn" data-tab="teamTab" id="teamTabBtn" style="display:none;">👥 Team Members</button>
+      <div class="tab-group">
+        <button class="tab-btn active" data-tab="requestsTab">📋 Property Requests</button>
+        <button class="tab-btn" data-tab="pricingTab" id="pricingTabBtn" style="display:none;">💰 Service Charges</button>
+        <button class="tab-btn" data-tab="teamTab" id="teamTabBtn" style="display:none;">👥 Team Members</button>
+      </div>
+      <button type="button" class="btn btn-outline" id="exportCsvBtn">⬇ Export CSV</button>
     </div>
 
     <!-- REQUESTS TAB -->
     <div id="requestsTab">
       <div class="filters">
-        <input type="search" id="searchInput" placeholder="Search AT-2026-XXXX, Customer, Mobile, Owner, Khewat…">
+        <input type="search" id="searchInput" placeholder="Search AT-2026-XXXX, Customer, Mobile, UTR, Owner, Khewat…">
         <select id="filterStatus">
           <option value="">All Statuses</option>
           <option value="Submitted">Submitted</option>
@@ -152,6 +159,13 @@
           <option value="Ready for Delivery">Ready for Delivery</option>
           <option value="Completed">Completed</option>
           <option value="On Hold">On Hold</option>
+        </select>
+        <select id="filterPayment">
+          <option value="">All Payments</option>
+          <option value="Verification Pending">🔍 Verification Pending (UTR)</option>
+          <option value="Unpaid">Unpaid</option>
+          <option value="Advance Paid">Advance Paid</option>
+          <option value="Paid">Paid</option>
         </select>
         <select id="filterDistrict">
           <option value="">All Districts</option>
@@ -175,7 +189,7 @@
               <th>Customer &amp; Consent</th>
               <th>Service &amp; Property</th>
               <th>Assigned To</th>
-              <th>Fees &amp; Payment</th>
+              <th>Fees, UPI &amp; UTR</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -241,7 +255,10 @@
     <div class="modal">
       <div class="modal-hdr">
         <h3 id="modalTitle">Manage Request</h3>
-        <button type="button" class="btn btn-outline" id="closeModalBtn">✕ Close</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn btn-outline" id="copyModalPayLinkBtn" style="font-size:12px;">🔗 Copy Pay Link</button>
+          <button type="button" class="btn btn-outline" id="closeModalBtn">✕ Close</button>
+        </div>
       </div>
       <form id="editRequestForm">
         <input type="hidden" id="editDocId">
@@ -316,7 +333,7 @@
             <input type="text" id="editRecord">
           </div>
           <div class="field">
-            <label>Purpose / Bank</label>
+            <label>Purpose / Loan / Bank</label>
             <input type="text" id="editPurposeBank">
           </div>
         </div>
@@ -346,8 +363,8 @@
           </div>
         </div>
 
-        <div class="section-divider">3. Billing, Finished Document Upload &amp; Notes</div>
-        <div class="grid-3">
+        <div class="section-divider">3. Billing, UPI UTR Verification, Finished Doc &amp; Notes</div>
+        <div class="grid-2" style="grid-template-columns: 1fr 1fr 1fr 1.2fr;">
           <div class="field">
             <label>Govt / Challan Fee (₹)</label>
             <input type="number" id="editGovtFee" min="0" step="1">
@@ -360,9 +377,14 @@
             <label>Payment Status</label>
             <select id="editPaymentStatus">
               <option value="Unpaid">Unpaid</option>
+              <option value="Verification Pending">Verification Pending</option>
               <option value="Advance Paid">Advance Paid</option>
               <option value="Paid">Paid</option>
             </select>
+          </div>
+          <div class="field">
+            <label>UPI UTR / Transaction Ref</label>
+            <input type="text" id="editUtrNumber" placeholder="12-digit UTR" style="font-family:monospace;">
           </div>
         </div>
 
@@ -772,25 +794,31 @@
       }
     };
 
-    function renderRequestsTable() {
+    function getFilteredRequests() {
       const term = $("searchInput").value.trim().toLowerCase();
       const st = $("filterStatus").value;
+      const pay = $("filterPayment").value;
       const dist = $("filterDistrict").value;
       const assignee = $("filterAssignee").value;
       const prio = $("filterPriority").value;
-      const isAdmin = currentStaff?.role === "admin";
 
-      const filtered = allRequests.filter((r) => {
+      return allRequests.filter((r) => {
         const ref = getLogicalRef(r).toLowerCase();
-        const hay = `${ref} ${r.customer} ${r.mobile} ${r.owner} ${r.record} ${r.village} ${r.tehsil}`.toLowerCase();
+        const hay = `${ref} ${r.customer} ${r.mobile} ${r.utrNumber || ""} ${r.bank || ""} ${r.loanType || ""} ${r.owner} ${r.record} ${r.village} ${r.tehsil}`.toLowerCase();
         if (term && !hay.includes(term)) return false;
         if (st && r.status !== st) return false;
+        if (pay && (r.paymentStatus || "Unpaid") !== pay) return false;
         if (dist && r.district !== dist) return false;
         if (assignee === "UNASSIGNED" && r.assignedToUid) return false;
         if (assignee && assignee !== "UNASSIGNED" && r.assignedToUid !== assignee) return false;
         if (prio && r.processing !== prio) return false;
         return true;
       });
+    }
+
+    function renderRequestsTable() {
+      const isAdmin = currentStaff?.role === "admin";
+      const filtered = getFilteredRequests();
 
       if (!filtered.length) {
         $("requestsTableBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#5c7065;">No matching requests found.</td></tr>`;
@@ -804,8 +832,13 @@
         const totalFee = (Number(r.govtFee) || 0) + (Number(r.serviceFee) || 0);
         const cleanPhone = String(r.mobile || "").replace(/\D/g, "");
         const custWaPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+        const payUrl = `https://apnatehsil.com/account.html?pay=${encodeURIComponent(ref)}`;
         const custMsg = encodeURIComponent(
-          `Hello ${r.customer || ""}, update on your ApnaTehsil request *${ref}* (${r.serviceName || r.service}): Status is *${r.status}*. ${r.customerRemark ? "Note: " + r.customerRemark : ""}`
+          `Hello ${r.customer || ""}, update on your ApnaTehsil request *${ref}* (${r.serviceName || r.service}): Status is *${r.status}*. ${
+            r.paymentStatus !== "Paid" && totalFee > 0
+              ? `Please pay ₹${totalFee} via UPI QR / Link here: ${payUrl} `
+              : ""
+          }${r.customerRemark ? "Note: " + r.customerRemark : ""}`
         );
 
         let staffWaBtn = "";
@@ -815,6 +848,13 @@
           );
           staffWaBtn = `<a class="btn btn-outline" style="padding:5px 8px;font-size:11px;" target="_blank" href="https://wa.me/${r.assignedToPhone}?text=${staffMsg}">📲 Exec WA</a>`;
         }
+
+        const payColor =
+          r.paymentStatus === "Paid"
+            ? "#087443"
+            : r.paymentStatus === "Verification Pending"
+            ? "#1d4e89"
+            : "#9a6000";
 
         return `
           <tr>
@@ -835,6 +875,7 @@
               <b>${escapeHtml(r.serviceName || r.service || "-")}</b><br>
               <small>${escapeHtml(r.village || "")}, ${escapeHtml(r.tehsil || "")} (${escapeHtml(r.district || "")})</small><br>
               <small>Owner: <b>${escapeHtml(r.owner || "-")}</b> | Rec: ${escapeHtml(r.record || "-")}</small>
+              ${r.purpose === "Bank Loan" ? `<br><small style="color:#1d4e89;font-weight:700;">🏦 ${escapeHtml([r.loanType, r.bank, r.branch].filter(Boolean).join(" • ") || "Bank Loan")}</small>` : ""}
             </td>
             <td>
               <b>${escapeHtml(r.assignedToName || "Unassigned")}</b><br>
@@ -843,7 +884,8 @@
             </td>
             <td>
               <b>₹${totalFee}</b> <small>(G:₹${r.govtFee || 0} + S:₹${r.serviceFee || 0})</small><br>
-              <small style="font-weight:700;color:${r.paymentStatus === "Paid" ? "#087443" : "#9a6000"};">${escapeHtml(r.paymentStatus || "Unpaid")}</small>
+              <small style="font-weight:700;color:${payColor};">${escapeHtml(r.paymentStatus || "Unpaid")}</small>
+              ${r.utrNumber ? `<br><span class="utr-badge">UTR: ${escapeHtml(r.utrNumber)}</span>` : ""}
             </td>
             <td>
               <span class="pill ${statusClass}">${escapeHtml(r.status || "Submitted")}</span>
@@ -862,9 +904,45 @@
       }).join("");
     }
 
-    ["searchInput", "filterStatus", "filterDistrict", "filterAssignee", "filterPriority"].forEach((id) => {
+    ["searchInput", "filterStatus", "filterPayment", "filterDistrict", "filterAssignee", "filterPriority"].forEach((id) => {
       $(id).addEventListener("input", renderRequestsTable);
       $(id).addEventListener("change", renderRequestsTable);
+    });
+
+    // Export Filtered Requests to CSV
+    $("exportCsvBtn").addEventListener("click", () => {
+      const rows = getFilteredRequests();
+      if (!rows.length) {
+        alert("No requests to export.");
+        return;
+      }
+      const headers = [
+        "Request ID", "Date", "Status", "Service", "Speed", "District", "Tehsil", "Village",
+        "Owner", "Record No", "Customer", "Mobile", "Purpose", "Loan Type", "Bank", "Branch",
+        "Govt Fee", "Service Fee", "Total Fee", "Payment Status", "UTR Number", "Assigned To"
+      ];
+      const csvLines = [headers.join(",")];
+      rows.forEach((r) => {
+        const ref = getLogicalRef(r);
+        const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "";
+        const total = (Number(r.govtFee) || 0) + (Number(r.serviceFee) || 0);
+        const vals = [
+          ref, dateStr, r.status || "", r.serviceName || r.service || "", r.processingName || r.processing || "",
+          r.district || "", r.tehsil || "", r.village || "", r.owner || "", r.record || "",
+          r.customer || "", r.mobile || "", r.purpose || "", r.loanType || "", r.bank || "", r.branch || "",
+          r.govtFee || 0, r.serviceFee || 0, total, r.paymentStatus || "Unpaid", r.utrNumber || "", r.assignedToName || ""
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(","));
+      });
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ApnaTehsil_Requests_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     });
 
     function refreshFinishedFileUI(link) {
@@ -882,8 +960,10 @@
       const r = allRequests.find((item) => item.id === docId);
       if (!r) return;
 
+      const ref = getLogicalRef(r);
       $("editDocId").value = r.id;
-      $("modalTitle").textContent = `Manage Request ${getLogicalRef(r)}`;
+      $("modalTitle").textContent = `Manage Request ${ref}`;
+      $("copyModalPayLinkBtn").dataset.ref = ref;
       $("editStatus").value = r.status || "Submitted";
       $("editAssignee").value = r.assignedToUid || "";
       $("editDueDate").value = r.dueDate || "";
@@ -896,7 +976,7 @@
       $("editVillage").value = r.village || "";
       $("editOwner").value = r.owner || "";
       $("editRecord").value = r.record || "";
-      $("editPurposeBank").value = [r.purpose, r.bank, r.branch].filter(Boolean).join(" - ");
+      $("editPurposeBank").value = [r.purpose, r.loanType, r.bank, r.branch].filter(Boolean).join(" - ");
       $("editCustomer").value = r.customer || "";
       $("editMobile").value = r.mobile || "";
       $("editAdditionalInfo").value = r.additionalInfo || "";
@@ -912,6 +992,7 @@
       $("editGovtFee").value = r.govtFee || 0;
       $("editServiceFee").value = r.serviceFee || 0;
       $("editPaymentStatus").value = r.paymentStatus || "Unpaid";
+      $("editUtrNumber").value = r.utrNumber || "";
       $("editCustomerRemark").value = r.customerRemark || "";
       $("editFinishedFile").value = "";
       refreshFinishedFileUI(r.documentLink || "");
@@ -919,6 +1000,20 @@
 
       $("editModal").classList.add("open");
     };
+
+    $("copyModalPayLinkBtn").addEventListener("click", async (e) => {
+      const ref = e.target.dataset.ref || "";
+      const payUrl = `https://apnatehsil.com/account.html?pay=${encodeURIComponent(ref)}`;
+      try {
+        await navigator.clipboard.writeText(payUrl);
+        e.target.textContent = "✓ Copied!";
+        setTimeout(() => {
+          e.target.textContent = "🔗 Copy Pay Link";
+        }, 2200);
+      } catch {
+        window.prompt("Copy payment link:", payUrl);
+      }
+    });
 
     $("deleteFinishedDocBtn").addEventListener("click", async () => {
       const docId = $("editDocId").value;
@@ -1007,6 +1102,7 @@
           govtFee: Number($("editGovtFee").value) || 0,
           serviceFee: Number($("editServiceFee").value) || 0,
           paymentStatus: $("editPaymentStatus").value,
+          utrNumber: $("editUtrNumber").value.trim(),
           customerRemark: $("editCustomerRemark").value.trim(),
           documentLink: finalDocumentLink,
           internalNotes: $("editInternalNotes").value.trim(),
