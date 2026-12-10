@@ -5,11 +5,22 @@ import {
   query, where, orderBy, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const app = initializeApp(window.APNA_FIREBASE_CONFIG);
+const $ = (id) => document.getElementById(id);
+
+const FALLBACK_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBsEZ3sfWBxptfpCeiTmaCGA78H2w9ZVAQ",
+  authDomain: "apnatehsil-50b30.firebaseapp.com",
+  projectId: "apnatehsil-50b30",
+  storageBucket: "apnatehsil-50b30.firebasestorage.app",
+  messagingSenderId: "139849611787",
+  appId: "1:139849611787:web:2403699794e1a54efd250e",
+  measurementId: "G-YEKRJ61977"
+};
+
+const firebaseCfg = window.APNA_FIREBASE_CONFIG || FALLBACK_FIREBASE_CONFIG;
+const app = initializeApp(firebaseCfg);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-const $ = (id) => document.getElementById(id);
 
 const BOOTSTRAP_ADMINS = ["apnatehsil@gmail.com"];
 const DRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyDF6Nz3DWzrcz0DkXcVFw11kqSv3hGm2DBxAEaJUpaVmP5cfgTXtVkmSMWfXMPq_HSvg/exec";
@@ -59,6 +70,7 @@ async function uploadToGoogleDrive(file, prefixName, category) {
 
 function showLoginAlert(msg, type = "error") {
   const el = $("loginAlert");
+  if (!el) return;
   el.textContent = msg;
   el.className = `alert show ${type}`;
 }
@@ -66,10 +78,22 @@ function showLoginAlert(msg, type = "error") {
 $("adminLoginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginAlert").className = "alert";
+  const submitBtn = $("adminLoginForm").querySelector('button[type="submit"]');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Signing In…";
+  }
+
   try {
     await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
   } catch (err) {
+    console.error("Admin sign-in error:", err);
     showLoginAlert(err.message || "Sign-in failed.");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Sign In to Portal";
+    }
   }
 });
 
@@ -89,9 +113,18 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    const staffSnap = await getDoc(doc(db, "staff", user.uid));
-    if (staffSnap.exists()) {
-      currentStaff = { uid: user.uid, ...staffSnap.data() };
+    let staffData = null;
+    try {
+      const staffSnap = await getDoc(doc(db, "staff", user.uid));
+      if (staffSnap.exists()) {
+        staffData = staffSnap.data();
+      }
+    } catch (readErr) {
+      console.warn("Could not read staff doc directly:", readErr);
+    }
+
+    if (staffData) {
+      currentStaff = { uid: user.uid, ...staffData };
     } else if (BOOTSTRAP_ADMINS.includes((user.email || "").toLowerCase())) {
       currentStaff = {
         uid: user.uid,
@@ -100,7 +133,11 @@ onAuthStateChanged(auth, async (user) => {
         role: "admin",
         phone: "919540234567"
       };
-      await setDoc(doc(db, "staff", user.uid), currentStaff, { merge: true });
+      try {
+        await setDoc(doc(db, "staff", user.uid), currentStaff, { merge: true });
+      } catch (writeErr) {
+        console.warn("Could not write bootstrap staff doc (continuing as admin):", writeErr);
+      }
     } else {
       await signOut(auth);
       showLoginAlert("Access denied: Your account is not registered as ApnaTehsil staff.");
@@ -126,7 +163,7 @@ onAuthStateChanged(auth, async (user) => {
     subscribeToRequests(isAdmin, user.uid);
   } catch (err) {
     console.error(err);
-    showLoginAlert("Permission error loading staff profile. Check Firestore rules.");
+    showLoginAlert("Error loading portal: " + (err.message || "Check Firestore rules."));
   }
 });
 
@@ -142,43 +179,47 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
 
 // Load & Save Facility Charges (settings/pricing)
 async function loadPricingSettings() {
-  const snap = await getDoc(doc(db, "settings", "pricing"));
-  const saved = snap.exists() ? snap.data() : {};
-  const container = $("pricingFieldsContainer");
+  try {
+    const snap = await getDoc(doc(db, "settings", "pricing"));
+    const saved = snap.exists() ? snap.data() : {};
+    const container = $("pricingFieldsContainer");
 
-  container.innerHTML =
-    SERVICE_CATALOG.map((item) => {
-      const cur = saved[item.key] || {};
-      const fee = cur.fee ?? item.defaultFee;
-      const govtNote = cur.govtNote ?? item.defaultGovt;
-      const tat = cur.tat ?? item.defaultTat;
-      return `
-        <div class="price-item">
-          <h4>${escapeHtml(item.label)}</h4>
-          <div class="field">
-            <label>ApnaTehsil Starting Fee (₹)</label>
-            <input type="number" id="cfg_fee_${item.key}" min="0" step="1" value="${fee}" required>
+    container.innerHTML =
+      SERVICE_CATALOG.map((item) => {
+        const cur = saved[item.key] || {};
+        const fee = cur.fee ?? item.defaultFee;
+        const govtNote = cur.govtNote ?? item.defaultGovt;
+        const tat = cur.tat ?? item.defaultTat;
+        return `
+          <div class="price-item">
+            <h4>${escapeHtml(item.label)}</h4>
+            <div class="field">
+              <label>ApnaTehsil Starting Fee (₹)</label>
+              <input type="number" id="cfg_fee_${item.key}" min="0" step="1" value="${fee}" required>
+            </div>
+            <div class="field">
+              <label>Govt Fee / Duty Label</label>
+              <input type="text" id="cfg_govt_${item.key}" value="${escapeHtml(govtNote)}" placeholder="e.g., Govt Fee">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Estimated Turnaround Text</label>
+              <input type="text" id="cfg_tat_${item.key}" value="${escapeHtml(tat)}" placeholder="e.g., Est. 1–3 Working Days">
+            </div>
           </div>
-          <div class="field">
-            <label>Govt Fee / Duty Label</label>
-            <input type="text" id="cfg_govt_${item.key}" value="${escapeHtml(govtNote)}" placeholder="e.g., Govt Fee">
-          </div>
+        `;
+      }).join("") +
+      `
+        <div class="price-item" style="background:#fffdf6;border-color:#e5d29c;">
+          <h4>⚡ Fast Track Priority Premium</h4>
           <div class="field" style="margin-bottom:0;">
-            <label>Estimated Turnaround Text</label>
-            <input type="text" id="cfg_tat_${item.key}" value="${escapeHtml(tat)}" placeholder="e.g., Est. 1–3 Working Days">
+            <label>Additional Fast Track Charge (₹)</label>
+            <input type="number" id="cfg_fee_fast_track" min="0" step="1" value="${saved.fast_track?.fee ?? 499}" required>
           </div>
         </div>
       `;
-    }).join("") +
-    `
-      <div class="price-item" style="background:#fffdf6;border-color:#e5d29c;">
-        <h4>⚡ Fast Track Priority Premium</h4>
-        <div class="field" style="margin-bottom:0;">
-          <label>Additional Fast Track Charge (₹)</label>
-          <input type="number" id="cfg_fee_fast_track" min="0" step="1" value="${saved.fast_track?.fee ?? 499}" required>
-        </div>
-      </div>
-    `;
+  } catch (err) {
+    console.warn("Could not load pricing settings:", err);
+  }
 }
 
 $("pricingForm").addEventListener("submit", async (e) => {
@@ -215,30 +256,34 @@ $("pricingForm").addEventListener("submit", async (e) => {
 
 // Load Team Members
 async function loadStaffList() {
-  const snap = await getDocs(collection(db, "staff"));
-  staffList = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+  try {
+    const snap = await getDocs(collection(db, "staff"));
+    staffList = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
 
-  const filterSel = $("filterAssignee");
-  const editSel = $("editAssignee");
-  filterSel.innerHTML = `<option value="">All Team Members</option><option value="UNASSIGNED">Unassigned Only</option>`;
-  editSel.innerHTML = `<option value="">-- Unassigned --</option>`;
+    const filterSel = $("filterAssignee");
+    const editSel = $("editAssignee");
+    filterSel.innerHTML = `<option value="">All Team Members</option><option value="UNASSIGNED">Unassigned Only</option>`;
+    editSel.innerHTML = `<option value="">-- Unassigned --</option>`;
 
-  staffList.forEach((s) => {
-    const label = `${s.name} (${s.role})`;
-    filterSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
-    editSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
-  });
+    staffList.forEach((s) => {
+      const label = `${s.name} (${s.role})`;
+      filterSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
+      editSel.insertAdjacentHTML("beforeend", `<option value="${s.uid}">${label}</option>`);
+    });
 
-  $("teamTableBody").innerHTML = staffList.map((s) => `
-    <tr>
-      <td><b>${escapeHtml(s.name || "")}</b></td>
-      <td>${escapeHtml(s.email || "")}</td>
-      <td>${escapeHtml(s.phone || "")}</td>
-      <td><span class="pill st-Docs">${escapeHtml(s.role || "executive")}</span></td>
-      <td style="font-family:monospace;font-size:11px;">${escapeHtml(s.uid)}</td>
-      <td><button class="btn btn-danger" onclick="removeStaff('${s.uid}')">Remove</button></td>
-    </tr>
-  `).join("");
+    $("teamTableBody").innerHTML = staffList.map((s) => `
+      <tr>
+        <td><b>${escapeHtml(s.name || "")}</b></td>
+        <td>${escapeHtml(s.email || "")}</td>
+        <td>${escapeHtml(s.phone || "")}</td>
+        <td><span class="pill st-Docs">${escapeHtml(s.role || "executive")}</span></td>
+        <td style="font-family:monospace;font-size:11px;">${escapeHtml(s.uid)}</td>
+        <td><button class="btn btn-danger" onclick="removeStaff('${s.uid}')">Remove</button></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    console.warn("Could not load staff list:", err);
+  }
 }
 
 window.removeStaff = async (uid) => {
