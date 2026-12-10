@@ -74,7 +74,6 @@
     .st-Completed { background: #087443; color: #fff; }
     .st-On { background: #fee2e2; color: #991b1b; }
     .fast-tag { background: #fff2d7; color: #9a6000; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
-    .utr-badge { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 11px; background: #eef6ff; color: #1d4e89; border: 1px solid #c7dffb; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
 
     .card-panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
     .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
@@ -135,13 +134,13 @@
       <div class="kpi"><span>Unassigned</span><b id="kpiUnassigned">0</b></div>
       <div class="kpi"><span>In Progress</span><b id="kpiProgress">0</b></div>
       <div class="kpi"><span>Completed</span><b id="kpiCompleted">0</b></div>
-      <div class="kpi"><span>Pending / Verify Pay</span><b id="kpiUnpaid">0</b></div>
+      <div class="kpi"><span>Pending Payment</span><b id="kpiUnpaid">0</b></div>
     </div>
 
     <div class="tabs">
       <div class="tab-group">
         <button class="tab-btn active" data-tab="requestsTab">📋 Property Requests</button>
-        <button class="tab-btn" data-tab="pricingTab" id="pricingTabBtn" style="display:none;">💰 Service Charges</button>
+        <button class="tab-btn" data-tab="pricingTab" id="pricingTabBtn" style="display:none;">💰 Service Charges (+18% GST)</button>
         <button class="tab-btn" data-tab="teamTab" id="teamTabBtn" style="display:none;">👥 Team Members</button>
       </div>
       <button type="button" class="btn btn-outline" id="exportCsvBtn">⬇ Export CSV</button>
@@ -150,7 +149,7 @@
     <!-- REQUESTS TAB -->
     <div id="requestsTab">
       <div class="filters">
-        <input type="search" id="searchInput" placeholder="Search AT-2026-XXXX, Customer, Mobile, UTR, Owner, Khewat…">
+        <input type="search" id="searchInput" placeholder="Search AT-2026-XXXX, Customer, Mobile, Bank, Owner, Khewat…">
         <select id="filterStatus">
           <option value="">All Statuses</option>
           <option value="Submitted">Submitted</option>
@@ -162,7 +161,6 @@
         </select>
         <select id="filterPayment">
           <option value="">All Payments</option>
-          <option value="Verification Pending">🔍 Verification Pending (UTR)</option>
           <option value="Unpaid">Unpaid</option>
           <option value="Advance Paid">Advance Paid</option>
           <option value="Paid">Paid</option>
@@ -189,7 +187,7 @@
               <th>Customer &amp; Consent</th>
               <th>Service &amp; Property</th>
               <th>Assigned To</th>
-              <th>Fees, UPI &amp; UTR</th>
+              <th>Payable (Incl. 18% GST)</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -204,8 +202,8 @@
     <!-- SERVICE CHARGES TAB (Admin Only) -->
     <div id="pricingTab" style="display:none;">
       <div class="card-panel">
-        <h3 style="margin:0 0 6px;">Update Facility Charges &amp; Turnaround Times</h3>
-        <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Changes saved here immediately update the prices shown on <b>index.html</b> and auto-calculate default service fees for new requests.</p>
+        <h3 style="margin:0 0 6px;">Update Base Service Charges &amp; Turnaround Times</h3>
+        <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Enter base service charges below. The website automatically adds <b>18% GST</b> to calculate the final payable amount and UPI QR code.</p>
         <form id="pricingForm">
           <div class="pricing-grid" id="pricingFieldsContainer"></div>
           <div style="margin-top:18px;display:flex;align-items:center;gap:14px;">
@@ -363,28 +361,27 @@
           </div>
         </div>
 
-        <div class="section-divider">3. Billing, UPI UTR Verification, Finished Doc &amp; Notes</div>
-        <div class="grid-2" style="grid-template-columns: 1fr 1fr 1fr 1.2fr;">
+        <div class="section-divider">3. Billing (Incl. 18% GST), Finished Document Upload &amp; Notes</div>
+        <div class="grid-2" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
           <div class="field">
-            <label>Govt / Challan Fee (₹)</label>
-            <input type="number" id="editGovtFee" min="0" step="1">
+            <label>Base Service Charge (₹)</label>
+            <input type="number" id="editBaseServiceFee" min="0" step="1">
           </div>
           <div class="field">
-            <label>ApnaTehsil Service Fee (₹)</label>
+            <label>18% GST Amount (₹)</label>
+            <input type="number" id="editGstAmount" min="0" step="1">
+          </div>
+          <div class="field">
+            <label>Total Payable (Incl. GST ₹)</label>
             <input type="number" id="editServiceFee" min="0" step="1">
           </div>
           <div class="field">
             <label>Payment Status</label>
             <select id="editPaymentStatus">
               <option value="Unpaid">Unpaid</option>
-              <option value="Verification Pending">Verification Pending</option>
               <option value="Advance Paid">Advance Paid</option>
               <option value="Paid">Paid</option>
             </select>
-          </div>
-          <div class="field">
-            <label>UPI UTR / Transaction Ref</label>
-            <input type="text" id="editUtrNumber" placeholder="12-digit UTR" style="font-family:monospace;">
           </div>
         </div>
 
@@ -463,12 +460,12 @@
     const DRIVE_UPLOAD_SECRET = "ApnaTehsil2026SecureKey";
 
     const SERVICE_CATALOG = [
-      { key: "deed_copy", label: "Certified Deed Copy", defaultFee: 499, defaultGovt: "Govt Fee", defaultTat: "Est. 3–5 Working Days" },
-      { key: "jamabandi", label: "Jamabandi / Fard", defaultFee: 299, defaultGovt: "Govt Fee", defaultTat: "Est. 1–3 Working Days" },
-      { key: "mutation", label: "Mutation / Intkal", defaultFee: 349, defaultGovt: "Govt Fee", defaultTat: "Est. 2–4 Working Days" },
-      { key: "girdawari", label: "Khasra Girdawari", defaultFee: 299, defaultGovt: "Govt Fee", defaultTat: "Est. 2–4 Working Days" },
-      { key: "property_search", label: "13-Year Title Chain Package", defaultFee: 1499, defaultGovt: "Govt Fee", defaultTat: "Est. 5–7 Working Days" },
-      { key: "other_revenue", label: "Rent Agreement & Other Services", defaultFee: 399, defaultGovt: "Stamp Duty", defaultTat: "Est. 1–2 Working Days" }
+      { key: "deed_copy", label: "Certified Deed Copy", defaultFee: 450, defaultTat: "Est. 3–5 Working Days" },
+      { key: "jamabandi", label: "Jamabandi / Fard", defaultFee: 150, defaultTat: "Est. 1–3 Working Days" },
+      { key: "mutation", label: "Mutation / Intkal", defaultFee: 250, defaultTat: "Est. 2–4 Working Days" },
+      { key: "girdawari", label: "Khasra Girdawari", defaultFee: 750, defaultTat: "Est. 2–4 Working Days" },
+      { key: "property_search", label: "13-Year Title Chain Package", defaultFee: 2500, defaultTat: "Est. 5–7 Working Days" },
+      { key: "other_revenue", label: "Rent Agreement & Other Services", defaultFee: 500, defaultTat: "Est. 1–2 Working Days" }
     ];
 
     let currentStaff = null;
@@ -617,18 +614,14 @@
           SERVICE_CATALOG.map((item) => {
             const cur = saved[item.key] || {};
             const fee = cur.fee ?? item.defaultFee;
-            const govtNote = cur.govtNote ?? item.defaultGovt;
             const tat = cur.tat ?? item.defaultTat;
+            const totalWithGst = Math.round(fee * 1.18);
             return `
               <div class="price-item">
                 <h4>${escapeHtml(item.label)}</h4>
                 <div class="field">
-                  <label>ApnaTehsil Starting Fee (₹)</label>
+                  <label>Base Charge Excl. GST (₹) — <small style="color:#087443;">Incl. 18% GST: ₹${totalWithGst}</small></label>
                   <input type="number" id="cfg_fee_${item.key}" min="0" step="1" value="${fee}" required>
-                </div>
-                <div class="field">
-                  <label>Govt Fee / Duty Label</label>
-                  <input type="text" id="cfg_govt_${item.key}" value="${escapeHtml(govtNote)}" placeholder="e.g., Govt Fee">
                 </div>
                 <div class="field" style="margin-bottom:0;">
                   <label>Estimated Turnaround Text</label>
@@ -641,7 +634,7 @@
             <div class="price-item" style="background:#fffdf6;border-color:#e5d29c;">
               <h4>⚡ Fast Track Priority Premium</h4>
               <div class="field" style="margin-bottom:0;">
-                <label>Additional Fast Track Charge (₹)</label>
+                <label>Base Fast Track Charge Excl. GST (₹)</label>
                 <input type="number" id="cfg_fee_fast_track" min="0" step="1" value="${saved.fast_track?.fee ?? 499}" required>
               </div>
             </div>
@@ -666,13 +659,13 @@
         SERVICE_CATALOG.forEach((item) => {
           payload[item.key] = {
             fee: Number($(`cfg_fee_${item.key}`).value) || 0,
-            govtNote: $(`cfg_govt_${item.key}`).value.trim() || "Govt Fee",
             tat: $(`cfg_tat_${item.key}`).value.trim() || ""
           };
         });
 
         await setDoc(doc(db, "settings", "pricing"), payload, { merge: true });
-        statusEl.textContent = "✓ Charges updated live on website!";
+        statusEl.textContent = "✓ Charges (+18% GST) updated live on website!";
+        await loadPricingSettings();
         setTimeout(() => (statusEl.textContent = ""), 4000);
       } catch (err) {
         console.error(err);
@@ -804,7 +797,7 @@
 
       return allRequests.filter((r) => {
         const ref = getLogicalRef(r).toLowerCase();
-        const hay = `${ref} ${r.customer} ${r.mobile} ${r.utrNumber || ""} ${r.bank || ""} ${r.loanType || ""} ${r.owner} ${r.record} ${r.village} ${r.tehsil}`.toLowerCase();
+        const hay = `${ref} ${r.customer} ${r.mobile} ${r.bank || ""} ${r.loanType || ""} ${r.owner} ${r.record} ${r.village} ${r.tehsil}`.toLowerCase();
         if (term && !hay.includes(term)) return false;
         if (st && r.status !== st) return false;
         if (pay && (r.paymentStatus || "Unpaid") !== pay) return false;
@@ -830,13 +823,15 @@
         const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "Just now";
         const statusClass = "st-" + (r.status || "Submitted").split(" ")[0];
         const totalFee = (Number(r.govtFee) || 0) + (Number(r.serviceFee) || 0);
+        const gstAmt = Number(r.gstAmount) || 0;
+        const baseAmt = Number(r.baseServiceFee) || Math.max(0, (Number(r.serviceFee) || 0) - gstAmt);
         const cleanPhone = String(r.mobile || "").replace(/\D/g, "");
         const custWaPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
         const payUrl = `https://apnatehsil.com/account.html?pay=${encodeURIComponent(ref)}`;
         const custMsg = encodeURIComponent(
           `Hello ${r.customer || ""}, update on your ApnaTehsil request *${ref}* (${r.serviceName || r.service}): Status is *${r.status}*. ${
             r.paymentStatus !== "Paid" && totalFee > 0
-              ? `Please pay ₹${totalFee} via UPI QR / Link here: ${payUrl} `
+              ? `Please complete payment of ₹${totalFee} (incl. 18% GST) via UPI QR / Link here: ${payUrl} `
               : ""
           }${r.customerRemark ? "Note: " + r.customerRemark : ""}`
         );
@@ -849,12 +844,7 @@
           staffWaBtn = `<a class="btn btn-outline" style="padding:5px 8px;font-size:11px;" target="_blank" href="https://wa.me/${r.assignedToPhone}?text=${staffMsg}">📲 Exec WA</a>`;
         }
 
-        const payColor =
-          r.paymentStatus === "Paid"
-            ? "#087443"
-            : r.paymentStatus === "Verification Pending"
-            ? "#1d4e89"
-            : "#9a6000";
+        const payColor = r.paymentStatus === "Paid" ? "#087443" : "#9a6000";
 
         return `
           <tr>
@@ -883,9 +873,8 @@
               ${staffWaBtn}
             </td>
             <td>
-              <b>₹${totalFee}</b> <small>(G:₹${r.govtFee || 0} + S:₹${r.serviceFee || 0})</small><br>
+              <b>₹${totalFee}</b> <small>(Incl. 18% GST${gstAmt > 0 ? `: ₹${baseAmt} + ₹${gstAmt} GST` : ""})</small><br>
               <small style="font-weight:700;color:${payColor};">${escapeHtml(r.paymentStatus || "Unpaid")}</small>
-              ${r.utrNumber ? `<br><span class="utr-badge">UTR: ${escapeHtml(r.utrNumber)}</span>` : ""}
             </td>
             <td>
               <span class="pill ${statusClass}">${escapeHtml(r.status || "Submitted")}</span>
@@ -909,7 +898,7 @@
       $(id).addEventListener("change", renderRequestsTable);
     });
 
-    // Export Filtered Requests to CSV
+    // Export Filtered Requests to CSV (with 18% GST columns)
     $("exportCsvBtn").addEventListener("click", () => {
       const rows = getFilteredRequests();
       if (!rows.length) {
@@ -919,18 +908,20 @@
       const headers = [
         "Request ID", "Date", "Status", "Service", "Speed", "District", "Tehsil", "Village",
         "Owner", "Record No", "Customer", "Mobile", "Purpose", "Loan Type", "Bank", "Branch",
-        "Govt Fee", "Service Fee", "Total Fee", "Payment Status", "UTR Number", "Assigned To"
+        "Base Service Charge", "18% GST Amount", "Total Payable (Incl GST)", "Payment Status", "Assigned To"
       ];
       const csvLines = [headers.join(",")];
       rows.forEach((r) => {
         const ref = getLogicalRef(r);
         const dateStr = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString("en-IN") : "";
         const total = (Number(r.govtFee) || 0) + (Number(r.serviceFee) || 0);
+        const gstAmt = Number(r.gstAmount) || 0;
+        const baseAmt = Number(r.baseServiceFee) || Math.max(0, total - gstAmt);
         const vals = [
           ref, dateStr, r.status || "", r.serviceName || r.service || "", r.processingName || r.processing || "",
           r.district || "", r.tehsil || "", r.village || "", r.owner || "", r.record || "",
           r.customer || "", r.mobile || "", r.purpose || "", r.loanType || "", r.bank || "", r.branch || "",
-          r.govtFee || 0, r.serviceFee || 0, total, r.paymentStatus || "Unpaid", r.utrNumber || "", r.assignedToName || ""
+          baseAmt, gstAmt, total, r.paymentStatus || "Unpaid", r.assignedToName || ""
         ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
         csvLines.push(vals.join(","));
       });
@@ -938,11 +929,19 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `ApnaTehsil_Requests_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `ApnaTehsil_GST_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    });
+
+    // Auto-calculate 18% GST when Base Service Charge is edited in modal
+    $("editBaseServiceFee").addEventListener("input", () => {
+      const baseVal = Math.max(0, Number($("editBaseServiceFee").value) || 0);
+      const gstVal = Math.round(baseVal * 0.18);
+      $("editGstAmount").value = gstVal;
+      $("editServiceFee").value = baseVal + gstVal;
     });
 
     function refreshFinishedFileUI(link) {
@@ -989,10 +988,14 @@
         $("customerAttachmentBox").style.display = "none";
       }
 
-      $("editGovtFee").value = r.govtFee || 0;
-      $("editServiceFee").value = r.serviceFee || 0;
+      const totalSrv = Number(r.serviceFee) || 0;
+      const gstAmt = Number(r.gstAmount) || 0;
+      const baseSrv = Number(r.baseServiceFee) || Math.max(0, totalSrv - gstAmt);
+
+      $("editBaseServiceFee").value = baseSrv;
+      $("editGstAmount").value = gstAmt;
+      $("editServiceFee").value = totalSrv;
       $("editPaymentStatus").value = r.paymentStatus || "Unpaid";
-      $("editUtrNumber").value = r.utrNumber || "";
       $("editCustomerRemark").value = r.customerRemark || "";
       $("editFinishedFile").value = "";
       refreshFinishedFileUI(r.documentLink || "");
@@ -1099,10 +1102,12 @@
           customer: $("editCustomer").value.trim(),
           mobile: $("editMobile").value.trim(),
           additionalInfo: $("editAdditionalInfo").value.trim(),
-          govtFee: Number($("editGovtFee").value) || 0,
+          govtFee: 0,
+          baseServiceFee: Number($("editBaseServiceFee").value) || 0,
+          gstRate: 18,
+          gstAmount: Number($("editGstAmount").value) || 0,
           serviceFee: Number($("editServiceFee").value) || 0,
           paymentStatus: $("editPaymentStatus").value,
-          utrNumber: $("editUtrNumber").value.trim(),
           customerRemark: $("editCustomerRemark").value.trim(),
           documentLink: finalDocumentLink,
           internalNotes: $("editInternalNotes").value.trim(),
