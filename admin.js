@@ -42,6 +42,8 @@ async function uploadToGoogleDrive(file, prefixName, category) {
   const base64 = await fileToBase64(file);
   const response = await fetch(DRIVE_WEBAPP_URL, {
     method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({
       secret: DRIVE_UPLOAD_SECRET,
       category,
@@ -115,6 +117,7 @@ onAuthStateChanged(auth, async (user) => {
     $("teamTabBtn").style.display = isAdmin ? "inline-flex" : "none";
     $("pricingTabBtn").style.display = isAdmin ? "inline-flex" : "none";
     $("editAssignee").disabled = !isAdmin;
+    $("deleteRequestModalBtn").style.display = isAdmin ? "inline-flex" : "none";
 
     if (isAdmin) {
       await loadStaffList();
@@ -297,12 +300,36 @@ function getLogicalRef(r) {
   return r.requestId || "AT-" + r.id.slice(-8).toUpperCase();
 }
 
+// Delete a Request from both `requests` and `applications` (Admin Only)
+window.deleteRequestRecord = async (docId) => {
+  if (currentStaff?.role !== "admin") return;
+  const r = allRequests.find((item) => item.id === docId);
+  const label = r ? getLogicalRef(r) : docId;
+  if (!confirm(`Permanently delete request ${label}? This cannot be undone.`)) return;
+
+  try {
+    await deleteDoc(doc(db, "requests", docId));
+    try {
+      await deleteDoc(doc(db, "applications", docId));
+    } catch {
+      // Ignore if no matching document exists in applications
+    }
+    if ($("editDocId").value === docId) {
+      closeModal();
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Could not delete request: " + err.message);
+  }
+};
+
 function renderRequestsTable() {
   const term = $("searchInput").value.trim().toLowerCase();
   const st = $("filterStatus").value;
   const dist = $("filterDistrict").value;
   const assignee = $("filterAssignee").value;
   const prio = $("filterPriority").value;
+  const isAdmin = currentStaff?.role === "admin";
 
   const filtered = allRequests.filter((r) => {
     const ref = getLogicalRef(r).toLowerCase();
@@ -378,6 +405,7 @@ function renderRequestsTable() {
           <div style="display:flex;flex-direction:column;gap:5px;">
             <button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" onclick="openEditModal('${r.id}')">Edit / Upload</button>
             ${custWaPhone ? `<a class="btn btn-wa" style="padding:6px 10px;font-size:12px;" target="_blank" href="https://wa.me/${custWaPhone}?text=${custMsg}">WhatsApp Client</a>` : ""}
+            ${isAdmin ? `<button class="btn btn-danger" style="padding:5px 10px;font-size:11px;" onclick="deleteRequestRecord('${r.id}')">🗑 Delete</button>` : ""}
           </div>
         </td>
       </tr>
@@ -389,6 +417,17 @@ function renderRequestsTable() {
   $(id).addEventListener("input", renderRequestsTable);
   $(id).addEventListener("change", renderRequestsTable);
 });
+
+function refreshFinishedFileUI(link) {
+  $("editDocumentLink").value = link || "";
+  if (link) {
+    $("currentFinishedFileLabel").innerHTML = `✓ Finished file ready: <a href="${escapeHtml(link)}" target="_blank">View / Download</a>`;
+    $("deleteFinishedDocBtn").style.display = "inline-flex";
+  } else {
+    $("currentFinishedFileLabel").textContent = "No finished document uploaded yet.";
+    $("deleteFinishedDocBtn").style.display = "none";
+  }
+}
 
 window.openEditModal = (docId) => {
   const r = allRequests.find((item) => item.id === docId);
@@ -426,14 +465,53 @@ window.openEditModal = (docId) => {
   $("editPaymentStatus").value = r.paymentStatus || "Unpaid";
   $("editCustomerRemark").value = r.customerRemark || "";
   $("editFinishedFile").value = "";
-  $("editDocumentLink").value = r.documentLink || "";
-  $("currentFinishedFileLabel").innerHTML = r.documentLink
-    ? `✓ Finished file ready: <a href="${escapeHtml(r.documentLink)}" target="_blank">View / Download</a>`
-    : "No finished document uploaded yet.";
+  refreshFinishedFileUI(r.documentLink || "");
   $("editInternalNotes").value = r.internalNotes || "";
 
   $("editModal").classList.add("open");
 };
+
+// Delete wrongly uploaded Finished Document
+$("deleteFinishedDocBtn").addEventListener("click", async () => {
+  const docId = $("editDocId").value;
+  if (!docId) return;
+  if (!confirm("Remove the uploaded finished document from this request?")) return;
+
+  try {
+    await updateDoc(doc(db, "requests", docId), {
+      documentLink: "",
+      updatedAt: serverTimestamp()
+    });
+    $("editFinishedFile").value = "";
+    refreshFinishedFileUI("");
+  } catch (err) {
+    alert("Error removing finished document: " + err.message);
+  }
+});
+
+// Remove Customer Supporting File if needed
+$("deleteCustomerDocBtn").addEventListener("click", async () => {
+  const docId = $("editDocId").value;
+  if (!docId) return;
+  if (!confirm("Remove the customer's attached file link from this request?")) return;
+
+  try {
+    await updateDoc(doc(db, "requests", docId), {
+      customerFileUrl: "",
+      customerFileName: "",
+      updatedAt: serverTimestamp()
+    });
+    $("customerAttachmentBox").style.display = "none";
+  } catch (err) {
+    alert("Error removing client file: " + err.message);
+  }
+});
+
+// Delete Request from inside Modal
+$("deleteRequestModalBtn").addEventListener("click", () => {
+  const docId = $("editDocId").value;
+  if (docId) window.deleteRequestRecord(docId);
+});
 
 const closeModal = () => $("editModal").classList.remove("open");
 $("closeModalBtn").addEventListener("click", closeModal);
