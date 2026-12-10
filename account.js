@@ -200,7 +200,7 @@ window.copyRequestPayLink = async (refId, btnEl) => {
       btnEl.textContent = "✓ Link Copied!";
       setTimeout(() => {
         btnEl.textContent = "🔗 Copy Payment Link";
-      }, 2500);
+      }, 4250);
     }
   } catch {
     window.prompt("Copy this payment link:", shareUrl);
