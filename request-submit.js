@@ -7,8 +7,12 @@ import {
   getFirestore,
   onSnapshot,
   runTransaction,
-  serverTimestamp
+  serverTimestamp,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const UPI_PAYEE_ID = "keshavmehta2020.1-2@okhdfcbank";
+const UPI_PAYEE_NAME = "ApnaTehsil";
 
 const DRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyDF6Nz3DWzrcz0DkXcVFw11kqSv3hGm2DBxAEaJUpaVmP5cfgTXtVkmSMWfXMPq_HSvg/exec";
 const DRIVE_UPLOAD_SECRET = "ApnaTehsil2026SecureKey";
@@ -26,6 +30,17 @@ let livePricing = {
   other_revenue: { fee: 399, govtNote: "Stamp Duty", tat: "Est. 1–2 Working Days" },
   fast_track: { fee: 499 }
 };
+
+function buildUpiDeepLink(amount, refId) {
+  const amtStr = Number(amount || 0).toFixed(2);
+  const note = encodeURIComponent(`ApnaTehsil ${refId}`);
+  const pn = encodeURIComponent(UPI_PAYEE_NAME);
+  return `upi://pay?pa=${encodeURIComponent(UPI_PAYEE_ID)}&pn=${pn}&am=${amtStr}&cu=INR&tn=${note}`;
+}
+
+function buildQrImageUrl(upiUri) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(upiUri)}`;
+}
 
 function applyPricingToUI() {
   Object.keys(livePricing).forEach((key) => {
@@ -59,7 +74,7 @@ function updateFormFeeEstimate() {
   const totalEst = baseFee + fastFee;
 
   box.style.display = "block";
-  box.innerHTML = `Estimated ApnaTehsil Facilitation Charge: <strong>₹${totalEst}</strong>${
+  box.innerHTML = `Advance ApnaTehsil Facilitation Fee: <strong>₹${totalEst}</strong>${
     fastFee > 0 ? ` (Includes ₹${fastFee} Fast Track priority)` : ""
   } + Official ${livePricing[srv].govtNote || "Govt Fee"} at actuals.`;
 }
@@ -108,6 +123,8 @@ async function uploadToGoogleDrive(file, prefixName, category) {
   const base64 = await fileToBase64(file);
   const response = await fetch(DRIVE_WEBAPP_URL, {
     method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({
       secret: DRIVE_UPLOAD_SECRET,
       category,
@@ -121,6 +138,117 @@ async function uploadToGoogleDrive(file, prefixName, category) {
     throw new Error(result.error || "Drive upload failed.");
   }
   return result;
+}
+
+function renderAdvancePaymentBox(container, docId, refId, amount, serviceLabel) {
+  const upiLink = buildUpiDeepLink(amount, refId);
+  const qrUrl = buildQrImageUrl(upiLink);
+  const shareablePayUrl = `${window.location.origin}/account.html?pay=${encodeURIComponent(refId)}`;
+
+  container.className = "request-save-status show success";
+  container.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#054f2e;">
+          ✅ Request ${refId} Created (${serviceLabel})
+        </div>
+        <p style="margin:4px 0 0;font-size:13px;color:#1e4a34;font-weight:500;">
+          Complete your advance facilitation payment of <strong>₹${amount}</strong> via UPI QR or UPI App to start immediate Tehsil verification.
+        </p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:center;background:#fff;padding:16px;border-radius:14px;border:1.5px solid #bfe0cc;">
+        <div style="text-align:center;">
+          <img src="${qrUrl}" alt="Scan UPI QR to Pay ₹${amount}" width="200" height="200" style="border-radius:12px;border:1px solid #d5e6dc;padding:6px;background:#fff;">
+          <div style="margin-top:6px;font-size:11px;font-weight:700;color:#3d5c4b;">
+            Scan with GPay / PhonePe / Paytm / BHIM
+          </div>
+          <div style="font-family:monospace;font-size:11px;color:#087443;font-weight:800;margin-top:2px;">
+            UPI ID: ${UPI_PAYEE_ID}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:10px 12px;border-radius:10px;background:#f2faf4;border:1px solid #cde4d5;">
+            <span style="font-size:11px;color:#4a6757;display:block;">Payable Advance Amount</span>
+            <strong style="font-size:22px;color:#087443;">₹${amount}</strong>
+            <span style="font-size:11px;color:#5c7065;display:block;">Ref: ${refId}</span>
+          </div>
+
+          <a href="${upiLink}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087443;color:#fff;padding:11px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800;">
+            📲 Pay ₹${amount} via UPI App
+          </a>
+
+          <button type="button" id="copyPayLinkBtn" style="border:1px solid #087443;background:#fff;color:#087443;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">
+            🔗 Copy Payment Link (${refId})
+          </button>
+
+          <div style="border-top:1px dashed #cfe0d6;padding-top:10px;">
+            <label style="font-size:11.5px;font-weight:800;color:#163d2b;display:block;margin-bottom:5px;">
+              Already Paid? Enter 12-Digit UPI UTR / Ref No.:
+            </label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="inlineUtrInput" maxlength="24" placeholder="e.g. 432198765432" style="flex:1;padding:9px 10px;border:1.5px solid #c5ddd0;border-radius:8px;font-family:monospace;font-size:13px;">
+              <button type="button" id="inlineSaveUtrBtn" style="background:#087443;color:#fff;border:0;padding:9px 13px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">
+                Verify
+              </button>
+            </div>
+            <div id="inlineUtrStatus" style="font-size:12px;margin-top:5px;font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:#1e4a34;">
+        You can also pay or track status anytime inside <a href="account.html?pay=${encodeURIComponent(refId)}" style="color:#087443;font-weight:800;">My Requests</a>.
+      </div>
+    </div>
+  `;
+
+  document.getElementById("copyPayLinkBtn")?.addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(shareablePayUrl);
+      e.target.textContent = "✓ Payment Link Copied!";
+      setTimeout(() => {
+        e.target.textContent = `🔗 Copy Payment Link (${refId})`;
+      }, 2500);
+    } catch {
+      window.prompt("Copy this payment link:", shareablePayUrl);
+    }
+  });
+
+  document.getElementById("inlineSaveUtrBtn")?.addEventListener("click", async (e) => {
+    const utrVal = document.getElementById("inlineUtrInput")?.value.trim();
+    const utrStatusEl = document.getElementById("inlineUtrStatus");
+    if (!utrVal || utrVal.length < 6) {
+      if (utrStatusEl) {
+        utrStatusEl.style.color = "#a61b1b";
+        utrStatusEl.textContent = "Please enter a valid UPI Transaction ID / 12-digit UTR.";
+      }
+      return;
+    }
+    e.target.disabled = true;
+    e.target.textContent = "Saving…";
+    try {
+      await updateDoc(doc(db, "requests", docId), {
+        utrNumber: utrVal,
+        paymentStatus: "Verification Pending",
+        paymentSubmittedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      if (utrStatusEl) {
+        utrStatusEl.style.color = "#087443";
+        utrStatusEl.textContent = `✓ UTR ${utrVal} submitted! Our team will verify and start processing.`;
+      }
+    } catch (err) {
+      if (utrStatusEl) {
+        utrStatusEl.style.color = "#a61b1b";
+        utrStatusEl.textContent = "Could not save UTR: " + err.message;
+      }
+    } finally {
+      e.target.disabled = false;
+      e.target.textContent = "Verify";
+    }
+  });
 }
 
 const form = document.getElementById("requestForm");
@@ -139,7 +267,7 @@ if (form && button && statusBox) {
       button.textContent = "Sign In to Submit Request";
       button.dataset.requiresAuth = "true";
     } else {
-      button.textContent = "Submit Request →";
+      button.textContent = "Submit & Proceed to Advance Payment →";
       button.dataset.requiresAuth = "false";
     }
   });
@@ -165,7 +293,7 @@ if (form && button && statusBox) {
 
     if (!form.reportValidity()) return;
 
-    const originalLabel = "Submit Request →";
+    const originalLabel = "Submit & Proceed to Advance Payment →";
     button.disabled = true;
     button.textContent = "Submitting…";
     setStatus("Generating Request ID…");
@@ -212,7 +340,7 @@ if (form && button && statusBox) {
         customerFileName = selectedFile.name;
       }
 
-      setStatus("Saving your request…");
+      setStatus("Saving your request & generating UPI QR payment…");
 
       const requestData = {
         requestId: logicalRequestId,
@@ -231,6 +359,7 @@ if (form && button && statusBox) {
         customer: String(data.get("customer") || "").trim(),
         mobile: String(data.get("mobile") || "").trim(),
         purpose: String(data.get("purpose") || "").trim(),
+        loanType: String(data.get("loanType") || "").trim(),
         bank: String(data.get("bank") || "").trim(),
         branch: String(data.get("branch") || "").trim(),
         additionalInfo: String(data.get("additionalInfo") || "").trim(),
@@ -247,6 +376,7 @@ if (form && button && statusBox) {
         govtFee: 0,
         serviceFee: estServiceFee,
         paymentStatus: "Unpaid",
+        utrNumber: "",
         customerRemark: "",
         internalNotes: "",
         documentLink: "",
@@ -254,18 +384,22 @@ if (form && button && statusBox) {
         updatedAt: serverTimestamp()
       };
 
-      await addDoc(collection(db, "requests"), requestData);
+      const docRef = await addDoc(collection(db, "requests"), requestData);
 
-      setStatus(
-        `Request submitted successfully! Your Request ID is ${logicalRequestId}. Track live status anytime in My Requests.`,
-        "success"
-      );
       form.reset();
-
       if (districtSelect) {
         districtSelect.dispatchEvent(new Event("change", { bubbles: true }));
       }
       updateFormFeeEstimate();
+
+      renderAdvancePaymentBox(
+        statusBox,
+        docRef.id,
+        logicalRequestId,
+        estServiceFee,
+        serviceNames[srvVal] || srvVal
+      );
+      statusBox.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (error) {
       console.error("ApnaTehsil request submission error:", error);
       setStatus(`Request was not saved: ${error?.message || "Unknown error"}. Please try again.`, "error");
